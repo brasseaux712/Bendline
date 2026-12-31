@@ -8,30 +8,30 @@ html.dark {
   color-scheme: dark;
 
   /* Core design tokens (space-separated RGB for Tailwind opacity support) */
-  --bg: 5 5 5;
-  --card: 13 13 13;
-  --ink: 248 250 252;
-  --muted: 148 163 184;
-  --border: 38 38 42;
-  --primary: 255 159 28;
-  --primary-hover: 255 179 71;
-  --primary-ink: 5 5 5;
-  --accent: 0 229 255;
-  --success: 16 185 129;
-  --error: 244 63 94;
+  --bg: 9 9 11;
+  --card: 16 16 18;
+  --ink: 244 244 245;
+  --muted: 161 161 170;
+  --border: 39 39 42;
+  --primary: 205 141 90;
+  --primary-hover: 219 160 112;
+  --primary-ink: 18 12 7;
+  --accent: 126 168 190;
+  --success: 110 180 140;
+  --error: 224 122 133;
 
   /* Surface & semantic aliases */
   --bg-canvas: var(--bg);
   --bg-surface: var(--card);
-  --bg-elevated: 20 20 20;
-  --bg-glass: 9 9 9;
+  --bg-elevated: 24 24 27;
+  --bg-glass: 12 12 14;
 
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
   --text-muted: var(--muted);
 
-  --border-subtle: 32 32 36;
-  --border-strong: 52 52 58;
+  --border-subtle: 33 33 36;
+  --border-strong: 56 56 61;
 
   --accent-amber: var(--primary);
   --accent-cyan: var(--accent);
@@ -42,21 +42,21 @@ html.dark {
 html[data-theme="light"] {
   color-scheme: light;
 
-  --bg: 245 247 250;
+  --bg: 250 250 249;
   --card: 255 255 255;
-  --ink: 13 20 33;
-  --muted: 71 85 105;
-  --border: 118 134 156;
-  --primary: 146 64 14;
-  --primary-hover: 120 53 15;
+  --ink: 24 24 27;
+  --muted: 82 82 91;
+  --border: 190 190 186;
+  --primary: 154 92 48;
+  --primary-hover: 133 76 38;
   --primary-ink: 255 255 255;
-  --accent: 14 106 132;
-  --success: 4 108 76;
-  --error: 190 18 60;
+  --accent: 62 102 128;
+  --success: 46 110 78;
+  --error: 176 62 74;
 
   --bg-canvas: var(--bg);
   --bg-surface: var(--card);
-  --bg-elevated: 236 241 247;
+  --bg-elevated: 240 240 238;
   --bg-glass: 255 255 255;
 
   --text-primary: var(--ink);
@@ -136,10 +136,10 @@ html[data-reduce-motion="true"] *::after {
   .blueprint-grid-bg {
     background-color: rgb(var(--bg));
     background-image:
-      linear-gradient(to right, rgb(var(--accent) / 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--accent) / 0.08) 1px, transparent 1px),
-      linear-gradient(to right, rgb(var(--accent) / 0.16) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--accent) / 0.16) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--ink) / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--ink) / 0.035) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--ink) / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--ink) / 0.06) 1px, transparent 1px);
     background-size:
       20px 20px,
       20px 20px,
@@ -149,10 +149,10 @@ html[data-reduce-motion="true"] *::after {
 
   .blueprint-grid-masked {
     background-image:
-      linear-gradient(to right, rgb(var(--accent) / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--accent) / 0.07) 1px, transparent 1px),
-      linear-gradient(to right, rgb(var(--accent) / 0.14) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--accent) / 0.14) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--ink) / 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--ink) / 0.03) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--ink) / 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--ink) / 0.055) 1px, transparent 1px);
     background-size:
       24px 24px,
       24px 24px,
@@ -192,7 +192,7 @@ html[data-reduce-motion="true"] *::after {
   .iso-bg {
     background-color: rgb(var(--bg));
     background-image:
-      linear-gradient(90deg, rgb(var(--accent) / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--ink) / 0.035) 1px, transparent 1px),
       linear-gradient(30deg, transparent 49.4%, rgb(var(--accent) / 0.09) 49.8%, rgb(var(--accent) / 0.09) 50.2%, transparent 50.6%),
       linear-gradient(150deg, transparent 49.4%, rgb(var(--accent) / 0.09) 49.8%, rgb(var(--accent) / 0.09) 50.2%, transparent 50.6%);
     background-size:
