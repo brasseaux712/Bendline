@@ -166,7 +166,7 @@ export function BlueprintLanding() {
             className="blueprint-grid-masked pointer-events-none absolute inset-0"
           />
 
-          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-6 lg:pb-16 lg:pt-14">
+          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-6 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-6 lg:pb-16 lg:pt-8">
             <div className="min-w-0 lg:col-span-7">
               <p className="font-mono text-xs uppercase tracking-[0.18em] text-ink-secondary">
                 Journeyman licensing
@@ -176,7 +176,7 @@ export function BlueprintLanding() {
                 {jurisdictions.map((j) => j.state).join(" / ")}
               </p>
 
-              <h1 className="mt-5 max-w-[16ch] text-[clamp(2.75rem,4.6vw,3.9rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">
+              <h1 className="mt-5 max-w-[15ch] text-balance text-[clamp(2.75rem,4.6vw,3.9rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">
                 Journeyman plumber exam prep,{" "}
                 <span className="text-ink/70">built to code.</span>
               </h1>
@@ -203,9 +203,14 @@ export function BlueprintLanding() {
                 <button
                   type="button"
                   onClick={() => openModal("accuracy")}
-                  className="inline-flex min-h-[44px] items-center text-sm text-ink-secondary underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink-primary hover:decoration-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   How questions are reviewed
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
 
@@ -219,7 +224,7 @@ export function BlueprintLanding() {
                 <div
                   role="group"
                   aria-labelledby="jurisdiction-label"
-                  className="mt-4 grid grid-cols-1 border-t border-ink/[0.14] sm:grid-cols-3"
+                  className="mt-4 grid grid-cols-1 items-start gap-x-5 gap-y-4 border-t border-ink/[0.14] sm:grid-cols-3"
                 >
                   {jurisdictions.map((jur) => {
                     const isActive = jur.id === activeSelectionId;
@@ -229,13 +234,13 @@ export function BlueprintLanding() {
                         type="button"
                         onClick={() => setSelectedJurisdictionId(jur.id)}
                         aria-pressed={isActive}
-                        className={`relative min-h-[44px] w-full border-b border-ink/[0.14] px-1 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:border-b-0 sm:px-5 sm:first:pl-1 ${
+                        className={`relative min-h-[44px] w-full border-b border-ink/[0.14] px-1 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:border-b-0 ${
                           isActive ? "" : "opacity-70 hover:opacity-90"
                         }`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`absolute inset-x-0 top-[-1px] h-px sm:inset-x-5 sm:first:left-1 ${
+                          className={`absolute inset-x-0 top-[-1px] h-px  ${
                             isActive ? "bg-primary" : "bg-transparent"
                           }`}
                         />
@@ -247,7 +252,7 @@ export function BlueprintLanding() {
                             {jur.code_family} {jur.edition}
                           </span>
                         </span>
-                        <span className="mt-1.5 block font-mono text-sm tabular-nums text-ink-secondary">
+                        <span className="mt-1.5 block whitespace-nowrap font-mono text-sm tabular-nums tracking-tight text-ink-secondary sm:text-[11px] lg:text-[11px]">
                           {jur.question_count} Qs · {jur.time_limit_min / 60}h ·{" "}
                           {jur.pass_pct}% pass
                         </span>
@@ -437,6 +442,7 @@ export function BlueprintLanding() {
                                         fontSize="12.5"
                                         fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >
                                         VTR 2&quot;
@@ -457,6 +463,7 @@ export function BlueprintLanding() {
                                         fontSize="12.5"
                                         fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >
                                         LAV WET VENT
@@ -477,6 +484,7 @@ export function BlueprintLanding() {
                                         fontSize="12.5"
                                         fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >
                                         WC 3&quot;
@@ -497,6 +505,7 @@ export function BlueprintLanding() {
                                         fontSize="12.5"
                                         fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >
                                         BLDG DRAIN 3&quot;
@@ -504,7 +513,7 @@ export function BlueprintLanding() {
                                     </g>
                                   </svg>
 
-                  <div className="relative mt-1 grid grid-cols-3 divide-x divide-ink/[0.14] border-t border-ink/[0.14] pt-3.5">
+                  <div className="hero-stats-bar relative -mx-4 mt-1 grid grid-cols-3 divide-x divide-ink/[0.14] border-t border-ink/[0.14] px-4 pb-1 pt-3.5">
                     <div className="min-w-0 pr-3">
                       <span className="block text-xs text-ink-muted">
                         Readiness gate

@@ -191,11 +191,29 @@ html[data-reduce-motion="true"] *::after {
 
   .hero-diagram-glow {
     background: radial-gradient(
-      ellipse 62% 58% at 50% 46%,
-      rgb(var(--primary) / 0.22) 0%,
-      rgb(var(--primary) / 0.10) 42%,
+      ellipse 55% 50% at 52% 48%,
+      rgb(var(--primary) / 0.10) 0%,
+      rgb(var(--primary) / 0.06) 45%,
       rgb(var(--bg) / 0) 72%
     );
+  }
+  html[data-theme="light"] .hero-diagram-glow {
+    background: radial-gradient(
+      ellipse 55% 50% at 52% 48%,
+      rgb(var(--primary) / 0.06) 0%,
+      rgb(var(--primary) / 0) 72%
+    );
+  }
+  .diagram-callout {
+    fill: rgb(var(--ink) / 0.78);
+  }
+  html[data-theme="dark"] .diagram-callout,
+  html.dark .diagram-callout {
+    fill: rgb(212 212 216);
+  }
+  html[data-theme="dark"] .hero-stats-bar,
+  html.dark .hero-stats-bar {
+    background-color: rgb(var(--ink) / 0.03);
   }
 
   .iso-bg {
