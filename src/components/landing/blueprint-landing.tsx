@@ -62,14 +62,14 @@ function BendMark() {
         d="M5 3v9a7 7 0 0 0 7 7h9"
         fill="none"
         stroke="rgb(var(--primary))"
-        strokeWidth="2.5"
+        strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M5 3v5a7 7 0 0 0 7 7h9"
         fill="none"
         stroke="rgb(var(--accent))"
-        strokeWidth="1.5"
+        strokeWidth="2"
         strokeDasharray="3 3"
         strokeLinecap="round"
         opacity="0.8"
@@ -166,7 +166,7 @@ export function BlueprintLanding() {
             className="blueprint-grid-masked pointer-events-none absolute inset-0"
           />
 
-          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:pb-28 lg:pt-24">
+          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-16 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-6 lg:pb-16 lg:pt-14">
             <div className="min-w-0 lg:col-span-7">
               <p className="font-mono text-xs uppercase tracking-[0.18em] text-ink-secondary">
                 Journeyman licensing
@@ -176,19 +176,19 @@ export function BlueprintLanding() {
                 {jurisdictions.map((j) => j.state).join(" / ")}
               </p>
 
-              <h1 className="mt-6 max-w-[16ch] text-[clamp(2.75rem,5.2vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">
+              <h1 className="mt-5 max-w-[16ch] text-[clamp(2.75rem,4.6vw,3.9rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">
                 Journeyman plumber exam prep,{" "}
-                <span className="text-ink-secondary">built to code.</span>
+                <span className="text-ink/70">built to code.</span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-secondary">
+              <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-secondary">
                 Drills matched to your state&apos;s adopted code edition,
                 pipe-sizing math that shows its work, and an isometric drawing
                 lab. All of it runs offline, on the job site or at the kitchen
                 table.
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   href={`/diagnostic?state=${activeSelectionState}`}
                   className="btn-primary"
@@ -209,7 +209,7 @@ export function BlueprintLanding() {
                 </button>
               </div>
 
-              <div className="mt-14">
+              <div className="mt-9">
                 <p
                   id="jurisdiction-label"
                   className="font-mono text-xs uppercase tracking-[0.18em] text-ink-secondary"
@@ -219,7 +219,7 @@ export function BlueprintLanding() {
                 <div
                   role="group"
                   aria-labelledby="jurisdiction-label"
-                  className="mt-4 grid grid-cols-1 border-t border-ink/[0.09] sm:grid-cols-3"
+                  className="mt-4 grid grid-cols-1 border-t border-ink/[0.14] sm:grid-cols-3"
                 >
                   {jurisdictions.map((jur) => {
                     const isActive = jur.id === activeSelectionId;
@@ -229,8 +229,8 @@ export function BlueprintLanding() {
                         type="button"
                         onClick={() => setSelectedJurisdictionId(jur.id)}
                         aria-pressed={isActive}
-                        className={`relative min-h-[44px] w-full border-b border-ink/[0.09] px-1 py-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:border-b-0 sm:px-5 sm:first:pl-1 ${
-                          isActive ? "" : "opacity-55 hover:opacity-85"
+                        className={`relative min-h-[44px] w-full border-b border-ink/[0.14] px-1 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:border-b-0 sm:px-5 sm:first:pl-1 ${
+                          isActive ? "" : "opacity-70 hover:opacity-90"
                         }`}
                       >
                         <span
@@ -240,18 +240,18 @@ export function BlueprintLanding() {
                           }`}
                         />
                         <span className="flex items-baseline justify-between gap-2">
-                          <span className="text-xl font-semibold tracking-tight text-ink-primary">
+                          <span className="text-2xl font-semibold tracking-tight text-ink-primary">
                             {jur.state}
                           </span>
-                          <span className="font-mono text-xs text-ink-secondary">
+                          <span className="font-mono text-sm font-medium text-ink-secondary">
                             {jur.code_family} {jur.edition}
                           </span>
                         </span>
-                        <span className="mt-2 block font-mono text-[13px] tabular-nums text-ink-secondary">
+                        <span className="mt-1.5 block font-mono text-sm tabular-nums text-ink-secondary">
                           {jur.question_count} Qs · {jur.time_limit_min / 60}h ·{" "}
                           {jur.pass_pct}% pass
                         </span>
-                        <span className="mt-1 block text-[13px] text-ink-muted">
+                        <span className="mt-0.5 block text-sm text-ink-secondary">
                           {jur.open_book ? "Open book" : "Closed book"} ·{" "}
                           {jur.exam_vendor}
                         </span>
@@ -264,11 +264,13 @@ export function BlueprintLanding() {
 
             <motion.div
               style={{ y: schematicY, opacity: schematicOpacity }}
-              className="min-w-0 lg:col-span-5"
+              className="relative min-w-0 lg:col-span-5"
             >
-              <figure className="rounded-2xl border border-ink/[0.09] bg-card p-3 shadow-[0_32px_80px_rgba(0,0,0,0.45)]">
-                <div className="rounded-xl border border-ink/[0.07] bg-canvas px-5 pb-5 pt-4">
-                  <figcaption className="flex min-w-0 items-center justify-between gap-3">
+              <div aria-hidden="true" className="hero-diagram-glow pointer-events-none absolute -inset-10" />
+              <figure className="relative rounded-2xl border border-ink/[0.14] bg-card p-2.5 shadow-[0_32px_80px_rgba(0,0,0,0.45)]">
+                <div className="relative overflow-hidden rounded-xl border border-ink/[0.10] bg-canvas px-4 pb-4 pt-3.5">
+                  <div aria-hidden="true" className="hero-diagram-glow pointer-events-none absolute inset-0" />
+                  <figcaption className="relative flex min-w-0 items-center justify-between gap-3">
                     <span className="truncate font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
                       Isometric riser · DWV-01
                     </span>
@@ -279,7 +281,7 @@ export function BlueprintLanding() {
 
                   <svg
                                     viewBox="0 0 460 320"
-                                    className="mt-3 block h-auto w-full"
+                                    className="relative mt-3 block h-auto w-full"
                                     role="img"
                                     aria-label="Isometric plumbing drainage and vent riser diagram"
                                   >
@@ -293,8 +295,8 @@ export function BlueprintLanding() {
                                         <circle
                                           cx="2"
                                           cy="2"
-                                          r="0.9"
-                                          fill="rgb(var(--ink) / 0.14)"
+                                          r="1.1"
+                                          fill="rgb(var(--ink) / 0.18)"
                                         />
                                       </pattern>
                     
@@ -309,7 +311,7 @@ export function BlueprintLanding() {
                                     <path
                                       d="M 195 50 V 144"
                                       stroke="rgb(var(--accent))"
-                                      strokeWidth="2.75"
+                                      strokeWidth="4.25"
                                       strokeDasharray="7 5"
                                       strokeLinecap="round"
                                       fill="none"
@@ -319,7 +321,7 @@ export function BlueprintLanding() {
                                     <path
                                       d="M 265 92 L 195 132"
                                       stroke="rgb(var(--accent))"
-                                      strokeWidth="3.5"
+                                      strokeWidth="4.25"
                                       strokeDasharray="6 4"
                                       strokeLinecap="round"
                                       fill="none"
@@ -329,7 +331,7 @@ export function BlueprintLanding() {
                                     <path
                                       d="M 195 144 V 245"
                                       stroke="rgb(var(--accent))"
-                                      strokeWidth="3.5"
+                                      strokeWidth="4.25"
                                       strokeLinecap="round"
                                       fill="none"
                                     />
@@ -338,7 +340,7 @@ export function BlueprintLanding() {
                                     <path
                                       d="M 195 148 L 152 123"
                                       stroke="rgb(var(--accent))"
-                                      strokeWidth="3"
+                                      strokeWidth="3.75"
                                       strokeLinecap="round"
                                       strokeLinejoin="round"
                                       fill="none"
@@ -348,7 +350,7 @@ export function BlueprintLanding() {
                                     <path
                                       d="M 265 92 V 188 Q 265 204 251 212 L 145 273"
                                       stroke="rgb(var(--primary))"
-                                      strokeWidth="3"
+                                      strokeWidth="3.75"
                                       strokeLinecap="round"
                                       strokeLinejoin="round"
                                       fill="none"
@@ -358,7 +360,7 @@ export function BlueprintLanding() {
                                     <path
                                       d="M 325 140 V 150 Q 325 158 318 162 L 265 192"
                                       stroke="rgb(var(--primary))"
-                                      strokeWidth="3.5"
+                                      strokeWidth="4.25"
                                       strokeLinecap="round"
                                       strokeLinejoin="round"
                                       fill="none"
@@ -371,7 +373,7 @@ export function BlueprintLanding() {
                                       r="5.5"
                                       fill="rgb(var(--card))"
                                       stroke="rgb(var(--accent))"
-                                      strokeWidth="2.5"
+                                      strokeWidth="3"
                                     />
                                     <circle
                                       cx="152"
@@ -379,7 +381,7 @@ export function BlueprintLanding() {
                                       r="5"
                                       fill="rgb(var(--card))"
                                       stroke="rgb(var(--accent))"
-                                      strokeWidth="2.5"
+                                      strokeWidth="3"
                                     />
                                     <circle
                                       cx="195"
@@ -393,7 +395,7 @@ export function BlueprintLanding() {
                                       r="4.5"
                                       fill="rgb(var(--primary))"
                                       stroke="rgb(var(--card))"
-                                      strokeWidth="1.5"
+                                      strokeWidth="2"
                                     />
                                     <circle
                                       cx="265"
@@ -401,7 +403,7 @@ export function BlueprintLanding() {
                                       r="5"
                                       fill="rgb(var(--primary))"
                                       stroke="rgb(var(--card))"
-                                      strokeWidth="1.5"
+                                      strokeWidth="2"
                                     />
                                     <circle
                                       cx="325"
@@ -409,7 +411,7 @@ export function BlueprintLanding() {
                                       r="5.5"
                                       fill="rgb(var(--card))"
                                       stroke="rgb(var(--primary))"
-                                      strokeWidth="2.5"
+                                      strokeWidth="3"
                                     />
                                     <circle
                                       cx="145"
@@ -422,8 +424,8 @@ export function BlueprintLanding() {
                                     <g>
                                       <path
                                         d="M 195 60 L 165 30 L 108 30"
-                                        stroke="rgb(var(--ink) / 0.35)"
-                                        strokeWidth="1"
+                                        stroke="rgb(var(--ink) / 0.5)"
+                                        strokeWidth="1.25"
                                         fill="none"
                                       />
                                       <circle cx="195" cy="60" r="2.5" fill="rgb(var(--accent))" />
@@ -432,8 +434,8 @@ export function BlueprintLanding() {
                                         y="34"
                                         textAnchor="end"
                                         fill="rgb(var(--accent))"
-                                        fontSize="11"
-                                        fontWeight="600"
+                                        fontSize="12.5"
+                                        fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
                                         letterSpacing="0.04em"
                                       >
@@ -442,8 +444,8 @@ export function BlueprintLanding() {
 
                                       <path
                                         d="M 195 186 L 169 160 L 122 160"
-                                        stroke="rgb(var(--ink) / 0.35)"
-                                        strokeWidth="1"
+                                        stroke="rgb(var(--ink) / 0.5)"
+                                        strokeWidth="1.25"
                                         fill="none"
                                       />
                                       <circle cx="195" cy="186" r="2.5" fill="rgb(var(--accent))" />
@@ -452,8 +454,8 @@ export function BlueprintLanding() {
                                         y="164"
                                         textAnchor="end"
                                         fill="rgb(var(--ink))"
-                                        fontSize="11"
-                                        fontWeight="600"
+                                        fontSize="12.5"
+                                        fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
                                         letterSpacing="0.04em"
                                       >
@@ -462,8 +464,8 @@ export function BlueprintLanding() {
 
                                       <path
                                         d="M 312 165 L 348 129 L 386 129"
-                                        stroke="rgb(var(--ink) / 0.35)"
-                                        strokeWidth="1"
+                                        stroke="rgb(var(--ink) / 0.5)"
+                                        strokeWidth="1.25"
                                         fill="none"
                                       />
                                       <circle cx="312" cy="165" r="2.5" fill="rgb(var(--primary))" />
@@ -472,8 +474,8 @@ export function BlueprintLanding() {
                                         y="133"
                                         textAnchor="start"
                                         fill="rgb(var(--ink))"
-                                        fontSize="11"
-                                        fontWeight="600"
+                                        fontSize="12.5"
+                                        fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
                                         letterSpacing="0.04em"
                                       >
@@ -482,8 +484,8 @@ export function BlueprintLanding() {
 
                                       <path
                                         d="M 225 227 L 265 267 L 316 267"
-                                        stroke="rgb(var(--ink) / 0.35)"
-                                        strokeWidth="1"
+                                        stroke="rgb(var(--ink) / 0.5)"
+                                        strokeWidth="1.25"
                                         fill="none"
                                       />
                                       <circle cx="225" cy="227" r="2.5" fill="rgb(var(--primary))" />
@@ -492,8 +494,8 @@ export function BlueprintLanding() {
                                         y="271"
                                         textAnchor="start"
                                         fill="rgb(var(--primary))"
-                                        fontSize="11"
-                                        fontWeight="600"
+                                        fontSize="12.5"
+                                        fontWeight="700"
                                         fontFamily="var(--font-geist-mono), ui-monospace, monospace"
                                         letterSpacing="0.04em"
                                       >
@@ -502,7 +504,7 @@ export function BlueprintLanding() {
                                     </g>
                                   </svg>
 
-                  <div className="mt-2 grid grid-cols-3 divide-x divide-ink/[0.09] border-t border-ink/[0.09] pt-4">
+                  <div className="relative mt-1 grid grid-cols-3 divide-x divide-ink/[0.14] border-t border-ink/[0.14] pt-3.5">
                     <div className="min-w-0 pr-3">
                       <span className="block text-xs text-ink-muted">
                         Readiness gate

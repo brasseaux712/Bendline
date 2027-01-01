@@ -189,6 +189,15 @@ html[data-reduce-motion="true"] *::after {
     }
   }
 
+  .hero-diagram-glow {
+    background: radial-gradient(
+      ellipse 62% 58% at 50% 46%,
+      rgb(var(--primary) / 0.22) 0%,
+      rgb(var(--primary) / 0.10) 42%,
+      rgb(var(--bg) / 0) 72%
+    );
+  }
+
   .iso-bg {
     background-color: rgb(var(--bg));
     background-image:
