@@ -17,3 +17,6 @@ Thumbs.db
 .env
 .env.local
 .env*.local
+
+# Generated PWA icons (scripts/generate-icons.mjs)
+public/icons/bendline-icon-*.png

@@ -1,0 +1,18 @@
+---
+description: Bendline standing rules — integrity, security, design constitution, working style
+alwaysApply: true
+---
+
+Read and obey `AGENTS.md` in the repo root before editing anything.
+It is the standing constitution: verify-or-remove integrity rules,
+fail-closed security/billing boundaries, the design system (hierarchy,
+typography, 4/8 spacing + proximity, semantic color rationing,
+single-frame hairlines, motion physics, copy-as-design, all-states
+design, honest test), and verification/reporting requirements.
+
+`contextfile.md` is the product brief; where it conflicts with
+`AGENTS.md` on design or integrity, `AGENTS.md` wins. Task prompts
+add scope; they do not override these rules. If a prompt asks for
+something these rules forbid (fabricated claims, unreviewed content
+stamped approved, parallel architecture trees, widened preview
+fallbacks), stop and flag the conflict instead of complying silently.

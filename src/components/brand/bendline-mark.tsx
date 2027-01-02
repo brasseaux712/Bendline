@@ -26,29 +26,13 @@ export function BendlineMark({
         strokeWidth="1.25"
       />
       <path
-        d="M8 12.5h32M8 35.5h32M12.5 8v32M35.5 8v32"
-        stroke="rgb(var(--ink) / 0.12)"
-        strokeWidth="0.7"
-      />
-      <path
-        d="M16 12.5v14.2c0 5.4 4.4 9.8 9.8 9.8H36"
+        d="M15 13.1v14.1c0 6.6 5.3 11.9 11.9 11.9h8"
         fill="none"
         stroke="rgb(var(--primary))"
-        strokeWidth="3.4"
+        strokeWidth="4.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M16 12.5v8.4c0 5.4 4.4 9.8 9.8 9.8H32.5"
-        fill="none"
-        stroke="rgb(var(--accent))"
-        strokeWidth="1.15"
-        strokeLinecap="round"
-        strokeDasharray="2.2 2.4"
-        opacity="0.85"
-      />
-      <circle cx="16" cy="12.5" r="2.15" fill="rgb(var(--primary))" />
-      <circle cx="36" cy="36.5" r="2.15" fill="rgb(var(--primary))" />
     </svg>
   );
 }

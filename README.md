@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/icons/bendline-icon.svg" alt="Bendline isometric logo" width="84" height="84" />
+  <img src="public/icons/bendline-icon.svg" alt="Bendline logo" width="84" height="84" />
   <h1>Bendline</h1>
   <p>
     <strong>Offline-first PWA for Journeyman Plumber licensing exam preparation</strong><br />

@@ -5,12 +5,14 @@
   "scripts": {
     "predev": "node scripts/clean-dev-sw.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/generate-icons.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "evals": "vitest run evals/__tests__/evals-regression.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "generate:icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
