@@ -112,7 +112,14 @@ describe("Bendline design system and motion tokens", () => {
     expect(layoutSrc).toContain("Source_Serif_4");
     expect(layoutSrc).toContain("MotionConfig");
     expect(layoutSrc).toContain('reducedMotion="user"');
+    expect(layoutSrc).toContain("preload: true");
+    expect(layoutSrc).toContain("adjustFontFallback: true");
     expect(layoutSrc).not.toContain("Geist");
+    const nextConfig = fs.readFileSync(
+      path.resolve(process.cwd(), "next.config.mjs"),
+      "utf8"
+    );
+    expect(nextConfig).toContain("BendlineWindowsFontManifest");
   });
 
   it("keeps caption at 12px and ships a shared Bendline mark", () => {
@@ -206,5 +213,20 @@ describe("Bendline design system and motion tokens", () => {
     expect(tailwind).toContain("pending:");
     expect(tailwind).toContain('prose: "64ch"');
     expect(tailwind).toContain('mono: ["0.75rem"');
+    for (const className of [
+      "prose-measure",
+      "pill",
+      "badge",
+      "kpi-figure",
+      "font-code",
+      "edition-tag",
+      "hairline",
+      "divide-hairline",
+      "surface-interactive",
+      "surface-overlay",
+      "band-open",
+    ]) {
+      expect(tailwind).toContain(`"${className}"`);
+    }
   });
 });

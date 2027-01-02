@@ -7,6 +7,25 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  // Keep field-gauge foundation classes in the production CSS before page
+  // refactors start consuming every utility.
+  safelist: [
+    "prose-measure",
+    "pill",
+    "badge",
+    "kpi-figure",
+    "tabular-nums",
+    "worked-math",
+    "font-code",
+    "code-id",
+    "edition-tag",
+    "hairline",
+    "divide-hairline",
+    "surface-interactive",
+    "surface-overlay",
+    "band-open",
+    "font-reading",
+  ],
   theme: {
     extend: {
       colors: {
