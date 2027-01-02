@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import {
+  AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
@@ -10,7 +11,10 @@ import {
 } from "motion/react";
 import { ArrowRight, Plus } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import { PublicSiteFooter, PublicSiteHeader } from "@/components/landing/public-site-chrome";
+import { useGlobalModal } from "@/components/modals/global-modal-provider";
+import { SETTLE } from "@/lib/motion";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
@@ -78,6 +82,7 @@ export function BlueprintLanding() {
     () => jurisdictions[0]?.id ?? ""
   );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const { openModal } = useGlobalModal();
 
   const activeSelectionId = jurisdictions.some(
     (j) => j.id === selectedJurisdictionId
@@ -104,15 +109,9 @@ export function BlueprintLanding() {
     disableParallax ? [1, 1] : [1, 0.85]
   );
 
-  function scrollToAuth() {
-    authRef.current?.scrollIntoView({
-      behavior: disableParallax ? "auto" : "smooth",
-    });
-  }
-
   return (
     <div className="min-h-dvh bg-canvas text-ink-primary">
-      <PublicSiteHeader onSignIn={scrollToAuth} />
+      <PublicSiteHeader onSignIn={() => openModal("signin")} />
 
       <main>
         <section ref={heroRef} className="relative overflow-hidden">
@@ -207,12 +206,17 @@ export function BlueprintLanding() {
                             : "lg:border-l-0"
                         } ${isActive ? "" : "opacity-80 hover:opacity-100"}`}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`absolute inset-x-0 top-[-1px] h-px ${
-                            isActive ? "bg-primary" : "bg-transparent"
-                          }`}
-                        />
+                        {isActive ? (
+                          <SlidingIndicator
+                            layoutId="exam-jurisdiction-pill"
+                            className="absolute inset-x-0 top-[-1px] h-px bg-primary"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-x-0 top-[-1px] h-px bg-transparent"
+                          />
+                        )}
                         <span className="block font-sans text-2xl font-semibold not-italic tracking-tight text-ink-primary">
                           {jur.state}
                         </span>
@@ -388,25 +392,35 @@ export function BlueprintLanding() {
                           <span className="min-w-0 text-base font-medium text-ink-primary">
                             {item.question}
                           </span>
-                          <Plus
-                            className={`h-4 w-4 shrink-0 text-ink-secondary transition-transform duration-200 ${
-                              isOpen ? "rotate-45" : ""
-                            }`}
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
+                          <motion.span
+                            animate={{ rotate: isOpen ? 45 : 0 }}
+                            transition={SETTLE}
+                            className="inline-flex h-4 w-4 shrink-0 items-center justify-center text-ink-secondary"
+                          >
+                            <Plus
+                              className="h-4 w-4"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          </motion.span>
                         </button>
                       </h3>
-                      {isOpen && (
-                        <div
-                          id={panelId}
-                          role="region"
-                          aria-labelledby={triggerId}
-                          className="max-w-prose pb-6 pr-8 text-[15px] leading-relaxed text-ink-secondary"
-                        >
-                          {item.answer}
-                        </div>
-                      )}
+                      <AnimatePresence initial={false}>
+                        {isOpen ? (
+                          <motion.div
+                            id={panelId}
+                            role="region"
+                            aria-labelledby={triggerId}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 4 }}
+                            transition={SETTLE}
+                            className="max-w-prose pb-6 pr-8 text-[15px] leading-relaxed text-ink-secondary"
+                          >
+                            {item.answer}
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
                     </div>
                   );
                 })}

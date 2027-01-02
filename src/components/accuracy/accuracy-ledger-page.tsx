@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { motion } from "motion/react";
 import { ExternalLink, Search } from "lucide-react";
 import { AccuracyInspectorDrawer } from "@/components/accuracy/accuracy-inspector-drawer";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
+import { RecallDeck } from "@/components/recall/recall-deck";
+import { useAppState } from "@/components/providers/app-state-provider";
 import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/compute";
+import { buildRecallItemsFromLedger } from "@/lib/study/recall-queue";
 import {
   filterLedgerItems,
   formatLedgerEdition,
@@ -18,7 +21,6 @@ import {
   type LedgerStatusFilter,
 } from "@/lib/accuracy/ledger";
 import { RUBRIC_CRITERIA } from "@/lib/review/types";
-import { MOTION_SPRING } from "@/lib/motion";
 
 const PAGE_SIZE = 25;
 
@@ -63,6 +65,8 @@ export function AccuracyLedgerPage({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const ledger = useMemo(() => selectLedgerDataset(snapshot), [snapshot]);
+  const { questions } = useAppState();
+  const [recallOpen, setRecallOpen] = useState(false);
 
   const edition = parseEdition(searchParams.get("edition"));
   const status = parseStatus(searchParams.get("status"));
@@ -126,6 +130,10 @@ export function AccuracyLedgerPage({
   }, [edition, query, status]);
 
   const visibleItems = filteredItems.slice(0, visibleCount);
+  const recallItems = useMemo(
+    () => buildRecallItemsFromLedger(filteredItems, questions),
+    [filteredItems, questions]
+  );
   const selectedItem =
     ledger.items.find(
       (item) => item.code === itemCode || item.id === itemCode
@@ -343,10 +351,21 @@ export function AccuracyLedgerPage({
               Question Review Status &amp; Version History
             </h2>
           </div>
-          <p className="font-mono text-xs tabular-nums text-ink-muted">
-            Showing {filteredItems.length} of {ledger.totalCount} items
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="font-mono text-xs tabular-nums text-ink-muted">
+              Showing {filteredItems.length} of {ledger.totalCount} items
+            </p>
+            <button
+              type="button"
+              onClick={() => setRecallOpen((open) => !open)}
+              className="btn-secondary min-h-[40px] px-3 text-xs"
+            >
+              {recallOpen ? "Close recall deck" : "Quick review"}
+            </button>
+          </div>
         </div>
+
+        {recallOpen ? <RecallDeck items={recallItems} /> : null}
 
         <div className="flex flex-col gap-3 border-y border-ink/[0.08] py-3 xl:flex-row xl:items-center xl:gap-2">
           <label className="relative min-w-0 xl:w-[22rem] xl:shrink-0">
@@ -385,9 +404,8 @@ export function AccuracyLedgerPage({
                   }`}
                 >
                   {active ? (
-                    <motion.span
+                    <SlidingIndicator
                       layoutId="accuracy-edition-pill"
-                      transition={MOTION_SPRING.snappy}
                       className="absolute inset-0 rounded-md bg-elevated"
                     />
                   ) : null}
@@ -418,9 +436,8 @@ export function AccuracyLedgerPage({
                   }`}
                 >
                   {active ? (
-                    <motion.span
+                    <SlidingIndicator
                       layoutId="accuracy-status-pill"
-                      transition={MOTION_SPRING.snappy}
                       className="absolute inset-0 rounded-md bg-elevated"
                     />
                   ) : null}

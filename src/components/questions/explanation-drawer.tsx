@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import type { AiErrorType, ServableQuestion } from "@/lib/domain/types";
 import { AI_ERROR_TYPES, MISS_TAG_LABEL } from "@/lib/progress/analytics";
 import { buildWorkedMathFromQuestion } from "@/lib/study/worked-math";
 import type { WorkedMathStripModel } from "@/lib/study/worked-math";
-import { DRAWER } from "@/lib/motion";
+import { DRAWER, SETTLE } from "@/lib/motion";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
 import { WorkedMathStrip } from "@/components/questions/worked-math-strip";
 
@@ -29,6 +30,11 @@ export function ExplanationDrawer({
   workedMath?: WorkedMathStripModel | null;
 }) {
   const strip = workedMath ?? buildWorkedMathFromQuestion(question);
+  const [drawerTab, setDrawerTab] = useState<"explanation" | "worked">("explanation");
+
+  useEffect(() => {
+    setDrawerTab("explanation");
+  }, [question.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -39,7 +45,19 @@ export function ExplanationDrawer({
   return (
     <AnimatePresence initial={false}>
       {open ? (
+        <>
+        <motion.button
+          key="explanation-drawer-backdrop"
+          type="button"
+          aria-label="Dismiss explanation overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={SETTLE}
+          className="fixed inset-0 z-30 bg-black/35 lg:hidden"
+        />
         <motion.aside
+          key="explanation-drawer-panel"
           id="explanation-drawer"
           data-testid="explanation-drawer"
           initial={{ opacity: 0, y: 12 }}
@@ -54,7 +72,42 @@ export function ExplanationDrawer({
               <p className="font-mono text-[11px] text-ink-muted">E to toggle · Esc to close</p>
             </div>
 
-            {strip ? (
+            <div
+              role="tablist"
+              aria-label="Explanation drawer sections"
+              className="flex gap-1 border-b border-line-subtle"
+            >
+              {(
+                [
+                  ["explanation", "Explanation"],
+                  ["worked", "Worked steps"],
+                ] as const
+              ).map(([id, label]) => {
+                const active = drawerTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setDrawerTab(id)}
+                    className={`relative min-h-[40px] px-3 text-sm ${
+                      active ? "text-ink-primary" : "text-ink-secondary"
+                    }`}
+                  >
+                    {active ? (
+                      <SlidingIndicator
+                        layoutId="inspector-tab-study"
+                        className="absolute inset-x-2 bottom-0 h-px bg-primary"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {drawerTab === "worked" && strip ? (
               <WorkedMathStrip strip={strip} />
             ) : (
               <p className="max-w-[62ch] text-sm leading-relaxed text-ink-secondary">
@@ -114,6 +167,7 @@ export function ExplanationDrawer({
             ) : null}
           </div>
         </motion.aside>
+        </>
       ) : null}
     </AnimatePresence>
   );

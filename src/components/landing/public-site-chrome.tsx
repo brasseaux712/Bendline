@@ -6,6 +6,19 @@ import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { ThemeToggleButton } from "@/components/shell/theme-toggle";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
 
+function SignInHeaderButton({ onSignIn }: { onSignIn?: () => void }) {
+  const { openModal } = useGlobalModal();
+  return (
+    <button
+      type="button"
+      onClick={() => (onSignIn ? onSignIn() : openModal("signin"))}
+      className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+    >
+      Sign in
+    </button>
+  );
+}
+
 export function PublicSiteHeader({
   onSignIn,
 }: {
@@ -31,22 +44,7 @@ export function PublicSiteHeader({
           >
             Accuracy
           </Link>
-          {onSignIn ? (
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Sign in
-            </button>
-          ) : (
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Sign in
-            </Link>
-          )}
+          <SignInHeaderButton onSignIn={onSignIn} />
           <ThemeToggleButton variant="icon" />
         </nav>
       </div>

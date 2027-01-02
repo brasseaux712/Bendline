@@ -177,6 +177,39 @@ describe("Bendline design system and motion tokens", () => {
     expect(css).not.toContain("rotateY");
   });
 
+  it("keeps Precision Recall Deck free of rotateY flips and scopes layoutIds", () => {
+    const deck = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/recall/recall-deck.tsx"),
+      "utf8"
+    );
+    expect(deck).not.toContain("rotateY");
+    expect(deck).toContain("Reveal answer");
+    expect(deck).toContain("tabular-nums");
+
+    const sources = [
+      "src/components/landing/blueprint-landing.tsx",
+      "src/components/accuracy/accuracy-ledger-page.tsx",
+      "src/components/accuracy/accuracy-inspector-drawer.tsx",
+      "src/app/practice/page.tsx",
+      "src/components/questions/explanation-drawer.tsx",
+      "src/components/draw/drawing-lab-workspace.tsx",
+      "src/components/tools/tools-workspace.tsx",
+      "src/components/library/library-workspace.tsx",
+    ].map((file) =>
+      fs.readFileSync(path.resolve(process.cwd(), file), "utf8")
+    );
+    const joined = sources.join("\n");
+    for (const layoutId of [
+      "exam-jurisdiction-pill",
+      "accuracy-edition-pill",
+      "accuracy-status-pill",
+      "workspace-mode-tab",
+      "inspector-tab",
+    ]) {
+      expect(joined).toContain(`layoutId="${layoutId}"`);
+    }
+  });
+
   it("exports Vernier settle, drawer, and worked-math stagger presets", () => {
     expect(SETTLE.duration).toBeGreaterThanOrEqual(0.18);
     expect(SETTLE.duration).toBeLessThanOrEqual(0.24);

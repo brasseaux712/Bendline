@@ -19,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { FixtureGlyphIcon } from "@/components/icons/plumbing-icons";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { generateUuid } from "@/lib/utils";
@@ -635,13 +636,19 @@ export function DrawingLabWorkspace() {
                 role="tab"
                 aria-selected={mode === m.id}
                 onClick={() => setMode(m.id)}
-                className={`min-h-12 rounded-xl border px-4 text-sm font-semibold transition-colors ${
+                className={`relative min-h-12 rounded-xl border px-4 text-sm font-semibold transition-colors ${
                   mode === m.id
-                    ? "border-accent bg-elevated text-ink"
+                    ? "border-accent text-ink"
                     : "border-border/70 bg-bg/60 text-muted hover:text-ink"
                 }`}
               >
-                {m.label}
+                {mode === m.id ? (
+                  <SlidingIndicator
+                    layoutId="workspace-mode-tab-draw"
+                    className="absolute inset-0 rounded-xl bg-elevated"
+                  />
+                ) : null}
+                <span className="relative z-10">{m.label}</span>
               </button>
             ))}
           </div>

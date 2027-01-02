@@ -42,7 +42,7 @@ import {
   formatLookupMs,
   isNavigationTrainerEnabled,
 } from "@/lib/nav";
-import { MOTION_SPRING, MOTION_VARIANTS } from "@/lib/motion";
+import { MOTION_VARIANTS, SETTLE } from "@/lib/motion";
 
 export function HomeBento() {
   const {
@@ -696,7 +696,7 @@ export function HomeBento() {
                 key={item.topic.id}
                 layout
                 type="button"
-                transition={MOTION_SPRING.layout}
+                transition={SETTLE}
                 onClick={(e) => openTopicDrill(item, e.currentTarget)}
                 className={`flex min-h-16 flex-col justify-between gap-2 rounded-xl border p-3 text-left transition-colors ${
                   idx === 0
@@ -753,7 +753,7 @@ export function HomeBento() {
               aria-modal="true"
               aria-labelledby="topic-drill-dialog-title"
               layoutId={`topic-card-${liveDrillTopic.topic.slug}`}
-              transition={MOTION_SPRING.gentle}
+              transition={SETTLE}
               className="bento-card relative z-10 w-full max-w-xl cursor-default space-y-4 border-accent-cyan/50 bg-surface p-5 sm:p-6"
             >
               <div className="flex items-start justify-between gap-3">

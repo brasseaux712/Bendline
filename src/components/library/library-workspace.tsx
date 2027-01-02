@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BookMarked, Brain, Languages, Package } from "lucide-react";
 import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import { useAppState } from "@/components/providers/app-state-provider";
 import type {
   CodeTableRecord,
@@ -57,14 +58,20 @@ export function LibraryWorkspace() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`inline-flex min-h-12 items-center gap-2 rounded-xl border px-3 text-sm ${
+            className={`relative inline-flex min-h-12 items-center gap-2 rounded-xl border px-3 text-sm ${
               tab === id
-                ? "border-primary bg-elevated text-ink"
+                ? "border-primary text-ink"
                 : "border-line-subtle bg-card text-ink-secondary"
             }`}
           >
-            <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            {label}
+            {tab === id ? (
+              <SlidingIndicator
+                layoutId="workspace-mode-tab-library"
+                className="absolute inset-0 rounded-xl bg-elevated"
+              />
+            ) : null}
+            <Icon className="relative z-10 h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span className="relative z-10">{label}</span>
           </button>
         ))}
       </div>

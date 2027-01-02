@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import type {
@@ -19,7 +19,7 @@ import {
   samePos,
   screenToIsoSnap,
 } from "@/lib/draw/iso";
-import { MOTION_DURATION, MOTION_SPRING } from "@/lib/motion";
+import { MOTION_DURATION, SETTLE } from "@/lib/motion";
 
 export type ActiveDrawTool =
   | { kind: "run" }
@@ -554,7 +554,7 @@ export function IsoCanvas({
                 transform={`translate(${pt.x}, ${pt.y})`}
                 initial={reduced ? { opacity: 0 } : { scale: 0.65, opacity: 0 }}
                 animate={reduced ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-                transition={MOTION_SPRING.snappy}
+                transition={SETTLE}
                 onPointerDown={(ev) => {
                   ev.stopPropagation();
                   onCursorChange(node.pos);
@@ -562,27 +562,35 @@ export function IsoCanvas({
                 }}
                 className="cursor-pointer"
               >
-                {hasError && (
-                  <g>
-                    <circle
-                      r={22}
-                      fill="rgb(var(--error) / 0.14)"
-                      stroke="rgb(var(--error))"
-                      strokeWidth={2}
-                      strokeDasharray="4 3"
-                    />
-                    <text
-                      y={-26}
-                      textAnchor="middle"
-                      fill="rgb(var(--error))"
-                      fontSize={12}
-                      fontWeight="600"
-                      fontFamily="monospace"
+                <AnimatePresence>
+                  {hasError ? (
+                    <motion.g
+                      key={`flag-ring-${node.id}`}
+                      initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.72 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={SETTLE}
+                      style={{ transformBox: "fill-box", transformOrigin: "center" }}
                     >
-                      ! {offendingRules[0]}
-                    </text>
-                  </g>
-                )}
+                      <circle
+                        r={22}
+                        fill="rgb(var(--pending) / 0.12)"
+                        stroke="rgb(var(--primary))"
+                        strokeWidth={2}
+                      />
+                      <text
+                        y={-26}
+                        textAnchor="middle"
+                        fill="rgb(var(--primary))"
+                        fontSize={12}
+                        fontWeight="600"
+                        fontFamily="monospace"
+                      >
+                        ! {offendingRules[0]}
+                      </text>
+                    </motion.g>
+                  ) : null}
+                </AnimatePresence>
 
                 <circle
                   r={node.kind === "fitting" ? 14 : 18}
@@ -591,7 +599,7 @@ export function IsoCanvas({
                     isSelected
                       ? "rgb(var(--accent))"
                       : hasError
-                        ? "rgb(var(--error))"
+                        ? "rgb(var(--primary))"
                         : "rgb(var(--muted))"
                   }
                   strokeWidth={isSelected ? 2.5 : 1.75}

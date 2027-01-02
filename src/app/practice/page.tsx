@@ -15,6 +15,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
+import { RecallDeck } from "@/components/recall/recall-deck";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { RadioCard } from "@/components/practice/radio-card";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
@@ -44,12 +46,16 @@ import {
   type ConfidenceLevel,
 } from "@/lib/study/confidence";
 import type { ExplainOutput } from "@/lib/ai/schemas";
+import { buildPracticeRecallQueue } from "@/lib/study/recall-queue";
 
-const PRACTICE_MODES: { id: PracticeMode; label: string; subtitle: string }[] = [
+type PracticeViewMode = PracticeMode | "quick_review";
+
+const PRACTICE_MODES: { id: PracticeViewMode; label: string; subtitle: string }[] = [
   { id: "daily_12", label: "Daily 12", subtitle: "~50% due · 35% weak · 15% blueprint" },
   { id: "topic_drill", label: "Topic Drill", subtitle: "Single code domain focus" },
   { id: "weak_spots", label: "Weak Spots", subtitle: "Lowest recency-weighted mastery" },
   { id: "missed_review", label: "Missed Review", subtitle: "Lapses & prior misses" },
+  { id: "quick_review", label: "Quick review", subtitle: "Precision recall deck" },
 ];
 
 function formatTimer(ms: number): string {
@@ -85,16 +91,19 @@ function PracticeContent() {
     recordAttempt,
     updateAttemptErrorType,
     isOnline,
+    srsStates,
+    attempts,
   } = useAppState();
 
-  const initialMode: PracticeMode =
+  const initialMode: PracticeViewMode =
     urlTopicSlug
       ? "topic_drill"
       : activeErrorType
         ? "weak_spots"
         : urlMode === "weak_spots" ||
             urlMode === "missed_review" ||
-            urlMode === "topic_drill"
+            urlMode === "topic_drill" ||
+            urlMode === "quick_review"
           ? urlMode
           : "daily_12";
 
@@ -105,7 +114,7 @@ function PracticeContent() {
     return topics[0]?.id ?? null;
   }, [topics, urlTopicSlug]);
 
-  const [mode, setMode] = useState<PracticeMode>(initialMode);
+  const [mode, setMode] = useState<PracticeViewMode>(initialMode);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(
     initialTopicId
   );
@@ -157,6 +166,7 @@ function PracticeContent() {
   // Initialize or switch session when jurisdiction, mode, topic, or errorType filter changes
   useEffect(() => {
     if (authMode !== "authenticated") return;
+    if (mode === "quick_review") return;
     void loadSession(mode, selectedTopicId, false);
     // Intentionally keyed on authMode, activeJurisdiction.id, mode, selectedTopicId, activeErrorType
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -189,6 +199,30 @@ function PracticeContent() {
     if (!currentQuestion) return null;
     return topics.find((t) => t.id === currentQuestion.topic_id) ?? null;
   }, [currentQuestion, topics]);
+
+  const liveRecallItems = useMemo(
+    () =>
+      buildPracticeRecallQueue({
+        questions: servableQuestionsForJurisdiction,
+        topics,
+        srsStates,
+        attempts,
+      }),
+    [attempts, servableQuestionsForJurisdiction, srsStates, topics]
+  );
+  const [recallItems, setRecallItems] = useState(liveRecallItems);
+
+  useEffect(() => {
+    setRecallItems([]);
+  }, [activeJurisdiction.id]);
+
+  useEffect(() => {
+    if (mode !== "quick_review") {
+      setRecallItems([]);
+      return;
+    }
+    setRecallItems((prev) => (prev.length > 0 ? prev : liveRecallItems));
+  }, [liveRecallItems, mode]);
 
   if (authMode === "logged_out") {
     return (
@@ -318,7 +352,7 @@ function PracticeContent() {
   const sessionCorrectCount =
     session?.answers.filter((a) => a.is_correct).length ?? 0;
 
-  if (session && session.status === "in_progress" && currentQuestion) {
+  if (mode !== "quick_review" && session && session.status === "in_progress" && currentQuestion) {
     const editionLabel = `${activeJurisdiction.state} · ${formatEditionLabel(
       activeJurisdiction.code_family,
       activeJurisdiction.edition,
@@ -479,7 +513,7 @@ function PracticeContent() {
         <div
           role="tablist"
           aria-label="Adaptive practice modes"
-          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
         >
           {PRACTICE_MODES.map((item) => {
             const active = item.id === mode;
@@ -490,14 +524,20 @@ function PracticeContent() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setMode(item.id)}
-                className={`flex min-h-12 flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-colors ${
+                className={`relative flex min-h-12 flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition-colors ${
                   active
-                    ? "border-accent bg-elevated text-ink"
+                    ? "border-accent text-ink"
                     : "border-border/70 bg-card text-muted hover:border-border hover:text-ink"
                 }`}
               >
-                <span className="text-sm font-semibold">{item.label}</span>
-                <span className="line-clamp-1 text-caption opacity-85">
+                {active ? (
+                  <SlidingIndicator
+                    layoutId="workspace-mode-tab"
+                    className="absolute inset-0 rounded-xl bg-elevated"
+                  />
+                ) : null}
+                <span className="relative z-10 text-sm font-semibold">{item.label}</span>
+                <span className="relative z-10 line-clamp-1 text-caption opacity-85">
                   {item.subtitle}
                 </span>
               </button>
@@ -552,7 +592,7 @@ function PracticeContent() {
         )}
 
         {/* Interrupted session resumed banner */}
-        {wasResumed && session && session.status === "in_progress" && (
+        {mode !== "quick_review" && wasResumed && session && session.status === "in_progress" && (
           <div
             role="status"
             className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 px-4 py-2.5 text-sm text-ink"
@@ -594,7 +634,20 @@ function PracticeContent() {
           </div>
         )}
 
-        {!session ? (
+        {mode === "quick_review" ? (
+          <RecallDeck
+            items={recallItems}
+            onGrade={(item, grade) => {
+              void recordAttempt({
+                questionId: item.id,
+                topicId: item.topicId,
+                isCorrect: grade === "got_it",
+                timeMs: 2400,
+                mode: "srs",
+              });
+            }}
+          />
+        ) : !session ? (
           <DrillLoadingState
             label={
               isOnline
@@ -606,7 +659,7 @@ function PracticeContent() {
 
         {/* Active one-question-per-screen card */}
         <AnimatePresence mode="wait">
-          {session && session.status === "completed" ? (
+          {mode !== "quick_review" && session && session.status === "completed" ? (
             <motion.section
               key={`completed-${session.id}`}
               variants={questionSwap}
@@ -935,7 +988,7 @@ function PracticeContent() {
                 )}
               </div>
             </motion.article>
-          ) : session && session.status === "in_progress" ? (
+          ) : mode !== "quick_review" && session && session.status === "in_progress" ? (
             <DrillEmptyState
               title={
                 isOnline

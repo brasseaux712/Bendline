@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { DRAWER } from "@/lib/motion";
+import { DRAWER, SETTLE } from "@/lib/motion";
 
 export function ReferencePanel({
   open,
@@ -21,15 +21,18 @@ export function ReferencePanel({
       {open ? (
         <>
           <motion.button
+            key="reference-panel-backdrop"
             type="button"
             aria-label="Close reference"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={SETTLE}
             className="fixed inset-0 z-40 bg-black/35"
             onClick={onClose}
           />
           <motion.aside
+            key="reference-panel"
             role="dialog"
             aria-label="Item reference"
             initial={{ opacity: 0, x: 16 }}

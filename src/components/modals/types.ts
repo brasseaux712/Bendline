@@ -1,1 +1,1 @@
-export type GlobalModalId = "account";
+export type GlobalModalId = "account" | "signin";

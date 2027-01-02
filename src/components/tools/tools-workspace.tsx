@@ -12,6 +12,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { CalcWorkedOutput } from "@/components/calc/calc-worked-output";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import { RadioCard } from "@/components/practice/radio-card";
 import { DrillEmptyState, DrillLoadingState } from "@/components/questions/drill-empty-state";
 import { VerdictBar } from "@/components/questions/verdict-bar";
@@ -538,13 +539,19 @@ export function ToolsWorkspace() {
                   setPracticeQ(null);
                   setPracticeGrade(null);
                 }}
-                className={`min-h-12 rounded-xl border px-3.5 text-sm font-medium transition-colors ${
+                className={`relative min-h-12 rounded-xl border px-3.5 text-sm font-medium transition-colors ${
                   active
-                    ? "border-accent bg-elevated text-ink"
+                    ? "border-accent text-ink"
                     : "border-border/70 bg-card text-muted hover:text-ink"
                 }`}
               >
-                {tab.label}
+                {active ? (
+                  <SlidingIndicator
+                    layoutId="workspace-mode-tab-tools"
+                    className="absolute inset-0 rounded-xl bg-elevated"
+                  />
+                ) : null}
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}

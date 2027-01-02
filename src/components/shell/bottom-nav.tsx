@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { useAppState } from "@/components/providers/app-state-provider";
-import { MOTION_SPRING } from "@/lib/motion";
+import { SETTLE } from "@/lib/motion";
 
 const PRIMARY_ITEMS = [
   { href: "/", label: "Home", icon: Home },
@@ -109,7 +109,7 @@ export function BottomNav() {
                 {isActive && (
                   <motion.span
                     layoutId="bottom-nav-active"
-                    transition={MOTION_SPRING.snappy}
+                    transition={SETTLE}
                     className="absolute inset-1 -z-10 rounded-xl border border-primary/35 bg-elevated/90"
                     aria-hidden="true"
                   />

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
+import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import type { PublicLedgerItem } from "@/lib/accuracy/compute";
 import {
   formatLedgerEdition,
@@ -10,7 +11,7 @@ import {
   ledgerDomainLabel,
   ledgerStatusLabel,
 } from "@/lib/accuracy/ledger";
-import { DRAWER, EASE_SNAPPY, MOTION_DURATION } from "@/lib/motion";
+import { DRAWER, SETTLE } from "@/lib/motion";
 
 function formatShortDate(iso: string | null): string {
   if (!iso) return "Date not recorded";
@@ -32,9 +33,14 @@ export function AccuracyInspectorDrawer({
   onClose: () => void;
 }) {
   const titleId = useId();
+  const [inspectorTab, setInspectorTab] = useState<"record" | "review">("record");
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setInspectorTab("record");
+  }, [item?.id]);
 
   useEffect(() => {
     if (!item) return;
@@ -82,16 +88,18 @@ export function AccuracyInspectorDrawer({
       {item && domainLabel ? (
         <>
           <motion.button
+            key="accuracy-inspector-backdrop"
             type="button"
             aria-label="Close item inspector"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: MOTION_DURATION.fast, ease: EASE_SNAPPY }}
+            transition={SETTLE}
             className="fixed inset-0 z-[60] bg-black/55"
             onClick={onClose}
           />
           <motion.aside
+            key="accuracy-inspector-panel"
             ref={panelRef}
             role="dialog"
             aria-modal="true"
@@ -123,6 +131,43 @@ export function AccuracyInspectorDrawer({
             </div>
 
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5">
+              <div
+                role="tablist"
+                aria-label="Inspector sections"
+                className="flex gap-1 border-b border-line-subtle"
+              >
+                {(
+                  [
+                    ["record", "Record"],
+                    ["review", "Review"],
+                  ] as const
+                ).map(([id, label]) => {
+                  const active = inspectorTab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setInspectorTab(id)}
+                      className={`relative min-h-[40px] px-3 text-sm ${
+                        active ? "text-ink-primary" : "text-ink-secondary"
+                      }`}
+                    >
+                      {active ? (
+                        <SlidingIndicator
+                          layoutId="inspector-tab"
+                          className="absolute inset-x-2 bottom-0 h-px bg-primary"
+                        />
+                      ) : null}
+                      <span className="relative z-10">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {inspectorTab === "record" ? (
+                <>
               <p className="text-sm leading-relaxed text-ink-primary">{item.stem}</p>
 
               <dl className="grid grid-cols-1 gap-3 border-y border-ink/[0.08] py-4 text-sm">
@@ -153,7 +198,9 @@ export function AccuracyInspectorDrawer({
                   </dd>
                 </div>
               </dl>
-
+                </>
+              ) : (
+                <>
               <section className="space-y-3">
                 <h3 className="text-sm font-semibold text-ink-primary">
                   8-point review scores
@@ -203,6 +250,8 @@ export function AccuracyInspectorDrawer({
                   ))}
                 </ol>
               </section>
+                </>
+              )}
             </div>
           </motion.aside>
         </>

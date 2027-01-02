@@ -11,8 +11,9 @@ import {
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
+import { AuthCard } from "@/components/auth/auth-card";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
-import { EASE_SNAPPY, MOTION_DURATION } from "@/lib/motion";
+import { DRAWER, SETTLE } from "@/lib/motion";
 import { AccountBillingContent } from "./account-billing-content";
 import type { GlobalModalId } from "./types";
 
@@ -45,22 +46,23 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
       {children}
 
       <Dialog.Root
-        open={activeModal !== null}
+        open={activeModal === "account"}
         onOpenChange={(open) => {
           if (!open) closeModal();
         }}
       >
         <AnimatePresence>
-          {activeModal && (
+          {activeModal === "account" && (
             <Dialog.Portal forceMount>
               <Dialog.Overlay asChild>
                 <motion.div
+                  key="account-modal-backdrop"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: MOTION_DURATION.fast, ease: EASE_SNAPPY }}
+                  transition={SETTLE}
                   onClick={closeModal}
-                  className="fixed inset-0 z-[55] cursor-pointer bg-black/75 backdrop-blur-md"
+                  className="fixed inset-0 z-[55] cursor-pointer bg-black/75"
                 />
               </Dialog.Overlay>
 
@@ -75,10 +77,11 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                   onPointerDownOutside={() => closeModal()}
                 >
                   <motion.div
+                    key="account-modal-panel"
                     initial={{ opacity: 0, scale: 0.97, y: 8 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.98, y: 4 }}
-                    transition={{ duration: 0.15, ease: EASE_SNAPPY }}
+                    transition={DRAWER}
                     className="pointer-events-auto flex max-h-[88dvh] w-full max-w-4xl cursor-default flex-col overflow-hidden rounded-2xl border border-ink/[0.1] bg-card shadow-[0_32px_90px_rgba(0,0,0,0.65)] focus:outline-none"
                   >
                     <Dialog.Title className="sr-only">
@@ -120,6 +123,69 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                           Done
                         </button>
                       </Dialog.Close>
+                    </div>
+                  </motion.div>
+                </Dialog.Content>
+              </div>
+            </Dialog.Portal>
+          )}
+        </AnimatePresence>
+      </Dialog.Root>
+
+      <Dialog.Root
+        open={activeModal === "signin"}
+        onOpenChange={(open) => {
+          if (!open) closeModal();
+        }}
+      >
+        <AnimatePresence>
+          {activeModal === "signin" && (
+            <Dialog.Portal forceMount>
+              <Dialog.Overlay asChild>
+                <motion.div
+                  key="signin-modal-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={SETTLE}
+                  onClick={closeModal}
+                  className="fixed inset-0 z-[55] cursor-pointer bg-black/70"
+                />
+              </Dialog.Overlay>
+
+              <div
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) closeModal();
+                }}
+                className="fixed inset-0 z-[55] flex cursor-pointer items-center justify-center p-3 sm:p-6"
+              >
+                <Dialog.Content asChild onPointerDownOutside={() => closeModal()}>
+                  <motion.div
+                    key="signin-modal-panel"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={DRAWER}
+                    className="pointer-events-auto flex max-h-[88dvh] w-full max-w-md cursor-default flex-col overflow-hidden rounded-2xl border border-ink/[0.1] bg-card focus:outline-none"
+                  >
+                    <Dialog.Title className="sr-only">Sign in</Dialog.Title>
+                    <Dialog.Description className="sr-only">
+                      Sign in to sync jurisdiction rules, review queue, and drawings.
+                    </Dialog.Description>
+                    <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ink/[0.08] px-4 py-3">
+                      <p className="text-sm font-medium text-ink-primary">Sign in</p>
+                      <Dialog.Close asChild>
+                        <button
+                          type="button"
+                          aria-label="Close sign in"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-ink/[0.1] text-ink-secondary hover:text-ink-primary"
+                        >
+                          <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </Dialog.Close>
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+                      <AuthCard compact primarySubmit />
                     </div>
                   </motion.div>
                 </Dialog.Content>
