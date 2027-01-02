@@ -254,10 +254,8 @@ export function BlueprintLanding() {
               style={{ y: schematicY, opacity: schematicOpacity }}
               className="relative min-w-0 lg:col-span-5"
             >
-              <div aria-hidden="true" className="hero-diagram-glow pointer-events-none absolute -inset-10" />
-              <figure className="relative rounded-2xl border border-ink/[0.14] bg-card p-2.5">
-                <div className="relative overflow-hidden rounded-xl border border-ink/[0.10] bg-canvas px-4 pb-4 pt-3.5">
-                  <div aria-hidden="true" className="hero-diagram-glow pointer-events-none absolute inset-0" />
+              <figure className="relative rounded-md border border-line-subtle bg-card px-4 pb-4 pt-3.5">
+                <div className="relative overflow-hidden bg-canvas">
                   <figcaption className="relative flex min-w-0 items-center justify-between gap-3">
                     <span className="truncate font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
                       Isometric riser · DWV-01

@@ -9,7 +9,7 @@ import {
   ClipboardCheck,
   Compass,
   Home,
-  Wrench,
+  Calculator,
 } from "lucide-react";
 import { BendlineWordmark } from "@/components/brand/bendline-mark";
 
@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   { href: "/practice", label: "Practice", icon: BookOpenCheck },
   { href: "/mock", label: "Mock exam", icon: ClipboardCheck },
   { href: "/draw", label: "Drawing lab", icon: Compass },
-  { href: "/tools", label: "Tools", icon: Wrench },
+  { href: "/tools", label: "Tools", icon: Calculator },
   { href: "/library", label: "Library", icon: BookMarked },
   { href: "/progress", label: "Progress", icon: BarChart3 },
 ] as const;

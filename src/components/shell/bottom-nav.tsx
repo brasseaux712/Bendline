@@ -14,7 +14,7 @@ import {
   Home,
   MoreHorizontal,
   User,
-  Wrench,
+  Calculator,
 } from "lucide-react";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { useAppState } from "@/components/providers/app-state-provider";
@@ -24,7 +24,7 @@ const PRIMARY_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/practice", label: "Practice", icon: BookOpenCheck },
   { href: "/mock", label: "Mock", icon: ClipboardCheck },
-  { href: "/tools", label: "Tools", icon: Wrench },
+  { href: "/tools", label: "Tools", icon: Calculator },
 ] as const;
 
 export function BottomNav() {

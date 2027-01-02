@@ -494,7 +494,7 @@ export function AccuracyLedgerPage({
                     <td className="px-3 py-3 text-center">
                       <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs text-ink-secondary">
                         <span
-                          className={`h-1.5 w-1.5 shrink-0 rounded-md ${statusDotClass(reviewStatus)}`}
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass(reviewStatus)}`}
                           aria-hidden="true"
                         />
                         {ledgerStatusLabel(item)}

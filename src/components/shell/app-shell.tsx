@@ -4,11 +4,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   BookOpen,
-  CheckCircle2,
   CloudUpload,
   LogOut,
   SlidersHorizontal,
-  Sparkles,
   User,
   WifiOff,
 } from "lucide-react";
@@ -100,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ) : pendingOutboxCount > 0 ? (
                   <CloudUpload className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <CheckCircle2 className="h-4 w-4 text-success" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                 )}
                 <span className="hidden sm:inline">
                   {!isOnline
@@ -135,7 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     : "border-line-strong bg-elevated/70 hover:text-ink-primary"
                 }`}
               >
-                <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <span className="text-caption">Motion</span>
               </button>
 
               <button
