@@ -228,11 +228,6 @@ export function HomeBento() {
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-emerald/40 bg-accent-emerald/10 px-4 py-3 text-sm text-ink-primary"
         >
           <span className="inline-flex items-center gap-2">
-            <CheckCircle2
-              className="h-4 w-4 shrink-0 text-accent-emerald"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
             <span>
               Migrated <strong>{migratedDiagnosticCount}</strong> free diagnostic{" "}
               {migratedDiagnosticCount === 1 ? "answer" : "answers"} into your review queue and readiness tracker.

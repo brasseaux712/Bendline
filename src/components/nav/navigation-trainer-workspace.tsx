@@ -1161,11 +1161,9 @@ export function NavigationTrainerWorkspace() {
                                         </div>
 
                                         {isResolvedTarget && (
-                                          <CheckCircle2
-                                            className="mt-1 h-4 w-4 shrink-0 text-success"
-                                            strokeWidth={1.75}
-                                            aria-hidden="true"
-                                          />
+                                          <span className="mt-1 font-mono text-caption text-success">
+                                            Found
+                                          </span>
                                         )}
                                         {isWrong && !isResolvedTarget && (
                                           <XCircle
@@ -1191,11 +1189,6 @@ export function NavigationTrainerWorkspace() {
                     <div className="space-y-3 rounded-xl border border-success/50 bg-success/10 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 font-semibold text-ink">
-                          <CheckCircle2
-                            className="h-5 w-5 text-success"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
                           <span>
                             Located: {currentPrompt.chapterNode.code_ref} ·{" "}
                             {currentPrompt.targetNode.code_ref} (

@@ -92,11 +92,6 @@ export function AccuracyLedgerContent({
     <div className="space-y-6 text-ink-primary">
       <div className="space-y-1.5">
         <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent-cyan">
-          <ShieldCheck
-            className="h-4 w-4 text-accent-emerald"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
           Verified Technical Accuracy Ledger
         </span>
         <HeadingTag className="text-h1 text-ink-primary">
@@ -137,11 +132,6 @@ export function AccuracyLedgerContent({
         <article className="min-w-0 space-y-2 p-5">
           <div className="flex items-center justify-between text-xs uppercase tracking-wider text-ink-secondary">
             <span>Licensed Reviewer Rate</span>
-            <ShieldCheck
-              className="h-4 w-4 text-accent-emerald"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
           </div>
           <p
             data-testid="accuracy-licensed-pct"

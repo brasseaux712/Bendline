@@ -109,11 +109,6 @@ export function AccuracyLedgerRow({
                     c.passed ? "text-accent-emerald" : "text-accent-amber"
                   }`}
                 >
-                  <CheckCircle2
-                    className="h-3 w-3"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
                   {c.score}/5
                 </span>
               </div>

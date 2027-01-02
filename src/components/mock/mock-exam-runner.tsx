@@ -702,8 +702,7 @@ export function MockExamRunner() {
 
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-border/70 bg-bg/70 p-3.5">
-              <dt className="flex items-center gap-1.5 text-caption text-muted">
-                <HelpCircle className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
+              <dt className="text-caption text-muted">
                 Questions
               </dt>
               <dd className="mt-1 tabular-nums text-h2 text-ink">
@@ -711,8 +710,7 @@ export function MockExamRunner() {
               </dd>
             </div>
             <div className="rounded-xl border border-border/70 bg-bg/70 p-3.5">
-              <dt className="flex items-center gap-1.5 text-caption text-muted">
-                <Clock className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
+              <dt className="text-caption text-muted">
                 Time limit
               </dt>
               <dd className="mt-1 tabular-nums text-h2 text-ink">
@@ -720,8 +718,7 @@ export function MockExamRunner() {
               </dd>
             </div>
             <div className="rounded-xl border border-border/70 bg-bg/70 p-3.5">
-              <dt className="flex items-center gap-1.5 text-caption text-muted">
-                <ShieldCheck className="h-4 w-4 text-success" strokeWidth={1.75} aria-hidden="true" />
+              <dt className="text-caption text-muted">
                 Pass score
               </dt>
               <dd className="mt-1 tabular-nums text-h2 text-ink">
@@ -729,8 +726,7 @@ export function MockExamRunner() {
               </dd>
             </div>
             <div className="rounded-xl border border-border/70 bg-bg/70 p-3.5">
-              <dt className="flex items-center gap-1.5 text-caption text-muted">
-                <BookOpen className="h-4 w-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+              <dt className="text-caption text-muted">
                 Book policy
               </dt>
               <dd className="mt-1 text-base font-semibold text-ink">
@@ -1338,15 +1334,9 @@ export function MockExamRunner() {
               }`}
             >
               {result.passed ? (
-                <>
-                  <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                  PASSED
-                </>
+                <>PASSED</>
               ) : (
-                <>
-                  <XCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                  NOT PASSED
-                </>
+                <>NOT PASSED</>
               )}
             </span>
           </div>
@@ -1514,14 +1504,9 @@ export function MockExamRunner() {
                     }`}
                   >
                     {item.is_correct ? (
-                      <>
-                        <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        Correct
-                      </>
+                      <>Correct</>
                     ) : (
-                      <>
-                        <XCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        Incorrect
+                      <>Incorrect
                       </>
                     )}
                   </span>

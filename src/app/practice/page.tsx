@@ -764,25 +764,9 @@ function PracticeContent() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 font-semibold text-ink">
-                      {selectedOption === currentQuestion.correct_index ? (
-                        <>
-                          <CheckCircle2
-                            className="h-5 w-5 text-success"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                          Correct
-                        </>
-                      ) : (
-                        <>
-                          <XCircle
-                            className="h-5 w-5 text-error"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                          Incorrect
-                        </>
-                      )}
+                      {selectedOption === currentQuestion.correct_index
+                        ? "Correct"
+                        : "Incorrect"}
                     </span>
                     {lastSrsResult && (
                       <span className="font-mono text-caption tabular-nums text-muted">

@@ -266,7 +266,6 @@ export function AccountBillingContent({
                 : "border-ink/[0.12] bg-card text-ink-secondary"
             }`}
           >
-            <ShieldCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             {entitlement.hasProAccess ? "Pro Active" : "Free Tier"}
           </span>
         </div>
@@ -357,11 +356,6 @@ export function AccountBillingContent({
                   <ul className="space-y-2 text-sm text-ink-secondary">
                     {plan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
                         <span>{feat}</span>
                       </li>
                     ))}

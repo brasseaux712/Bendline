@@ -69,11 +69,6 @@ export function QuestionReviewBar({
     <div className="space-y-2 border-t border-border/60 pt-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted">
         <span className="inline-flex items-center gap-1.5 font-mono text-ink-secondary">
-          <ShieldCheck
-            className="h-3.5 w-3.5 shrink-0 text-accent-emerald"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
           <span>{reviewStamp}</span>
         </span>
 

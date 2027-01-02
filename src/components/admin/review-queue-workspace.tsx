@@ -400,7 +400,6 @@ export function ReviewQueueWorkspace() {
               : "border-line-subtle bg-surface text-ink-secondary hover:text-ink-primary"
           }`}
         >
-          <ShieldCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           Review Queue ({totalPendingCount})
         </button>
 
@@ -440,11 +439,6 @@ export function ReviewQueueWorkspace() {
           role="status"
           className="flex items-center gap-2 rounded-xl border border-accent-emerald/60 bg-accent-emerald/15 px-4 py-2.5 text-sm text-ink-primary"
         >
-          <CheckCircle2
-            className="h-4 w-4 shrink-0 text-accent-emerald"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
           <span>{submitSuccess}</span>
         </div>
       )}

@@ -195,15 +195,6 @@ export function AuthCard({
                 : "border-accent-amber/40 bg-accent-amber/10 text-ink-primary"
             }`}
           >
-            <CheckCircle2
-              className={`mt-0.5 h-4 w-4 shrink-0 ${
-                statusMessage.tone === "ok"
-                  ? "text-accent-emerald"
-                  : "text-accent-amber"
-              }`}
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
             <span>{statusMessage.text}</span>
           </div>
         )}

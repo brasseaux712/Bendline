@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
 export function TermsContent({
   onSwitchModal,
@@ -15,7 +14,6 @@ export function TermsContent({
       <header className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-accent-emerald">
-            <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             Terms of Service
           </span>
           <span className="font-mono text-xs text-ink-muted">

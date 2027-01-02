@@ -1327,11 +1327,7 @@ export function DrawingLabWorkspace() {
                               aria-hidden="true"
                             />
                           ) : item.passed ? (
-                            <CheckCircle2
-                              className="h-4 w-4 text-success"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
+                            <span className="font-mono text-caption text-success">Pass</span>
                           ) : (
                             <XCircle
                               className="h-4 w-4 text-error"

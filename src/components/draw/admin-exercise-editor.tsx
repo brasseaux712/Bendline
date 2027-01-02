@@ -405,7 +405,6 @@ export function AdminExerciseEditor() {
                 exerciseMsg.ok ? "text-success" : "text-error"
               }`}
             >
-              <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               {exerciseMsg.text}
             </p>
           )}

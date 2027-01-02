@@ -142,11 +142,6 @@ export function ProgressBento() {
         </div>
 
         <Link href="/accuracy" className="btn-secondary min-h-12 px-3.5 text-sm">
-          <ShieldCheck
-            className="h-4 w-4 text-accent-emerald"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
           Public Accuracy Ledger
         </Link>
       </div>
@@ -540,7 +535,6 @@ export function ProgressBento() {
 
             <Link href="/draw" className="btn-secondary w-full justify-between">
               <span className="inline-flex items-center gap-2">
-                <Wrench className="h-4 w-4 text-accent-cyan" strokeWidth={1.75} aria-hidden="true" />
                 Open Isometric Drawing Lab
               </span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -653,7 +647,7 @@ export function ProgressBento() {
                   <BookOpen className="h-4 w-4 text-accent-emerald" strokeWidth={1.75} aria-hidden="true" />
                   Practice Open-Book Lookups
                 </span>
-                <CheckCircle2 className="h-4 w-4 text-accent-emerald" strokeWidth={1.75} aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </Link>
             )}
           </motion.section>

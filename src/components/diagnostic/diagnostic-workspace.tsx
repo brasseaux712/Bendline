@@ -568,7 +568,6 @@ export function DiagnosticWorkspace() {
               ) : (
                 <div className="space-y-3 rounded-2xl border border-ink/[0.08] bg-card p-6">
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent-emerald">
-                    <ShieldCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     Synced to Workspace
                   </span>
                   <h3 className="text-h2 text-ink-primary">

@@ -265,14 +265,8 @@ export function OnboardingWizard() {
                         </p>
                       </div>
                     </div>
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
-                        selected
-                          ? "border-accent-cyan bg-accent-cyan text-canvas"
-                          : "border-line-strong"
-                      }`}
-                    >
-                      {selected && <Check className="h-4 w-4" strokeWidth={2.5} />}
+                    <span className="font-mono text-caption text-ink-secondary">
+                      {selected ? "Selected" : ""}
                     </span>
                   </button>
                 );
@@ -432,19 +426,13 @@ export function OnboardingWizard() {
                       {opt.description}
                     </p>
                   </div>
-                  {opt.enabled ? (
-                    <ShieldCheck
-                      className="h-5 w-5 shrink-0 text-accent-cyan"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  ) : (
+                  {!opt.enabled ? (
                     <Lock
-                      className="h-5 w-5 shrink-0 text-ink-muted"
+                      className="h-4 w-4 shrink-0 text-ink-muted"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
-                  )}
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -503,8 +491,7 @@ export function OnboardingWizard() {
 
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-line-subtle bg-canvas/70 p-3.5">
-                <dt className="flex items-center gap-1.5 text-caption text-ink-secondary">
-                  <HelpCircle className="h-3.5 w-3.5 text-accent-cyan" strokeWidth={1.75} aria-hidden="true" />
+                <dt className="text-caption text-ink-secondary">
                   Questions
                 </dt>
                 <dd className="mt-1 tabular-nums text-h2 text-ink-primary">
@@ -513,8 +500,7 @@ export function OnboardingWizard() {
               </div>
 
               <div className="rounded-xl border border-line-subtle bg-canvas/70 p-3.5">
-                <dt className="flex items-center gap-1.5 text-caption text-ink-secondary">
-                  <Clock className="h-3.5 w-3.5 text-accent-cyan" strokeWidth={1.75} aria-hidden="true" />
+                <dt className="text-caption text-ink-secondary">
                   Time limit
                 </dt>
                 <dd className="mt-1 tabular-nums text-h2 text-ink-primary">
@@ -523,8 +509,7 @@ export function OnboardingWizard() {
               </div>
 
               <div className="rounded-xl border border-line-subtle bg-canvas/70 p-3.5">
-                <dt className="flex items-center gap-1.5 text-caption text-ink-secondary">
-                  <ShieldCheck className="h-3.5 w-3.5 text-accent-emerald" strokeWidth={1.75} aria-hidden="true" />
+                <dt className="text-caption text-ink-secondary">
                   Pass score
                 </dt>
                 <dd className="mt-1 tabular-nums text-h2 text-ink-primary">
@@ -533,8 +518,7 @@ export function OnboardingWizard() {
               </div>
 
               <div className="rounded-xl border border-line-subtle bg-canvas/70 p-3.5">
-                <dt className="flex items-center gap-1.5 text-caption text-ink-secondary">
-                  <BookOpen className="h-3.5 w-3.5 text-accent-amber" strokeWidth={1.75} aria-hidden="true" />
+                <dt className="text-caption text-ink-secondary">
                   Format
                 </dt>
                 <dd className="mt-1 text-base font-semibold text-ink-primary">
