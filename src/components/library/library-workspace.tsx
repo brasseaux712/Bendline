@@ -6,7 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { BookMarked, Brain, Languages, Package } from "lucide-react";
 import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";
 import { useAppState } from "@/components/providers/app-state-provider";
-import type { CodeTableRecord, DrainSizingTableData } from "@/lib/calc/types";
+import type {
+  CodeTableRecord,
+  DrainSizingTableData,
+  VentSizingTableData,
+} from "@/lib/calc/types";
 import { articlesForFamily, TRANSLATOR_CARDS } from "@/lib/library/atlas";
 import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 
@@ -112,7 +116,7 @@ export function LibraryWorkspace() {
             )}
             <div className="flex flex-wrap gap-3">
               <Link href="/mock" className="btn-primary">
-                Start timed mock
+                Start packet sitting
               </Link>
               <Link href="/library?tab=memory" className="btn-secondary">
                 Train withheld tables
@@ -148,10 +152,17 @@ export function LibraryWorkspace() {
   );
 }
 
+type MemoryRow = {
+  prompt: string;
+  answer: number;
+  unit: string;
+  citation: string;
+};
+
 function TableMemoryTrainer() {
   const { activeJurisdiction } = useAppState();
   const briefing = getJurisdictionBriefing(activeJurisdiction);
-  const [rows, setRows] = useState<DrainSizingTableData["entries"]>([]);
+  const [rows, setRows] = useState<MemoryRow[]>([]);
   const [index, setIndex] = useState(0);
   const [guess, setGuess] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -166,19 +177,52 @@ function TableMemoryTrainer() {
         );
         const data = (await res.json()) as { tables?: CodeTableRecord[] };
         const drain = data.tables?.find((table) => table.table_key === "drain_sizing");
+        const vent = data.tables?.find((table) => table.table_key === "vent_sizing");
         if (!active) return;
-        if (!drain) {
-          setError("No verified drain table is loaded for this edition.");
+        const nextRows: MemoryRow[] = [];
+        if (drain) {
+          for (const entry of (drain.data as DrainSizingTableData).entries) {
+            if (
+              entry.system_kind !== "horizontal_branch" &&
+              entry.system_kind !== "building_drain"
+            ) {
+              continue;
+            }
+            nextRows.push({
+              prompt: `What is the maximum DFU for a ${entry.pipe_size_in}-inch ${entry.system_kind.replaceAll("_", " ")}${
+                entry.slope_in_per_ft === null
+                  ? " (this row is not slope-keyed)"
+                  : ` at ${entry.slope_in_per_ft} in/ft`
+              }?`,
+              answer: entry.max_dfu,
+              unit: "DFU",
+              citation: drain.code_ref,
+            });
+          }
+        }
+        if (vent) {
+          for (const entry of (vent.data as VentSizingTableData).entries) {
+            nextRows.push({
+              prompt: `What vent size in inches serves up to ${entry.max_dfu} DFU with a developed length of ${entry.max_developed_length_ft} ft${
+                entry.soil_stack_size_in === null
+                  ? ""
+                  : ` on a ${entry.soil_stack_size_in}-inch stack`
+              }?`,
+              answer: entry.vent_size_in,
+              unit: "in",
+              citation: vent.code_ref,
+            });
+          }
+        }
+        if (nextRows.length === 0) {
+          setError("No verified drain or vent table is loaded for this edition.");
           return;
         }
-        const entries = (drain.data as DrainSizingTableData).entries.filter(
-          (entry) => entry.system_kind === "horizontal_branch" || entry.system_kind === "building_drain"
-        );
-        setRows(entries);
+        setRows(nextRows);
         setIndex(0);
         setError(null);
       } catch {
-        if (active) setError("Could not load the verified drain table.");
+        if (active) setError("Could not load the verified sizing tables.");
       }
     }
     void load();
@@ -194,10 +238,10 @@ function TableMemoryTrainer() {
   function check() {
     if (!row) return;
     const value = Number(guess);
-    if (value === row.max_dfu) {
-      setFeedback(`Correct. ${row.pipe_size_in}-inch ${row.system_kind.replaceAll("_", " ")} holds ${row.max_dfu} DFU.`);
+    if (value === row.answer) {
+      setFeedback(`Correct. ${row.citation} lists ${row.answer} ${row.unit}.`);
     } else {
-      setFeedback(`Not yet. The loaded table lists ${row.max_dfu} DFU for that row.`);
+      setFeedback(`Not yet. ${row.citation} lists ${row.answer} ${row.unit} for that row.`);
     }
   }
 
@@ -206,26 +250,19 @@ function TableMemoryTrainer() {
       <h2 className="text-h2 text-ink">Table-memory trainer</h2>
       <p className="text-sm leading-relaxed text-ink-secondary">
         {withhold
-          ? "This drill hides the drain-loading table the way a closed-book or WA packet sitting would. Values come only from the verified seed."
-          : "Use this to rehearse drain-loading rows even when your exam is open book."}
+          ? "This drill hides the tables a closed-book or Washington packet sitting withholds, especially Table 703.2. Values come only from the verified seed."
+          : "Use this to rehearse drain and vent rows even when your exam is open book."}
       </p>
       {error && <p role="alert" className="text-sm text-error">{error}</p>}
       {row && (
         <>
-          <p className="text-base text-ink">
-            What is the maximum DFU for a {row.pipe_size_in}-inch{" "}
-            {row.system_kind.replaceAll("_", " ")}
-            {row.slope_in_per_ft === null
-              ? " (this row is not slope-keyed)"
-              : ` at ${row.slope_in_per_ft} in/ft`}
-            ?
-          </p>
+          <p className="text-base text-ink">{row.prompt}</p>
           <label className="block text-sm text-ink-secondary" htmlFor="memory-guess">
-            Your recalled DFU
+            Your recalled value ({row.unit})
           </label>
           <input
             id="memory-guess"
-            inputMode="numeric"
+            inputMode="decimal"
             value={guess}
             onChange={(event) => setGuess(event.target.value)}
             className="min-h-12 w-full max-w-xs rounded-xl border border-line-strong bg-elevated px-3 text-ink"

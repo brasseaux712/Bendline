@@ -47,6 +47,11 @@ import {
   type OutlineNodeRecord,
 } from "@/lib/nav";
 import { getOfflineDb } from "@/lib/offline/db";
+import type { CodeTableRecord } from "@/lib/calc/types";
+import {
+  buildCalcDrillQuestions,
+  isCalcDrillQuestionId,
+} from "@/lib/study/calc-drills";
 import {
   OUTBOX_UPDATED_EVENT,
   clearCachedSession,
@@ -1451,6 +1456,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       const eligibleIds = new Set(
         servableQuestionsForJurisdiction.map((q) => q.id)
       );
+      for (const question of questions) {
+        if (isCalcDrillQuestionId(question.id)) eligibleIds.add(question.id);
+      }
 
       if (!forceRestart && !errorType) {
         const resumable = practiceSessions.find(
@@ -1482,22 +1490,59 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         );
       }
 
+      let calcDrills: ServableQuestion[] = [];
+      if (mode === "daily_12") {
+        try {
+          const tableRes = await fetch(
+            `/api/calc/tables?codeFamily=${encodeURIComponent(
+              activeJurisdiction.code_family
+            )}&edition=${encodeURIComponent(activeJurisdiction.edition)}`
+          );
+          if (tableRes.ok) {
+            const payload = (await tableRes.json()) as {
+              tables?: CodeTableRecord[];
+            };
+            calcDrills = buildCalcDrillQuestions({
+              jurisdiction: activeJurisdiction,
+              topics,
+              tables: payload.tables ?? [],
+              seed: Date.now(),
+              count: activeJurisdiction.state === "WA" ? 3 : 4,
+            });
+          }
+        } catch {
+          calcDrills = [];
+        }
+        if (calcDrills.length > 0) {
+          setQuestions((prev) => {
+            const map = new Map(prev.map((question) => [question.id, question]));
+            for (const drill of calcDrills) map.set(drill.id, drill);
+            return [...map.values()];
+          });
+        }
+      }
+
       const scheduled = selectAdaptiveQuestions({
         mode,
         jurisdiction: activeJurisdiction,
         topics,
-        questions,
+        questions: questions.filter(
+          (question) => !isCalcDrillQuestionId(question.id)
+        ),
         attempts,
         srsStates,
         blueprints,
         topicId,
         errorTypeFilter: errorType,
-        count: mode === "daily_12" ? 12 : 10,
+        count:
+          mode === "daily_12"
+            ? Math.max(8, 12 - calcDrills.length)
+            : 10,
         nowIso,
         timeZone,
       });
 
-      if (scheduled.length === 0) {
+      if (scheduled.length === 0 && calcDrills.length === 0) {
         return { session: null, resumed: false };
       }
 
@@ -1506,7 +1551,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         jurisdiction_id: activeJurisdiction.id,
         mode,
         topic_id: topicId ?? null,
-        question_ids: scheduled.map((s) => s.question.id),
+        question_ids: [
+          ...scheduled.map((s) => s.question.id),
+          ...calcDrills.map((question) => question.id),
+        ],
         current_index: 0,
         answers: [],
         flagged_question_ids: [],

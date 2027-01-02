@@ -105,6 +105,46 @@ describe("Bendline timed mock exam blueprint, secrecy, resume, and server gradin
     ).toThrowError(InsufficientServableQuestionsError);
   });
 
+  it("builds a half-length preview and a Washington part drill from the live bank", () => {
+    const wa = SEED_JURISDICTIONS.find((row) => row.state === "WA")!;
+    const half = composeMockExamQuestions({
+      jurisdiction: tx,
+      topics: SEED_TOPICS,
+      questions: SEED_DRILL_QUESTIONS,
+      blueprints: SEED_BLUEPRINTS,
+      strictBankSize: false,
+      questionCount: 50,
+    });
+    expect(half.questions.length).toBeGreaterThan(0);
+    expect(half.questions.length).toBeLessThanOrEqual(50);
+    expect(half.requestedQuestionCount).toBe(50);
+
+    const part = composeMockExamQuestions({
+      jurisdiction: wa,
+      topics: SEED_TOPICS,
+      questions: SEED_DRILL_QUESTIONS,
+      blueprints: SEED_BLUEPRINTS,
+      strictBankSize: false,
+      questionCount: 25,
+      topicSlugs: ["sanitary-drainage-dwv", "vents-venting", "traps-interceptors"],
+    });
+    expect(part.questions.length).toBeGreaterThan(0);
+    expect(
+      part.questions.every((question) =>
+        SEED_TOPICS.filter((topic) =>
+          ["sanitary-drainage-dwv", "vents-venting", "traps-interceptors"].includes(
+            topic.slug
+          )
+        )
+          .map((topic) => topic.id)
+          .includes(question.topic_id)
+      )
+    ).toBe(true);
+    expect(part.questions.every((question) => question.edition === "2015")).toBe(
+      true
+    );
+  });
+
   it("strictly preserves answer secrecy before submission", async () => {
     const startIso = "2026-11-20T18:00:00.000Z";
     const bank = buildSyntheticBank("IPC", "2021", 20);

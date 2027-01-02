@@ -29,6 +29,7 @@ import {
   type ClientMockSession,
   type MockExamResult,
   type SavedMockAnswer,
+  type MockExamMode,
   allocateTopicCountsByBlueprint,
   computeServerRemainingMs,
 } from "@/lib/mock/engine";
@@ -99,6 +100,10 @@ export function MockExamRunner() {
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [examMode, setExamMode] = useState<MockExamMode>("full");
+  const [partId, setPartId] = useState<string>(
+    briefing.examParts?.[0]?.id ?? ""
+  );
 
   // Server clock offset = serverNow - clientNow
   const serverClockOffsetRef = useRef<number>(0);
@@ -483,8 +488,10 @@ export function MockExamRunner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           jurisdictionId: activeJurisdiction.id,
-          resumeIfActive: true,
+          resumeIfActive: examMode === "full",
           strictBankSize: false,
+          examMode,
+          partId: examMode === "part" ? partId || briefing.examParts?.[0]?.id : null,
         }),
       });
 
@@ -676,8 +683,13 @@ export function MockExamRunner() {
                 {editionLabel}
               </span>
               <p className="pt-1 text-sm text-muted">
-                Verified bank for this edition: {servableQuestionsForJurisdiction.length} items.
-                Official target: {activeJurisdiction.question_count}.
+                Verified bank for this edition:{" "}
+                {
+                  servableQuestionsForJurisdiction.filter(
+                    (question) => !question.id.startsWith("calc-gen-")
+                  ).length
+                }{" "}
+                items. Official target: {activeJurisdiction.question_count}.
               </p>
               <p className="pt-1 text-sm text-muted">
                 {activeJurisdiction.amendments_note}
@@ -788,6 +800,77 @@ export function MockExamRunner() {
             </div>
           </div>
 
+          <div className="space-y-3 border-t border-border/70 pt-4">
+            <h2 className="text-h3 text-ink">Exam mode</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(
+                [
+                  ["full", "Full timed mock", "Official length, scaled to the verified bank"],
+                  ["half", "Half-length diagnostic mock", "Half the official count and clock"],
+                  ["untimed", "Untimed review", "Same bank, no clock pressure"],
+                  ["packet", "Exam-day packet", "Sit under your state's reference conditions"],
+                ] as const
+              ).map(([id, label, detail]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={examMode === id}
+                  onClick={() => setExamMode(id)}
+                  className={`min-h-12 rounded-xl border px-3 py-2 text-left ${
+                    examMode === id
+                      ? "border-primary bg-elevated text-ink"
+                      : "border-line-subtle bg-card text-ink-secondary"
+                  }`}
+                >
+                  <span className="block text-sm font-medium">{label}</span>
+                  <span className="block text-caption text-ink-secondary">{detail}</span>
+                </button>
+              ))}
+              {briefing.examParts && (
+                <button
+                  type="button"
+                  aria-pressed={examMode === "part"}
+                  onClick={() => setExamMode("part")}
+                  className={`min-h-12 rounded-xl border px-3 py-2 text-left ${
+                    examMode === "part"
+                      ? "border-primary bg-elevated text-ink"
+                      : "border-line-subtle bg-card text-ink-secondary"
+                  }`}
+                >
+                  <span className="block text-sm font-medium">WA part drill</span>
+                  <span className="block text-caption text-ink-secondary">
+                    One independently scored PL01 part
+                  </span>
+                </button>
+              )}
+            </div>
+            {examMode === "part" && briefing.examParts && (
+              <label className="block text-sm text-ink-secondary">
+                Part
+                <select
+                  className="mt-1 min-h-12 w-full rounded-xl border border-line-strong bg-elevated px-3 text-ink"
+                  value={partId}
+                  onChange={(event) => setPartId(event.target.value)}
+                >
+                  {briefing.examParts.map((part) => (
+                    <option key={part.id} value={part.id}>
+                      {part.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {examMode === "packet" && (
+              <p className="text-sm text-ink-secondary">
+                {briefing.bookPolicy}. Provided:{" "}
+                {briefing.providedTables.join(", ") || "the permitted code book"}.
+                {briefing.memorizeTables.length > 0
+                  ? ` Withheld: ${briefing.memorizeTables.join(", ")}.`
+                  : ""}
+              </p>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
             {activeJurisdiction.bulletin_url && (
               <a
@@ -806,7 +889,17 @@ export function MockExamRunner() {
               onClick={handleStartExam}
               className="btn-primary w-full sm:w-auto"
             >
-              {isLoading ? "Preparing Exam..." : "Start Timed Mock"}
+              {isLoading
+                ? "Preparing Exam..."
+                : examMode === "untimed"
+                  ? "Start Untimed Review"
+                  : examMode === "half"
+                    ? "Start Half-Length Mock"
+                    : examMode === "part"
+                      ? "Start Part Drill"
+                      : examMode === "packet"
+                        ? "Start Packet Sitting"
+                        : "Start Timed Mock"}
               <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
@@ -823,12 +916,34 @@ export function MockExamRunner() {
 
     return (
       <div className="space-y-4">
+        {session.exam_mode === "packet" && (
+          <section className="bento-card space-y-2">
+            <h2 className="text-h3 text-ink">Exam-day packet</h2>
+            <p className="text-sm text-ink-secondary">{briefing.bookPolicy}</p>
+            <p className="text-sm text-ink">
+              Available references:{" "}
+              {briefing.providedTables.join(", ") ||
+                (activeJurisdiction.open_book
+                  ? activeJurisdiction.allowed_refs.join(", ")
+                  : "none beyond the question booklet")}
+            </p>
+            {briefing.memorizeTables.length > 0 && (
+              <p className="text-sm text-ink">
+                Withheld from this sitting: {briefing.memorizeTables.join(", ")}.
+                Those values must be recalled.
+              </p>
+            )}
+          </section>
+        )}
+
         {/* Authoritative exam bar */}
         <header className="bento-card flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <span className="text-caption uppercase tracking-wider text-accent">
-              {activeJurisdiction.state} · {activeJurisdiction.code_family}{" "}
-              {activeJurisdiction.edition}
+              {activeJurisdiction.state} · {editionLabel}
+              {session.exam_mode && session.exam_mode !== "full"
+                ? ` · ${session.exam_mode}`
+                : ""}
             </span>
             <p className="text-sm font-semibold tabular-nums text-ink">
               Answered {answeredCount} of {questions.length} · Flagged{" "}
@@ -863,7 +978,7 @@ export function MockExamRunner() {
               }`}
             >
               <Clock className="h-4 w-4 text-accent" strokeWidth={1.75} aria-hidden="true" />
-              {formatCountdown(remainingMs)}
+              {session.untimed ? "Untimed" : formatCountdown(remainingMs)}
             </span>
           </div>
         </header>
@@ -1294,6 +1409,24 @@ export function MockExamRunner() {
             Weakest domains: {result.weakest_topic_slugs.join(", ") || "none yet"}.
             Retry those domains in Practice, then run another mock.
           </p>
+          {result.question_review.some((item) => !item.is_correct) && (
+            <div className="space-y-2">
+              <h2 className="text-h3 text-ink">Retry plan</h2>
+              <p className="text-sm text-ink-secondary">
+                Miss tags from this sitting:{" "}
+                {result.question_review
+                  .filter((item) => !item.is_correct)
+                  .map((item) => item.code_ref)
+                  .slice(0, 6)
+                  .join(" · ") || "none"}
+              </p>
+              <p className="text-sm text-ink-secondary">
+                Score {result.score_pct}% against the {result.pass_pct}% pass
+                rule. Drill the weakest domain, then retake a half-length mock
+                before the next full sitting.
+              </p>
+            </div>
+          )}
 
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-border/70 bg-bg/70 p-3.5">

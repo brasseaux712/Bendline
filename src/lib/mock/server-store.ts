@@ -22,7 +22,9 @@ import {
   gradeMockSession,
   sanitizeSessionForClient,
   stripAnswersForClient,
+  type MockExamMode,
 } from "./engine";
+import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 
 export class MockSessionNotFoundError extends Error {
   constructor(id: string) {
@@ -232,6 +234,8 @@ export async function createMockSessionOnServer(params: {
   userIdOverride?: string;
   nowIso?: string;
   customQuestions?: ServableQuestion[];
+  examMode?: MockExamMode;
+  partId?: string | null;
 }): Promise<MockStoreResponse> {
   const serverNow = params.nowIso ?? new Date().toISOString();
   const catalog = await resolveCatalogForServer();
@@ -294,11 +298,14 @@ export async function createMockSessionOnServer(params: {
       }
     } else {
       const store = getMemoryStore();
+      const requestedMode = params.examMode ?? "full";
       const activeMem = [...store.sessions.values()].find(
         (s) =>
           s.user_id === ownerId &&
           s.jurisdiction_id === jurisdiction.id &&
           s.status === "in_progress" &&
+          (s.exam_mode ?? "full") === requestedMode &&
+          (s.part_id ?? null) === (params.partId ?? null) &&
           computeServerRemainingMs(s.expires_at, serverNow) > 0
       );
       if (activeMem) {
@@ -321,18 +328,52 @@ export async function createMockSessionOnServer(params: {
         questionPool.length >= jurisdiction.question_count
     );
 
+  const examMode = params.examMode ?? "full";
+  const briefing = getJurisdictionBriefing(jurisdiction);
+  const selectedPart =
+    examMode === "part"
+      ? briefing.examParts?.find((part) => part.id === params.partId) ??
+        briefing.examParts?.[0] ??
+        null
+      : null;
+
+  if (examMode === "part" && !selectedPart) {
+    throw new Error("Part drills are available only for multi-part exams.");
+  }
+
+  const requestedCount =
+    examMode === "half"
+      ? Math.max(10, Math.floor(jurisdiction.question_count / 2))
+      : selectedPart
+        ? selectedPart.questionCount
+        : jurisdiction.question_count;
+
   const composed = composeMockExamQuestions({
     jurisdiction,
     topics: catalog.topics,
     questions: questionPool,
     blueprints: catalog.blueprints,
     strictBankSize: strictBank,
+    questionCount: requestedCount,
+    topicSlugs: selectedPart?.topicSlugs,
   });
 
   const startedAtMs = Date.parse(serverNow);
-  const expiresAtIso = new Date(
-    startedAtMs + jurisdiction.time_limit_min * 60_000
-  ).toISOString();
+  const timeLimitMin =
+    examMode === "untimed"
+      ? 24 * 60
+      : examMode === "half"
+        ? Math.max(20, Math.round(jurisdiction.time_limit_min / 2))
+        : selectedPart
+          ? Math.max(
+              20,
+              Math.round(
+                (jurisdiction.time_limit_min * selectedPart.questionCount) /
+                  jurisdiction.question_count
+              )
+            )
+          : jurisdiction.time_limit_min;
+  const expiresAtIso = new Date(startedAtMs + timeLimitMin * 60_000).toISOString();
 
   const newSession: ServerMockSession = {
     id: crypto.randomUUID(),
@@ -352,6 +393,9 @@ export async function createMockSessionOnServer(params: {
     allowed_refs: jurisdiction.open_book ? [...jurisdiction.allowed_refs] : [],
     requested_question_count: composed.requestedQuestionCount,
     is_scaled_preview: composed.isScaledPreview,
+    exam_mode: examMode,
+    part_id: selectedPart?.id ?? null,
+    untimed: examMode === "untimed",
     result: null,
   };
 

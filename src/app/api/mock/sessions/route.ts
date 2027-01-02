@@ -10,6 +10,11 @@ const createMockSchema = z.object({
   jurisdictionId: z.string().uuid(),
   resumeIfActive: z.boolean().optional().default(true),
   strictBankSize: z.boolean().optional().default(false),
+  examMode: z
+    .enum(["full", "half", "part", "untimed", "packet"])
+    .optional()
+    .default("full"),
+  partId: z.string().trim().min(1).nullable().optional(),
 });
 
 export async function GET(request: Request) {
@@ -40,6 +45,8 @@ export async function POST(request: Request) {
       jurisdictionId: parsed.data.jurisdictionId,
       resumeIfActive: parsed.data.resumeIfActive,
       strictBankSize: parsed.data.strictBankSize,
+      examMode: parsed.data.examMode,
+      partId: parsed.data.partId ?? null,
     });
     return NextResponse.json(result);
   } catch (err) {

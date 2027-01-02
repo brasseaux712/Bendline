@@ -90,8 +90,13 @@ export interface ServerMockSession {
   allowed_refs: string[];
   requested_question_count: number;
   is_scaled_preview: boolean;
+  exam_mode?: MockExamMode;
+  part_id?: string | null;
+  untimed?: boolean;
   result: MockExamResult | null;
 }
+
+export type MockExamMode = "full" | "half" | "part" | "untimed" | "packet";
 
 export interface ClientMockSession {
   id: string;
@@ -110,6 +115,9 @@ export interface ClientMockSession {
   allowed_refs: string[];
   requested_question_count: number;
   is_scaled_preview: boolean;
+  exam_mode?: MockExamMode;
+  part_id?: string | null;
+  untimed?: boolean;
   result: MockExamResult | null;
 }
 
@@ -158,6 +166,9 @@ export function sanitizeSessionForClient(
     allowed_refs: session.open_book ? [...session.allowed_refs] : [],
     requested_question_count: session.requested_question_count,
     is_scaled_preview: session.is_scaled_preview,
+    exam_mode: session.exam_mode ?? "full",
+    part_id: session.part_id ?? null,
+    untimed: Boolean(session.untimed),
     // Never reveal grading or review details while the exam is still in progress
     result: session.status === "in_progress" ? null : session.result,
   };
@@ -268,6 +279,8 @@ export function composeMockExamQuestions(params: {
   questions: ServableQuestion[];
   blueprints: BlueprintWeight[];
   strictBankSize?: boolean;
+  questionCount?: number;
+  topicSlugs?: string[];
 }): ComposeMockExamResult {
   const {
     jurisdiction,
@@ -275,12 +288,22 @@ export function composeMockExamQuestions(params: {
     questions,
     blueprints,
     strictBankSize = true,
+    questionCount,
+    topicSlugs,
   } = params;
+
+  const topicIdFilter = topicSlugs?.length
+    ? new Set(
+        topics
+          .filter((topic) => topicSlugs.includes(topic.slug))
+          .map((topic) => topic.id)
+      )
+    : null;
 
   const eligible = filterServableQuestionsForJurisdiction(
     questions,
     jurisdiction
-  );
+  ).filter((question) => !topicIdFilter || topicIdFilter.has(question.topic_id));
 
   if (eligible.length === 0) {
     throw new InsufficientServableQuestionsError(
@@ -288,21 +311,26 @@ export function composeMockExamQuestions(params: {
     );
   }
 
+  const requestedCount = questionCount ?? jurisdiction.question_count;
   const effectiveCount = strictBankSize
-    ? jurisdiction.question_count
-    : Math.min(jurisdiction.question_count, eligible.length);
+    ? requestedCount
+    : Math.min(requestedCount, eligible.length);
 
-  if (strictBankSize && eligible.length < jurisdiction.question_count) {
+  if (strictBankSize && eligible.length < requestedCount) {
     throw new InsufficientServableQuestionsError(
-      `Need ${jurisdiction.question_count} servable questions for ${jurisdiction.state}, found ${eligible.length}.`
+      `Need ${requestedCount} servable questions for ${jurisdiction.state}, found ${eligible.length}.`
     );
   }
+
+  const scopedTopics = topicIdFilter
+    ? topics.filter((topic) => topicIdFilter.has(topic.id))
+    : topics;
 
   const allocations = allocateTopicCountsByBlueprint(
     effectiveCount,
     blueprints,
     jurisdiction.id,
-    topics
+    scopedTopics
   );
 
   const byTopic = new Map<string, ServableQuestion[]>();
@@ -319,7 +347,7 @@ export function composeMockExamQuestions(params: {
   const selected: ServableQuestion[] = [];
   const selectedIds = new Set<string>();
 
-  for (const topic of [...topics].sort(
+  for (const topic of [...scopedTopics].sort(
     (a, b) => a.display_order - b.display_order
   )) {
     const quota = allocations.get(topic.id) ?? 0;
@@ -351,8 +379,8 @@ export function composeMockExamQuestions(params: {
   return {
     questions: selected,
     allocations,
-    requestedQuestionCount: jurisdiction.question_count,
-    isScaledPreview: effectiveCount < jurisdiction.question_count,
+    requestedQuestionCount: requestedCount,
+    isScaledPreview: effectiveCount < requestedCount,
   };
 }
 

@@ -42,21 +42,21 @@ const config: Config = {
       fontFamily: {
         sans: [
           "var(--font-sans)",
-          "Source Sans 3",
+          '"Source Sans 3"',
           "-apple-system",
           "BlinkMacSystemFont",
-          "Segoe UI",
+          '"Segoe UI"',
           "sans-serif",
         ],
         serif: [
           "var(--font-serif)",
-          "Source Serif 4",
+          '"Source Serif 4"',
           "Georgia",
           "serif",
         ],
         mono: [
           "var(--font-mono)",
-          "IBM Plex Mono",
+          '"IBM Plex Mono"',
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",

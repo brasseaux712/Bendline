@@ -101,6 +101,12 @@ describe("Bendline design system and motion tokens", () => {
     );
     expect(tailwind).toContain('caption: ["0.75rem"');
     expect(tailwind).toContain("var(--font-sans)");
+    expect(tailwind).toContain("'\"Source Sans 3\"'");
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), "src/app/globals.css"),
+      "utf8"
+    );
+    expect(css).toContain('font-family: var(--font-sans), "Source Sans 3"');
     const mark = fs.readFileSync(
       path.resolve(process.cwd(), "src/components/brand/bendline-mark.tsx"),
       "utf8"

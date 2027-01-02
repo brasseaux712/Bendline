@@ -77,7 +77,12 @@ export function DiagnosticWorkspace() {
   const questionStartRef = useRef<number>(Date.now());
 
   const createFreshSession = (jur: Jurisdiction): AnonymousDiagnosticState => {
-    const picked = selectDiagnosticQuestions(jur, topics, questions, 10);
+    const picked = selectDiagnosticQuestions(
+      jur,
+      topics,
+      questions.filter((question) => !question.id.startsWith("calc-gen-")),
+      10
+    );
     return {
       session_id: generateUuid(),
       jurisdiction_id: jur.id,

@@ -66,6 +66,7 @@ function PracticeContent() {
     activeJurisdiction,
     topics,
     servableQuestionsForJurisdiction,
+    questions,
     planTier,
     freeTierRemaining,
     freeTierUsedToday,
@@ -161,8 +162,11 @@ function PracticeContent() {
 
   const servableById = useMemo(() => {
     const map = new Map(servableQuestionsForJurisdiction.map((q) => [q.id, q]));
+    for (const question of questions) {
+      if (!map.has(question.id)) map.set(question.id, question);
+    }
     return map;
-  }, [servableQuestionsForJurisdiction]);
+  }, [questions, servableQuestionsForJurisdiction]);
 
   const currentQuestion = useMemo(() => {
     if (!session || session.status !== "in_progress") return null;
