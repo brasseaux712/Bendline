@@ -224,7 +224,7 @@ export function BlueprintLanding() {
                 <div
                   role="group"
                   aria-labelledby="jurisdiction-label"
-                  className="mt-4 grid grid-cols-1 items-start gap-x-5 gap-y-4 border-t border-ink/[0.14] sm:grid-cols-3"
+                  className="mt-4 grid grid-cols-1 items-start gap-x-5 gap-y-4 border-t border-ink/[0.14] sm:grid-cols-2 xl:grid-cols-4"
                 >
                   {jurisdictions.map((jur) => {
                     const isActive = jur.id === activeSelectionId;
@@ -265,6 +265,18 @@ export function BlueprintLanding() {
                   })}
                 </div>
               </div>
+              {activeSelectionState === "WA" && (
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-secondary" role="note">
+                  Washington PL01: closed book, 3 parts at 70% each (100
+                  code/trade + 25 waste/vent sizing + 25 water sizing), based
+                  on the 2015 UPC with WA amendments — not the enforced 2021
+                  UPC. Table 703.2 is not provided at the exam; memorize it.
+                  WA amendment-specific question coverage is in progress
+                  (COULD NOT CONFIRM); the diagnostic draws on UPC-family
+                  questions. Eligibility is through WA L&amp;I (8,000 trainee
+                  hours); Bendline is not affiliated with L&amp;I or PSI.
+                </p>
+              )}
             </div>
 
             <motion.div

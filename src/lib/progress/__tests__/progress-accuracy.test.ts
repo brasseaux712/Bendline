@@ -296,11 +296,12 @@ describe("public /accuracy metrics & question review stamps", () => {
     // Median of [2, 6, 10, 14] = (6 + 10) / 2 = 8 days
     expect(snapshot.medianReviewAgeDays).toBe(8);
     expect(snapshot.confirmedErrorRatePer1000).toBe(1.2);
-    expect(snapshot.jurisdictionVerifications).toHaveLength(3);
+    expect(snapshot.jurisdictionVerifications).toHaveLength(4);
     expect(snapshot.jurisdictionVerifications.map((j) => j.state)).toEqual([
       "CA",
       "CO",
       "TX",
+      "WA",
     ]);
 
     const zeroAttemptSnap = computeAccuracyMetrics({

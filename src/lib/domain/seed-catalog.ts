@@ -61,6 +61,29 @@ export const SEED_JURISDICTIONS: Jurisdiction[] = [
     bulletin_url: "https://dpo.colorado.gov/Plumbing",
     last_verified_at: "2026-11-15T00:00:00Z",
   },
+  {
+    id: "11111111-1111-4111-8111-111111111104",
+    state: "WA",
+    name: "Washington Journey Level Plumber (PL01)",
+    license_level: "journeyman",
+    code_family: "UPC",
+    edition: "2015",
+    amendments_note:
+      "WA exam: 2015 UPC + Washington amendments (enforced code is 2021 UPC — different). Closed book, 3 parts at 70% each: 100 code/trade, 25 waste/vent sizing (Ch. 7), 25 water sizing (Ch. 6). Tables 702.1/610.3/610.4/610.10 provided; Table 703.2 is NOT provided — memorize it. WA amendment-specific question coverage: COULD NOT CONFIRM / in progress; diagnostic draws on UPC-family questions, not verified WA amendments.",
+    exam_vendor: "PSI",
+    question_count: 150,
+    time_limit_min: 270,
+    pass_pct: 70,
+    open_book: false,
+    allowed_refs: [
+      "UPC Table 702.1 (provided at exam)",
+      "UPC Table 610.3 (provided at exam)",
+      "UPC Table 610.4 (provided at exam)",
+      "UPC Table 610.10 (provided at exam)",
+    ],
+    bulletin_url: "https://lni.wa.gov/licensing-permits/plumbing/plumber-examination",
+    last_verified_at: "2027-01-01T00:00:00Z",
+  },
 ];
 
 export const SEED_TOPICS: Topic[] = [
@@ -879,5 +902,25 @@ export const SEED_DRAWING_EXERCISES: DrawingExerciseSummary[] = [
     pipe_system: "supply",
     code_family: "IPC",
     edition: "2021",
+  },
+  {
+    id: "dddddddd-dddd-4ddd-8ddd-ddddddddddd4",
+    jurisdiction_id: "11111111-1111-4111-8111-111111111104",
+    title: "WA Waste & Vent Sizing Drawing (UPC Ch. 7 format)",
+    prompt_md:
+      "WA PL01 Part 2 format: size waste and vent piping for the building drawing. Closed book; Tables 702.1 provided, Table 703.2 not provided — recall it. 2015 UPC + WA amendments; amendment-specific sizing COULD NOT CONFIRM.",
+    pipe_system: "dwv",
+    code_family: "UPC",
+    edition: "2015",
+  },
+  {
+    id: "dddddddd-dddd-4ddd-8ddd-ddddddddddd5",
+    jurisdiction_id: "11111111-1111-4111-8111-111111111104",
+    title: "WA Water Sizing Drawing (UPC Ch. 6 format)",
+    prompt_md:
+      "WA PL01 Part 3 format: size water supply piping for the building drawing. Closed book; Tables 610.3/610.4/610.10 provided. 2015 UPC + WA amendments; amendment-specific sizing COULD NOT CONFIRM.",
+    pipe_system: "supply",
+    code_family: "UPC",
+    edition: "2015",
   },
 ];

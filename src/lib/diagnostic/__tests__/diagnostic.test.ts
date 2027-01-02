@@ -15,6 +15,7 @@ describe("Free no-account diagnostic & migration engine", () => {
   const tx = SEED_JURISDICTIONS.find((j) => j.state === "TX")!;
   const ca = SEED_JURISDICTIONS.find((j) => j.state === "CA")!;
   const co = SEED_JURISDICTIONS.find((j) => j.state === "CO")!;
+  const wa = SEED_JURISDICTIONS.find((j) => j.state === "WA")!;
 
   it("selects 10 edition-aligned questions covering all 10 domains for TX, CA, and CO", () => {
     for (const jur of [tx, ca, co]) {
@@ -32,6 +33,20 @@ describe("Free no-account diagnostic & migration engine", () => {
         expect(q.edition).toBe(jur.edition);
       }
     }
+  });
+
+  it("WA PL01 facts and UPC-family diagnostic fallback (no WA amendment pool yet)", () => {
+    expect(wa.code_family).toBe("UPC");
+    expect(wa.edition).toBe("2015");
+    expect(wa.question_count).toBe(150);
+    expect(wa.time_limit_min).toBe(270);
+    expect(wa.pass_pct).toBe(70);
+    expect(wa.open_book).toBe(false);
+    expect(wa.exam_vendor).toBe("PSI");
+    expect(wa.amendments_note).toContain("COULD NOT CONFIRM");
+    const selected = selectDiagnosticQuestions(wa, SEED_TOPICS, SEED_DRILL_QUESTIONS, 10);
+    expect(selected).toHaveLength(10);
+    for (const q of selected) expect(q.code_family).toBe("UPC");
   });
 
   it("computes deterministic diagnostic summary and 6-category miss breakdown", () => {

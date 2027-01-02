@@ -327,7 +327,7 @@ export function DiagnosticWorkspace() {
           <div
             role="group"
             aria-label="Select diagnostic jurisdiction"
-            className="grid grid-cols-3 divide-x divide-ink/[0.08] overflow-hidden rounded-xl border border-ink/[0.08] bg-card"
+            className="grid grid-cols-4 divide-x divide-ink/[0.08] overflow-hidden rounded-xl border border-ink/[0.08] bg-card"
           >
             {jurisdictions.map((jur) => {
               const active = jur.id === resolvedJurisdiction.id;
@@ -362,6 +362,16 @@ export function DiagnosticWorkspace() {
             })}
           </div>
         </div>
+
+        {resolvedJurisdiction.state === "WA" && (
+          <div className="rounded-2xl border border-ink/[0.08] bg-card p-4 text-sm text-ink-secondary" role="note">
+            WA PL01 is closed book: 3 parts at 70% each, 2015 UPC + WA
+            amendments (enforced code is 2021 UPC). This diagnostic draws on
+            UPC-family questions; WA amendment-specific coverage is in
+            progress (COULD NOT CONFIRM). Table 703.2 is not provided at the
+            real exam — memorize it.
+          </div>
+        )}
 
         {!session ? (
           <div className="rounded-2xl border border-ink/[0.08] bg-card p-6 text-sm text-ink-secondary">
