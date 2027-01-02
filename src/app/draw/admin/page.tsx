@@ -1,12 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { AdminExerciseEditor } from "@/components/draw/admin-exercise-editor";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
 
+const AdminExerciseEditor = dynamic(() =>
+  import("@/components/draw/admin-exercise-editor").then(
+    (mod) => mod.AdminExerciseEditor
+  )
+);
+
 export default function DrawAdminPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (
@@ -17,8 +24,10 @@ export default function DrawAdminPage() {
   }
 
   return (
-    <AppShell>
-      <AdminExerciseEditor />
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <AdminExerciseEditor />
+      </AppShell>
+    </StudyRoute>
   );
 }

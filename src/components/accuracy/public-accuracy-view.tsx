@@ -1,9 +1,17 @@
 "use client";
 
 import { Suspense } from "react";
-import { AccuracyLedgerPage } from "@/components/accuracy/accuracy-ledger-page";
+import dynamic from "next/dynamic";
 import { PublicSiteFrame } from "@/components/landing/public-site-chrome";
-import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/metrics";
+
+import { StudyRoute } from "@/components/providers/study-route";
+import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/compute";
+
+const AccuracyLedgerPage = dynamic(() =>
+  import("@/components/accuracy/accuracy-ledger-page").then(
+    (mod) => mod.AccuracyLedgerPage
+  )
+);
 
 export function PublicAccuracyView({
   snapshot,
@@ -12,9 +20,11 @@ export function PublicAccuracyView({
 }) {
   return (
     <PublicSiteFrame>
-      <Suspense fallback={<p className="text-sm text-ink-secondary">Loading ledger…</p>}>
-        <AccuracyLedgerPage snapshot={snapshot} />
-      </Suspense>
+      <StudyRoute>
+        <Suspense fallback={<p className="text-sm text-ink-secondary">Loading ledger…</p>}>
+          <AccuracyLedgerPage snapshot={snapshot} />
+        </Suspense>
+      </StudyRoute>
     </PublicSiteFrame>
   );
 }

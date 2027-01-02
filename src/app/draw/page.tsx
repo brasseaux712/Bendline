@@ -1,12 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { DrawingLabWorkspace } from "@/components/draw/drawing-lab-workspace";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
 
+const DrawingLabWorkspace = dynamic(() =>
+  import("@/components/draw/drawing-lab-workspace").then(
+    (mod) => mod.DrawingLabWorkspace
+  )
+);
+
 export default function DrawPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (
@@ -17,8 +24,10 @@ export default function DrawPage() {
   }
 
   return (
-    <AppShell>
-      <DrawingLabWorkspace />
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <DrawingLabWorkspace />
+      </AppShell>
+    </StudyRoute>
   );
 }

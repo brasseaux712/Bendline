@@ -1,8 +1,11 @@
+import "server-only";
+
 import {
   SEED_DRILL_QUESTIONS,
   SEED_JURISDICTIONS,
   SEED_TOPICS,
 } from "@/lib/domain/seed-catalog";
+import { SEED_REVIEW_QUESTIONS } from "@/lib/review/seed-review-queue";
 import type { ServableQuestion } from "@/lib/domain/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -72,8 +75,18 @@ export async function loadPublicAccuracyMetrics(): Promise<AccuracyMetricsSnapsh
 
           const items =
             parsedLedgerRows.length > 0
-              ? buildPublicLedgerItems(parsedLedgerRows, SEED_TOPICS, true)
-              : buildPublicLedgerItems(SEED_DRILL_QUESTIONS, SEED_TOPICS, true);
+              ? buildPublicLedgerItems(
+                  parsedLedgerRows,
+                  SEED_TOPICS,
+                  true,
+                  SEED_REVIEW_QUESTIONS
+                )
+              : buildPublicLedgerItems(
+                  SEED_DRILL_QUESTIONS,
+                  SEED_TOPICS,
+                  true,
+                  SEED_REVIEW_QUESTIONS
+                );
           const ledger = selectLedgerDataset({
             publishedQuestionsCount: 0,
             licensedReviewedCount: 0,
@@ -151,7 +164,20 @@ export async function loadPublicAccuracyMetrics(): Promise<AccuracyMetricsSnapsh
     totalAttemptsCount: 0,
     jurisdictions: SEED_JURISDICTIONS,
     includeReviewRevisions: true,
+    reviewQuestions: SEED_REVIEW_QUESTIONS,
     nowIso,
+    source: "seed_catalog",
+  });
+}
+
+export function buildSeedAccuracySnapshot() {
+  return computeAccuracyMetrics({
+    questions: SEED_DRILL_QUESTIONS,
+    confirmedErrorCount: 0,
+    totalAttemptsCount: 0,
+    jurisdictions: SEED_JURISDICTIONS,
+    includeReviewRevisions: true,
+    reviewQuestions: SEED_REVIEW_QUESTIONS,
     source: "seed_catalog",
   });
 }

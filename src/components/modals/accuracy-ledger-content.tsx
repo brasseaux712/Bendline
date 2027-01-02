@@ -10,10 +10,22 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AccuracyLedgerRow } from "@/components/modals/accuracy-ledger-row";
-import {
-  buildSeedAccuracySnapshot,
-  type AccuracyMetricsSnapshot,
-} from "@/lib/accuracy/compute";
+import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/compute";
+
+const EMPTY_SNAPSHOT: AccuracyMetricsSnapshot = {
+  publishedQuestionsCount: 0,
+  licensedReviewedCount: 0,
+  pctReviewedByLicensed: 0,
+  medianReviewAgeDays: 0,
+  confirmedErrorCount: 0,
+  totalAttemptsCount: 0,
+  confirmedErrorRatePer1000: 0,
+  jurisdictionVerifications: [],
+  items: [],
+  errata: [],
+  source: "seed_catalog",
+  generatedAt: "",
+};
 import { formatEditionLabel } from "@/lib/domain/types";
 import { RUBRIC_CRITERIA } from "@/lib/review/types";
 
@@ -37,7 +49,7 @@ export function AccuracyLedgerContent({
   inModal?: boolean;
 }) {
   const [snapshot, setSnapshot] = useState<AccuracyMetricsSnapshot>(
-    () => initialSnapshot ?? buildSeedAccuracySnapshot()
+    () => initialSnapshot ?? EMPTY_SNAPSHOT
   );
   const [editionFilter, setEditionFilter] = useState<
     "ALL" | "IPC-2021" | "UPC-2024" | "UPC-2015"
@@ -47,12 +59,12 @@ export function AccuracyLedgerContent({
   >("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedItemId, setExpandedItemId] = useState<string | null>(
-    () => (initialSnapshot ?? buildSeedAccuracySnapshot()).items[0]?.id ?? null
+    () => (initialSnapshot ?? EMPTY_SNAPSHOT).items[0]?.id ?? null
   );
 
   // Refresh live snapshot silently in the background when opened inside modal
   useEffect(() => {
-    if (!inModal || initialSnapshot) return;
+    if (initialSnapshot) return;
     let active = true;
     fetch("/api/accuracy", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -65,7 +77,7 @@ export function AccuracyLedgerContent({
     return () => {
       active = false;
     };
-  }, [inModal, initialSnapshot]);
+  }, [initialSnapshot]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -349,7 +361,7 @@ export function AccuracyLedgerContent({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="e.g. IPC Ch. 9, TX-MP-41892..."
-                className="min-h-[44px] w-full rounded-xl border border-ink/[0.12] bg-card pl-9 pr-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent-cyan"
+                className="min-h-[44px] w-full rounded-xl border border-ink/[0.12] bg-card pl-9 pr-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent-cyan focus:outline-none"
               />
             </div>
           </div>

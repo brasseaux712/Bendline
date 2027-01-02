@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import { GlobalModalProvider } from "@/components/modals/global-modal-provider";
-import { AppStateProvider } from "@/components/providers/app-state-provider";
+import { AuthSessionProvider } from "@/components/providers/auth-session-provider";
 import { RoutePrefetcher } from "@/components/shell/route-prefetcher";
 import "./globals.css";
 
@@ -20,7 +20,7 @@ const sourceSerif = Source_Serif_4({
   weight: ["400", "500", "600"],
   variable: "--font-serif",
   display: "swap",
-  preload: true,
+  preload: false,
   adjustFontFallback: true,
 });
 
@@ -66,12 +66,12 @@ export default function RootLayout({
     >
       <body className="bg-bg font-sans text-ink antialiased">
         <MotionConfig reducedMotion="user">
-          <AppStateProvider>
+          <AuthSessionProvider>
             <GlobalModalProvider>
               <RoutePrefetcher />
               {children}
             </GlobalModalProvider>
-          </AppStateProvider>
+          </AuthSessionProvider>
         </MotionConfig>
       </body>
     </html>

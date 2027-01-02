@@ -9,7 +9,7 @@ import { ReferencePanel } from "@/components/questions/reference-panel";
 import { useQuestionShortcuts } from "@/components/questions/use-question-shortcuts";
 import { VerdictBar } from "@/components/questions/verdict-bar";
 import type { AiErrorType, ServableQuestion } from "@/lib/domain/types";
-import { SEED_DRILL_QUESTIONS } from "@/lib/domain/seed-catalog";
+import { SEED_LEDGER_QUESTION_ID_SET } from "@/lib/domain/seed-question-ids";
 import {
   loadExplanationDrawerPreference,
   saveExplanationDrawerPreference,
@@ -17,7 +17,7 @@ import {
 import { resolveQuestionAttachment } from "@/lib/study/question-attachment";
 import type { WorkedMathStripModel } from "@/lib/study/worked-math";
 
-const LEDGER_IDS = new Set(SEED_DRILL_QUESTIONS.map((question) => question.id));
+const LEDGER_IDS = SEED_LEDGER_QUESTION_ID_SET;
 
 export function ActiveQuestionCanvas({
   editionLabel,

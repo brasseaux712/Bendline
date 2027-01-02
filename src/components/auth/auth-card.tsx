@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ArrowRight, CheckCircle2, Lock, Mail } from "lucide-react";
 import { DevPreviewPill } from "@/components/auth/dev-preview-pill";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import {
   magicLinkSchema,
   type MagicLinkInput,
@@ -20,7 +20,7 @@ export function AuthCard({
   primarySubmit?: boolean;
   embedded?: boolean;
 }) {
-  const { signInWithMagicLink, signInWithOAuth } = useAppState();
+  const { signInWithMagicLink, signInWithOAuth } = useAuthSession();
 
   const [statusMessage, setStatusMessage] = useState<{
     tone: "ok" | "warn";

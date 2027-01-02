@@ -17,7 +17,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import { SETTLE } from "@/lib/motion";
 
 const PRIMARY_ITEMS = [
@@ -30,7 +30,7 @@ const PRIMARY_ITEMS = [
 export function BottomNav() {
   const pathname = usePathname();
   const { openModal } = useGlobalModal();
-  const { activeJurisdiction } = useAppState();
+  const { activeJurisdiction } = useAuthSession();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const moreActive =

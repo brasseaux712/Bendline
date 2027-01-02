@@ -1,19 +1,32 @@
 "use client";
 
-import { AccountBillingContent } from "@/components/modals/account-billing-content";
-import { useAppState } from "@/components/providers/app-state-provider";
+import dynamic from "next/dynamic";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
 
+const AccountBillingContent = dynamic(() =>
+  import("@/components/modals/account-billing-content").then(
+    (mod) => mod.AccountBillingContent
+  )
+);
+
 export default function AccountPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
-    return <AccountBillingContent inModal={false} />;
+    return (
+      <StudyRoute>
+        <AccountBillingContent inModal={false} />
+      </StudyRoute>
+    );
   }
 
   return (
-    <AppShell>
-      <AccountBillingContent inModal={false} />
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <AccountBillingContent inModal={false} />
+      </AppShell>
+    </StudyRoute>
   );
 }

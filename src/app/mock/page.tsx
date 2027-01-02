@@ -1,12 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { MockExamRunner } from "@/components/mock/mock-exam-runner";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
 
+const MockExamRunner = dynamic(() =>
+  import("@/components/mock/mock-exam-runner").then((mod) => mod.MockExamRunner)
+);
+
 export default function MockPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (
@@ -17,8 +22,10 @@ export default function MockPage() {
   }
 
   return (
-    <AppShell>
-      <MockExamRunner />
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <MockExamRunner />
+      </AppShell>
+    </StudyRoute>
   );
 }

@@ -1,12 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
-import { ToolsWorkspace } from "@/components/tools/tools-workspace";
+
+const ToolsWorkspace = dynamic(() =>
+  import("@/components/tools/tools-workspace").then((mod) => mod.ToolsWorkspace)
+);
 
 export default function ToolsPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (
@@ -17,8 +22,10 @@ export default function ToolsPage() {
   }
 
   return (
-    <AppShell>
-      <ToolsWorkspace />
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <ToolsWorkspace />
+      </AppShell>
+    </StudyRoute>
   );
 }

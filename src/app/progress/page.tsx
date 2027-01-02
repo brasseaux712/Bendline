@@ -1,12 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { ProgressBento } from "@/components/progress/progress-bento";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
 
+const ProgressBento = dynamic(() =>
+  import("@/components/progress/progress-bento").then((mod) => mod.ProgressBento)
+);
+
 export default function ProgressPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (
@@ -17,8 +22,10 @@ export default function ProgressPage() {
   }
 
   return (
-    <AppShell>
-      <ProgressBento />
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <ProgressBento />
+      </AppShell>
+    </StudyRoute>
   );
 }

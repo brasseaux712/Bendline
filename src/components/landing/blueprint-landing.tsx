@@ -15,7 +15,7 @@ import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import { PublicSiteFooter, PublicSiteHeader } from "@/components/landing/public-site-chrome";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { SETTLE } from "@/lib/motion";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
@@ -64,7 +64,7 @@ export function BlueprintLanding() {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const authRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const { jurisdictions, reduceMotion } = useAppState();
+  const { jurisdictions, reduceMotion } = useAuthSession();
   const disableParallax = Boolean(prefersReducedMotion || reduceMotion);
 
   const [selectedJurisdictionId, setSelectedJurisdictionId] = useState<string>(
