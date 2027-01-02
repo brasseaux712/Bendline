@@ -352,7 +352,7 @@ export function DiagnosticWorkspace() {
           <div className="min-w-0 space-y-1">
             <Link
               href="/"
-              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink-primary"
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink-primary"
             >
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Back to overview

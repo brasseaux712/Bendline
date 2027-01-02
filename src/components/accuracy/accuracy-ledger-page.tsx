@@ -380,7 +380,7 @@ export function AccuracyLedgerPage({
                   type="button"
                   aria-pressed={active}
                   onClick={() => replaceParams({ edition: pill.id })}
-                  className={`relative inline-flex min-h-[40px] items-center justify-center rounded-md px-2 text-xs ${
+                  className={`relative inline-flex min-h-11 items-center justify-center rounded-md px-2 text-xs ${
                     active ? "text-ink-primary" : "text-ink-secondary hover:text-ink-primary"
                   }`}
                 >
@@ -413,7 +413,7 @@ export function AccuracyLedgerPage({
                   type="button"
                   aria-pressed={active}
                   onClick={() => replaceParams({ status: pill.id })}
-                  className={`relative inline-flex min-h-[40px] items-center justify-center rounded-md px-2 text-xs ${
+                  className={`relative inline-flex min-h-11 items-center justify-center rounded-md px-2 text-xs ${
                     active ? "text-ink-primary" : "text-ink-secondary hover:text-ink-primary"
                   }`}
                 >

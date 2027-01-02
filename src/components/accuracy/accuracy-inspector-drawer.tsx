@@ -116,7 +116,7 @@ export function AccuracyInspectorDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close inspector"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-ink/[0.1] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-md border border-ink/[0.1] text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>

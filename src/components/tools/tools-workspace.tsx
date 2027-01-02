@@ -554,7 +554,7 @@ export function ToolsWorkspace() {
           <button
             type="button"
             onClick={() => setSubMode("calculator")}
-            className={`min-h-10 rounded-lg px-3 text-caption font-semibold ${
+            className={`min-h-11 rounded-lg px-3 text-caption font-semibold ${
               subMode === "calculator"
                 ? "bg-elevated text-ink"
                 : "text-muted hover:text-ink"
@@ -568,7 +568,7 @@ export function ToolsWorkspace() {
               setSubMode("practice");
               handleGeneratePractice();
             }}
-            className={`min-h-10 rounded-lg px-3 text-caption font-semibold ${
+            className={`min-h-11 rounded-lg px-3 text-caption font-semibold ${
               subMode === "practice"
                 ? "bg-elevated text-ink"
                 : "text-muted hover:text-ink"
@@ -826,7 +826,7 @@ export function ToolsWorkspace() {
                             [fx.fixture_key]: Math.max(0, Number(e.target.value) || 0),
                           }))
                         }
-                        className="min-h-10 w-20 rounded-lg border border-border bg-elevated px-2.5 text-right font-mono text-sm tabular-nums text-ink"
+                        className="min-h-11 w-20 rounded-lg border border-border bg-elevated px-2.5 text-right font-mono text-sm tabular-nums text-ink"
                       />
                     </div>
                   ))}
@@ -1049,7 +1049,7 @@ export function ToolsWorkspace() {
                               [fx.fixture_key]: Math.max(0, Number(e.target.value) || 0),
                             }))
                           }
-                          className="min-h-10 w-20 rounded-lg border border-border bg-elevated px-2.5 text-right font-mono text-sm tabular-nums text-ink"
+                          className="min-h-11 w-20 rounded-lg border border-border bg-elevated px-2.5 text-right font-mono text-sm tabular-nums text-ink"
                         />
                       </div>
                     ))}

@@ -78,7 +78,7 @@ export function ExplanationDrawer({
                         type="button"
                         onClick={() => onRetag(tag)}
                         aria-pressed={active}
-                        className={`min-h-[36px] rounded-full border px-2.5 font-mono text-[11px] ${
+                        className={`hit-target min-h-[36px] rounded-full border px-2.5 font-mono text-[11px] ${
                           active
                             ? "border-primary bg-primary/10 text-ink-primary"
                             : "border-line-subtle text-ink-secondary hover:text-ink-primary"

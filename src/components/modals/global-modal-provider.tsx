@@ -96,7 +96,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                         <button
                           type="button"
                           aria-label="Close modal"
-                          className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-ink/[0.1] bg-canvas text-ink-secondary transition-colors duration-150 hover:border-ink/25 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                          className="inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-ink/[0.1] bg-canvas text-ink-secondary transition-colors duration-150 hover:border-ink/25 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
                         >
                           <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         </button>

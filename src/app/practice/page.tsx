@@ -806,7 +806,7 @@ function PracticeContent() {
                               key={errType}
                               type="button"
                               onClick={() => void handleSelectErrorTag(errType)}
-                              className={`min-h-9 rounded-lg border px-2.5 font-mono text-caption transition-colors ${
+                              className={`hit-target min-h-9 rounded-lg border px-2.5 font-mono text-caption transition-colors ${
                                 taggedErrorType === errType
                                   ? "border-accent bg-elevated font-semibold text-accent"
                                   : "border-border bg-bg/70 text-muted hover:text-ink"

@@ -66,14 +66,14 @@ export function DevPreviewPill() {
             <button
               type="button"
               onClick={() => handleLocalPreview(false)}
-              className="inline-flex min-h-[40px] w-full items-center justify-center rounded-lg border border-ink/[0.12] bg-elevated px-3 text-xs font-medium text-ink-primary transition-colors hover:border-accent-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-ink/[0.12] bg-elevated px-3 text-xs font-medium text-ink-primary transition-colors hover:border-accent-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
             >
               Preview Onboarding
             </button>
             <button
               type="button"
               onClick={() => handleLocalPreview(true)}
-              className="inline-flex min-h-[40px] w-full items-center justify-center rounded-lg border border-ink/[0.12] bg-elevated px-3 text-xs font-medium text-ink-primary transition-colors hover:border-accent-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-ink/[0.12] bg-elevated px-3 text-xs font-medium text-ink-primary transition-colors hover:border-accent-cyan/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
             >
               Preview HomeBento
             </button>
@@ -86,7 +86,7 @@ export function DevPreviewPill() {
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
         aria-label={expanded ? "Collapse dev preview toolbar" : "Expand dev preview toolbar"}
-        className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-ink/[0.12] bg-card/95 px-3.5 py-1.5 font-mono text-xs text-ink-secondary shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-accent-cyan/50 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/[0.12] bg-card/95 px-3.5 py-1.5 font-mono text-xs text-ink-secondary shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-accent-cyan/50 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
       >
         <span
           className="h-1.5 w-1.5 rounded-full bg-accent-amber"
