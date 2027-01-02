@@ -232,7 +232,7 @@ export function AccuracyLedgerContent({
                   <span className="font-mono text-sm font-bold text-accent-cyan">
                     {jur.state}
                   </span>
-                  <span className="rounded-full border border-ink/[0.12] bg-canvas px-2.5 py-0.5 font-mono text-xs text-ink-primary">
+                  <span className="rounded-md border border-ink/[0.12] bg-canvas px-2.5 py-0.5 font-mono text-xs text-ink-primary">
                     {formatEditionLabel(jur.code_family, jur.edition, jur.state)}
                   </span>
                 </div>
@@ -294,7 +294,7 @@ export function AccuracyLedgerContent({
                   0{idx + 1}
                 </span>
                 {criterion.isHardGate && (
-                  <span className="rounded-full border border-accent-amber/40 bg-accent-amber/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent-amber">
+                  <span className="rounded-md border border-accent-amber/40 bg-accent-amber/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent-amber">
                     Hard gate ≥ {criterion.minForApproval}
                   </span>
                 )}
@@ -478,7 +478,7 @@ export function AccuracyLedgerContent({
                   </span>
                 </div>
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${
+                  className={`rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold ${
                     entry.status === "resolved"
                       ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald"
                       : "border-accent-amber/40 bg-accent-amber/10 text-accent-amber"

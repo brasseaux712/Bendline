@@ -568,7 +568,7 @@ export function ReviewQueueWorkspace() {
                             {entry.codeFamily} {entry.edition}
                           </span>
                           <span
-                            className={`rounded-full border px-2 py-0.5 uppercase ${STATUS_BADGE[entry.status]}`}
+                            className={`rounded-md border px-2 py-0.5 uppercase ${STATUS_BADGE[entry.status]}`}
                           >
                             {entry.status} · v{entry.version}
                           </span>
@@ -610,7 +610,7 @@ export function ReviewQueueWorkspace() {
                       </div>
                       <span
                         data-testid="active-item-status"
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-caption uppercase ${STATUS_BADGE[activeEntry.status]}`}
+                        className={`rounded-md border px-2.5 py-0.5 font-mono text-caption uppercase ${STATUS_BADGE[activeEntry.status]}`}
                       >
                         {activeEntry.status}
                       </span>
@@ -1128,7 +1128,7 @@ export function ReviewQueueWorkspace() {
                     {r.edition} · License {r.license_no}
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 uppercase ${STATUS_BADGE[r.resulting_status]}`}
+                    className={`rounded-md border px-2 py-0.5 uppercase ${STATUS_BADGE[r.resulting_status]}`}
                   >
                     {r.verdict} → {r.resulting_status}
                   </span>

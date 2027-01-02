@@ -362,9 +362,9 @@ export function ProgressBento() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
+                  <div className="h-1.5 overflow-hidden rounded-md bg-canvas">
                     <div
-                      className="h-full rounded-full bg-accent-amber transition-[width] duration-300"
+                      className="h-full rounded-md bg-accent-amber transition-[width] duration-300"
                       style={{ width: `${item.sharePct}%` }}
                     />
                   </div>
@@ -440,17 +440,17 @@ export function ProgressBento() {
                   </div>
 
                   <div className="space-y-1">
-                    <div className="h-2 overflow-hidden rounded-full bg-surface">
+                    <div className="h-2 overflow-hidden rounded-md bg-surface">
                       <div
-                        className={`h-full rounded-full transition-[width] duration-300 ${
+                        className={`h-full rounded-md transition-[width] duration-300 ${
                           gatePct >= 100 ? "bg-accent-emerald" : "bg-accent-cyan"
                         }`}
                         style={{ width: `${item.masteryPct}%` }}
                       />
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-surface">
+                    <div className="h-1.5 overflow-hidden rounded-md bg-surface">
                       <div
-                        className="h-full rounded-full bg-accent-amber/80 transition-[width] duration-300"
+                        className="h-full rounded-md bg-accent-amber/80 transition-[width] duration-300"
                         style={{ width: `${Math.min(100, item.blueprintWeightPct * 4)}%` }}
                       />
                     </div>

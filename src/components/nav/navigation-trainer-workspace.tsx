@@ -906,7 +906,7 @@ export function NavigationTrainerWorkspace() {
                     <BookmarkCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     {item.chapterRef}
                   </span>
-                  <span className="rounded-full border border-border bg-elevated px-2.5 py-0.5 text-caption text-muted">
+                  <span className="rounded-md border border-border bg-elevated px-2.5 py-0.5 text-caption text-muted">
                     {item.tabSide} · {item.tabColor}
                   </span>
                 </div>
@@ -958,21 +958,21 @@ export function NavigationTrainerWorkspace() {
                       {isPausedBackground && (
                         <span
                           role="status"
-                          className="inline-flex items-center gap-1 rounded-full border border-primary/50 bg-primary/10 px-2.5 py-0.5 text-caption text-primary"
+                          className="inline-flex items-center gap-1 rounded-md border border-primary/50 bg-primary/10 px-2.5 py-0.5 text-caption text-primary"
                         >
                           <PauseCircle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                           Paused while backgrounded
                         </span>
                       )}
                       {!isPausedBackground && pauseCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-elevated px-2.5 py-0.5 text-caption text-muted">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-border bg-elevated px-2.5 py-0.5 text-caption text-muted">
                           <Play className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} aria-hidden="true" />
                           Background time excluded
                         </span>
                       )}
 
                       {currentPrompt.targetTimeMs !== null && (
-                        <span className="rounded-full border border-primary/50 bg-primary/10 px-2.5 py-0.5 font-mono text-caption tabular-nums text-primary">
+                        <span className="rounded-md border border-primary/50 bg-primary/10 px-2.5 py-0.5 font-mono text-caption tabular-nums text-primary">
                           Target ≤ {formatLookupMs(currentPrompt.targetTimeMs)}
                         </span>
                       )}

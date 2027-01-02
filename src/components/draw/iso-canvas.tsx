@@ -343,7 +343,7 @@ export function IsoCanvas({
   return (
     <div className="iso-bg relative overflow-hidden rounded-2xl border border-border">
       {/* Canvas Zoom Controls */}
-      <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-xl border border-border bg-glass/85 p-1 backdrop-blur-md">
+      <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-xl border border-border bg-canvas p-1">
         <button
           type="button"
           onClick={() =>
@@ -381,7 +381,7 @@ export function IsoCanvas({
       </div>
 
       {/* Live coordinate & keyboard mode readout */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg border border-border/80 bg-glass/85 px-2.5 py-1 font-mono text-caption tabular-nums text-ink backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg border border-border/80 bg-canvas px-2.5 py-1 font-mono text-caption tabular-nums text-ink">
         Grid [{cursorPos[0]}, {cursorPos[1]}, {cursorPos[2]}] · Tool:{" "}
         {activeTool.kind} · Arrows move, Shift+Arrow runs, Enter places
       </div>

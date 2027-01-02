@@ -47,7 +47,7 @@ export function BottomNav() {
           <div
             role="dialog"
             aria-label="More destinations"
-            className="absolute inset-x-3 bottom-20 rounded-2xl border border-line-subtle bg-card p-3 shadow-xl"
+            className="absolute inset-x-3 bottom-20 rounded-2xl border border-line-subtle bg-card p-3"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="grid grid-cols-2 gap-2">
@@ -87,7 +87,7 @@ export function BottomNav() {
 
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line-subtle/90 bg-glass/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line-subtle/90 bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="mx-auto grid max-w-4xl grid-cols-5 gap-0.5 px-1.5 py-1.5">
           {PRIMARY_ITEMS.map(({ href, label, icon: Icon }) => {

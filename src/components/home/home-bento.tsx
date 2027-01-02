@@ -359,9 +359,9 @@ export function HomeBento() {
                 {readiness.qualifiedTopicsCount} / {readiness.totalTopics}
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-canvas">
+            <div className="h-2 overflow-hidden rounded-md bg-canvas">
               <div
-                className="h-full rounded-full bg-accent-cyan transition-[width] duration-300"
+                className="h-full rounded-md bg-accent-cyan transition-[width] duration-300"
                 style={{
                   width: `${Math.round(
                     (readiness.qualifiedTopicsCount /
@@ -465,7 +465,7 @@ export function HomeBento() {
                 Review 1
               </button>
             ) : (
-              <span className="rounded-full border border-accent-emerald/40 bg-accent-emerald/10 px-2.5 py-1 text-caption text-accent-emerald">
+              <span className="rounded-md border border-accent-emerald/40 bg-accent-emerald/10 px-2.5 py-1 text-caption text-accent-emerald">
                 Caught up
               </span>
             )}
@@ -544,7 +544,7 @@ export function HomeBento() {
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-cyan/40 bg-canvas/85 px-2.5 py-0.5 text-caption text-accent-cyan">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-accent-cyan/40 bg-canvas/85 px-2.5 py-0.5 text-caption text-accent-cyan">
                 <Compass className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 Signature Lab
               </span>
@@ -744,7 +744,7 @@ export function HomeBento() {
               animate="animate"
               exit="exit"
               onClick={closeTopicDrill}
-              className="fixed inset-0 cursor-pointer bg-canvas/80 backdrop-blur-sm"
+              className="fixed inset-0 cursor-pointer bg-canvas/80"
               aria-hidden="true"
             />
 

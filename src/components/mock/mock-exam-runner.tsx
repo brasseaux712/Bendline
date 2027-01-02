@@ -1331,7 +1331,7 @@ export function MockExamRunner() {
             </div>
 
             <span
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold ${
+              className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-bold ${
                 result.passed
                   ? "border-success/60 bg-success/15 text-success"
                   : "border-error/60 bg-error/15 text-error"

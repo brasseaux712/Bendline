@@ -1341,7 +1341,7 @@ export function DrawingLabWorkspace() {
                           )}
                           <span className="font-mono">{item.rule_key}</span>
                           {!item.configured && (
-                            <span className="rounded-full border border-line-subtle px-2 py-0.5 text-caption text-ink-secondary">
+                            <span className="rounded-md border border-line-subtle px-2 py-0.5 text-caption text-ink-secondary">
                               Not configured
                             </span>
                           )}

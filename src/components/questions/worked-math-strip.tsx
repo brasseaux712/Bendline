@@ -37,7 +37,7 @@ export function WorkedMathStrip({
             <span className="text-caption text-ink-muted">Field pitfall</span>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-ink-secondary">{entry.fieldPitfall}</p>
-              <span className="pill min-h-[24px] rounded-full border border-line-subtle px-2.5 font-mono text-[11px] text-ink-primary">
+              <span className="pill min-h-[24px] rounded-md border border-line-subtle px-2.5 font-mono text-[11px] text-ink-primary">
                 {MISS_TAG_LABEL[entry.missTag]}
               </span>
             </div>

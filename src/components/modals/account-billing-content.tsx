@@ -260,7 +260,7 @@ export function AccountBillingContent({
             </p>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-caption font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-caption font-semibold ${
               entitlement.hasProAccess
                 ? "border-accent-emerald/50 bg-accent-emerald/15 text-accent-emerald"
                 : "border-ink/[0.12] bg-card text-ink-secondary"
@@ -341,7 +341,7 @@ export function AccountBillingContent({
                       <p className="text-caption text-ink-secondary">{plan.tagline}</p>
                     </div>
                     {isCurrent && (
-                      <span className="shrink-0 rounded-full border border-accent-emerald/50 bg-accent-emerald/15 px-2.5 py-0.5 text-caption font-semibold text-accent-emerald">
+                      <span className="shrink-0 rounded-md border border-accent-emerald/50 bg-accent-emerald/15 px-2.5 py-0.5 text-caption font-semibold text-accent-emerald">
                         Current
                       </span>
                     )}
@@ -517,11 +517,11 @@ export function AccountBillingContent({
               <Dialog.Portal>
                 <Dialog.Overlay
                   onClick={() => setDeleteDialogOpen(false)}
-                  className="fixed inset-0 z-[65] cursor-pointer bg-black/75 backdrop-blur-sm"
+                  className="fixed inset-0 z-[65] cursor-pointer bg-black/75"
                 />
                 <Dialog.Content
                   onPointerDownOutside={() => setDeleteDialogOpen(false)}
-                  className="fixed left-1/2 top-1/2 z-[65] w-[min(92vw,460px)] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-2xl border border-ink/[0.12] bg-card p-6 shadow-2xl focus:outline-none"
+                  className="fixed left-1/2 top-1/2 z-[65] w-[min(92vw,460px)] -translate-x-1/2 -translate-y-1/2 space-y-4 rounded-2xl border border-ink/[0.12] bg-card p-6 focus:outline-none"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <Dialog.Title className="text-h2 text-ink-primary">

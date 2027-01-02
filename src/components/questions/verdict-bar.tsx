@@ -26,7 +26,7 @@ export function VerdictBar({
       </p>
       <div className="flex justify-center">
         {!isCorrect && missTag ? (
-          <span className="pill min-h-[26px] rounded-full border border-line-subtle px-2.5 font-mono text-[11px] text-ink-primary">
+          <span className="pill min-h-[26px] rounded-md border border-line-subtle px-2.5 font-mono text-[11px] text-ink-primary">
             {MISS_TAG_LABEL[missTag]}
           </span>
         ) : (

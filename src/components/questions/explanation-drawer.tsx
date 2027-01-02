@@ -46,7 +46,7 @@ export function ExplanationDrawer({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
           transition={DRAWER}
-          className="fixed inset-x-0 bottom-0 z-40 max-h-[70dvh] overflow-y-auto border-t border-line-strong bg-overlay px-4 py-4 shadow-[0_-16px_40px_rgba(0,0,0,0.28)] lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-[min(28rem,100%)] lg:border-l lg:border-t-0 lg:shadow-[-24px_0_60px_rgba(0,0,0,0.28)]"
+          className="fixed inset-x-0 bottom-0 z-40 max-h-[70dvh] overflow-y-auto border-t border-line-strong bg-overlay px-4 py-4 lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-[min(28rem,100%)] lg:border-l lg:border-t-0 lg:"
         >
           <div className="mx-auto max-w-3xl space-y-4 lg:max-w-none">
             <div className="flex items-center justify-between gap-3">
@@ -78,7 +78,7 @@ export function ExplanationDrawer({
                         type="button"
                         onClick={() => onRetag(tag)}
                         aria-pressed={active}
-                        className={`hit-target min-h-[36px] rounded-full border px-2.5 font-mono text-[11px] ${
+                        className={`hit-target min-h-[36px] rounded-md border px-2.5 font-mono text-[11px] ${
                           active
                             ? "border-primary bg-primary/10 text-ink-primary"
                             : "border-line-subtle text-ink-secondary hover:text-ink-primary"

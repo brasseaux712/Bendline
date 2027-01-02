@@ -24,7 +24,7 @@ html.dark {
   --bg-elevated: 36 32 28;
   --bg-interactive: var(--bg-elevated);
   --bg-overlay: 32 28 24;
-  --bg-glass: 22 20 18;
+  --bg-canvas: 22 20 18;
 
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
@@ -70,7 +70,7 @@ html[data-theme="light"] {
   --bg-elevated: 238 232 222;
   --bg-interactive: var(--bg-elevated);
   --bg-overlay: 255 252 247;
-  --bg-glass: 255 252 247;
+  --bg-canvas: 255 252 247;
 
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
@@ -367,13 +367,11 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .glass-surface {
-    @apply rounded-2xl border border-ink/[0.08] bg-glass/90 backdrop-blur-xl;
-    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.04), 0 18px 50px rgb(0 0 0 / 0.28);
+    @apply rounded-md border border-line-subtle bg-card;
   }
 
   .bento-card {
-    @apply rounded-card border border-ink/[0.08] bg-card p-4 sm:p-5;
-    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.03);
+    @apply rounded-card border border-line-subtle bg-card p-4 sm:p-5;
   }
 
   .page-kicker {

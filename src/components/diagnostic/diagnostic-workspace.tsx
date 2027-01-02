@@ -299,7 +299,7 @@ export function DiagnosticWorkspace() {
 
   return (
     <div className="min-h-dvh bg-canvas text-ink-primary">
-      <header className="sticky top-0 z-30 border-b border-ink/[0.08] bg-canvas/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-ink/[0.08] bg-canvas/85">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Link
@@ -459,7 +459,7 @@ export function DiagnosticWorkspace() {
 
                 <div className="flex flex-col items-end gap-1 font-mono text-xs tabular-nums">
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-semibold ${
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-semibold ${
                       summary.passed
                         ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald"
                         : "border-accent-amber/40 bg-accent-amber/10 text-accent-amber"

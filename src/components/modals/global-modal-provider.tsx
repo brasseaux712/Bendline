@@ -60,7 +60,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: MOTION_DURATION.fast, ease: EASE_SNAPPY }}
                   onClick={closeModal}
-                  className="fixed inset-0 z-[55] cursor-pointer bg-black/75 backdrop-blur-md"
+                  className="fixed inset-0 z-[55] cursor-pointer bg-black/75"
                 />
               </Dialog.Overlay>
 
@@ -79,7 +79,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.98, y: 4 }}
                     transition={{ duration: 0.15, ease: EASE_SNAPPY }}
-                    className="pointer-events-auto flex max-h-[88dvh] w-full max-w-4xl cursor-default flex-col overflow-hidden rounded-2xl border border-ink/[0.1] bg-card shadow-[0_32px_90px_rgba(0,0,0,0.65)] focus:outline-none"
+                    className="pointer-events-auto flex max-h-[88dvh] w-full max-w-4xl cursor-default flex-col overflow-hidden rounded-2xl border border-ink/[0.1] bg-card focus:outline-none"
                   >
                     <Dialog.Title className="sr-only">
                       Account & Billing

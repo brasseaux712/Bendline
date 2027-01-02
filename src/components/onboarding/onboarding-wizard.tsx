@@ -266,7 +266,7 @@ export function OnboardingWizard() {
                       </div>
                     </div>
                     <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
                         selected
                           ? "border-accent-cyan bg-accent-cyan text-canvas"
                           : "border-line-strong"
@@ -419,7 +419,7 @@ export function OnboardingWizard() {
                         {opt.title}
                       </p>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-caption ${
+                        className={`rounded-md px-2.5 py-0.5 text-caption ${
                           opt.enabled
                             ? "bg-accent-emerald/15 text-accent-emerald"
                             : "bg-elevated text-ink-secondary"

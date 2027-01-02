@@ -61,7 +61,7 @@ export function AccuracyLedgerRow({
         {/* Right: Scannable status pill + disclosure chevron */}
         <div className="flex shrink-0 items-center gap-3 pt-0.5">
           <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums ${
+            className={`inline-flex items-center rounded-md border px-2.5 py-0.5 font-mono text-xs font-medium tabular-nums ${
               allPassed
                 ? "border-accent-emerald/30 bg-accent-emerald/10 text-accent-emerald"
                 : "border-accent-amber/30 bg-accent-amber/10 text-accent-amber"

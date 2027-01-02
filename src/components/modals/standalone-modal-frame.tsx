@@ -29,7 +29,7 @@ export function StandaloneModalFrame({ children }: { children: ReactNode }) {
       }}
       className="flex min-h-dvh cursor-pointer items-center justify-center bg-canvas px-4 py-8 text-ink-primary sm:px-6"
     >
-      <div className="w-full max-w-3xl cursor-default space-y-6 rounded-2xl border border-ink/[0.1] bg-card p-6 shadow-[0_24px_70px_rgba(0,0,0,0.5)] sm:p-8">
+      <div className="w-full max-w-3xl cursor-default space-y-6 rounded-2xl border border-ink/[0.1] bg-card p-6 sm:p-8">
         <div className="flex items-center justify-between gap-3 border-b border-ink/[0.08] pb-4">
           <Link
             href="/"

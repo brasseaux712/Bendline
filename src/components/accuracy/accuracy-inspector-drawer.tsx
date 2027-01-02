@@ -100,7 +100,7 @@ export function AccuracyInspectorDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={DRAWER}
-            className="fixed inset-y-0 right-0 z-[61] flex w-full max-w-md flex-col border-l border-ink/[0.1] bg-canvas shadow-[-24px_0_60px_rgba(0,0,0,0.35)]"
+            className="fixed inset-y-0 right-0 z-[61] flex w-full max-w-md flex-col border-l border-ink/[0.1] bg-canvas"
           >
             <div className="flex items-start justify-between gap-3 border-b border-ink/[0.08] px-5 py-4">
               <div className="min-w-0">

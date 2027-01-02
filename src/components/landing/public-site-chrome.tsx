@@ -12,7 +12,7 @@ export function PublicSiteHeader({
   onSignIn?: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-ink/[0.07] bg-canvas/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-ink/[0.07] bg-canvas/90">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link
           href="/"

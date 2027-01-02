@@ -57,7 +57,7 @@ export function DevPreviewPill() {
         <div
           role="region"
           aria-label="Local preview controls"
-          className="w-56 space-y-2 rounded-xl border border-ink/[0.1] bg-card/95 p-3 shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+          className="w-56 space-y-2 rounded-xl border border-ink/[0.1] bg-card/95 p-3"
         >
           <p className="font-mono text-xs text-ink-muted">
             Local preview (no Supabase env)
@@ -86,7 +86,7 @@ export function DevPreviewPill() {
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
         aria-label={expanded ? "Collapse dev preview toolbar" : "Expand dev preview toolbar"}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/[0.12] bg-card/95 px-3.5 py-1.5 font-mono text-xs text-ink-secondary shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-accent-cyan/50 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink/[0.12] bg-card/95 px-3.5 py-1.5 font-mono text-xs text-ink-secondary transition-colors hover:border-accent-cyan/50 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
       >
         <span
           className="h-1.5 w-1.5 rounded-full bg-accent-amber"

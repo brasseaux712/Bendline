@@ -272,7 +272,7 @@ export function AccuracyLedgerPage({
               <span className="font-mono text-sm font-semibold text-ink-primary">
                 {jur.state}
               </span>
-              <span className="inline-flex min-h-[28px] items-center justify-center rounded-full border border-ink/[0.12] px-2.5 font-mono text-[11px] text-ink-primary">
+              <span className="inline-flex min-h-[28px] items-center justify-center rounded-md border border-ink/[0.12] px-2.5 font-mono text-[11px] text-ink-primary">
                 {jur.state === "CA"
                   ? "2025 CPC / 2024 UPC"
                   : formatLedgerEdition(jur.code_family, jur.edition)}
@@ -319,7 +319,7 @@ export function AccuracyLedgerPage({
                   {String(idx + 1).padStart(2, "0")}
                 </span>
                 {criterion.isHardGate ? (
-                  <span className="inline-flex min-h-[24px] items-center justify-center rounded-full border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-secondary">
+                  <span className="inline-flex min-h-[24px] items-center justify-center rounded-md border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-secondary">
                     Hard gate ≥ {criterion.minForApproval}
                   </span>
                 ) : null}
@@ -487,14 +487,14 @@ export function AccuracyLedgerPage({
                       </span>
                     </td>
                     <td className="px-3 py-3 text-center">
-                      <span className="inline-flex min-h-[26px] items-center justify-center rounded-full border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-primary">
+                      <span className="inline-flex min-h-[26px] items-center justify-center rounded-md border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-primary">
                         {formatLedgerEdition(item.codeFamily, item.edition)}
                       </span>
                     </td>
                     <td className="px-3 py-3 text-center">
                       <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs text-ink-secondary">
                         <span
-                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass(reviewStatus)}`}
+                          className={`h-1.5 w-1.5 shrink-0 rounded-md ${statusDotClass(reviewStatus)}`}
                           aria-hidden="true"
                         />
                         {ledgerStatusLabel(item)}
