@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   ArrowRight,
   RotateCcw,
-  ShieldCheck,
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { BendlineWordmark } from "@/components/brand/bendline-mark";

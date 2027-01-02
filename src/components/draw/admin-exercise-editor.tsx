@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Save } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import type { CodeFamily } from "@/lib/domain/types";
 import {

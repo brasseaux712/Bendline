@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ChevronDown, History } from "lucide-react";
+import { ChevronDown, History } from "lucide-react";
 import type { PublicLedgerItem } from "@/lib/accuracy/compute";
 
 function formatShortDate(iso: string | null): string {

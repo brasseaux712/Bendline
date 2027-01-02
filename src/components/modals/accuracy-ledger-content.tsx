@@ -2,12 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  AlertCircle,
-  BookOpenCheck,
-  Clock,
   ExternalLink,
   Search,
-  ShieldCheck,
 } from "lucide-react";
 import { AccuracyLedgerRow } from "@/components/modals/accuracy-ledger-row";
 import {
@@ -112,11 +108,6 @@ export function AccuracyLedgerContent({
         <article className="min-w-0 space-y-2 p-5">
           <div className="flex items-center justify-between text-xs uppercase tracking-wider text-ink-secondary">
             <span>Published Questions</span>
-            <BookOpenCheck
-              className="h-4 w-4 text-accent-cyan"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
           </div>
           <p
             data-testid="accuracy-published-count"
@@ -148,11 +139,6 @@ export function AccuracyLedgerContent({
         <article className="min-w-0 space-y-2 p-5">
           <div className="flex items-center justify-between text-xs uppercase tracking-wider text-ink-secondary">
             <span>Median Review Age</span>
-            <Clock
-              className="h-4 w-4 text-accent-cyan"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
           </div>
           <p
             data-testid="accuracy-median-age"
@@ -168,11 +154,6 @@ export function AccuracyLedgerContent({
         <article className="min-w-0 space-y-2 p-5">
           <div className="flex items-center justify-between text-xs uppercase tracking-wider text-ink-secondary">
             <span>Confirmed Error Rate</span>
-            <AlertCircle
-              className="h-4 w-4 text-accent-amber"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
           </div>
           <p
             data-testid="accuracy-error-rate"

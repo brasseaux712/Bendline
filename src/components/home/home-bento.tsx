@@ -7,7 +7,6 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
-  CheckCircle2,
   ClipboardCheck,
   Compass,
   Flame,

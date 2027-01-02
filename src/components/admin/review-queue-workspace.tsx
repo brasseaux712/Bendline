@@ -5,12 +5,10 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Calculator,
-  CheckCircle2,
   Download,
   FileCode2,
   GitBranch,
   History,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import {
   formatEditionLabel,

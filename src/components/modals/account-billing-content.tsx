@@ -5,13 +5,11 @@ import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   AlertTriangle,
-  CheckCircle2,
   CloudUpload,
   CreditCard,
   Download,
   ExternalLink,
   RefreshCw,
-  ShieldCheck,
   Trash2,
   WifiOff,
   X,

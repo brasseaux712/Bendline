@@ -7,16 +7,12 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   ChevronDown,
   Clock,
   ExternalLink,
   Flag,
-  HelpCircle,
   Lock,
-  ShieldCheck,
   WifiOff,
-  XCircle,
 } from "lucide-react";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";

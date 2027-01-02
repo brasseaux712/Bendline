@@ -8,15 +8,10 @@ import { useForm } from "react-hook-form";
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Calendar,
-  Check,
-  Clock,
   ExternalLink,
-  HelpCircle,
   Lock,
   MapPin,
-  ShieldCheck,
 } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { computeDaysToExam } from "@/lib/domain/metrics";

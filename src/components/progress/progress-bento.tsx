@@ -7,16 +7,13 @@ import {
   Activity,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   Clock,
   Compass,
   Gauge,
   Layers,
   Lock,
   RefreshCw,
-  ShieldCheck,
   TrendingUp,
-  Wrench,
 } from "lucide-react";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { useAppState } from "@/components/providers/app-state-provider";

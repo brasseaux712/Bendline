@@ -7,12 +7,10 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Clock,
   Flag,
   Lock,
   RotateCcw,
-  XCircle,
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";

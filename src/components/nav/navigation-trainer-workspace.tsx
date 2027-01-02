@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   BookmarkCheck,
   BookOpen,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
