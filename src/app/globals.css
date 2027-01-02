@@ -22,14 +22,26 @@ html.dark {
   --bg-canvas: var(--bg);
   --bg-surface: var(--card);
   --bg-elevated: 36 32 28;
+  --bg-interactive: var(--bg-elevated);
+  --bg-overlay: 32 28 24;
   --bg-glass: 22 20 18;
 
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
-  --text-muted: var(--muted);
+  --text-muted: 154 144 132;
 
   --border-subtle: 42 38 34;
   --border-strong: 68 60 52;
+  --hairline: var(--border-subtle);
+
+  --copper: var(--primary);
+  --on-copper: var(--primary-ink);
+  --vent: var(--accent);
+  --focus-ring: var(--primary);
+
+  --pending: 176 140 78;
+  --verified: var(--success);
+  --status-error: var(--error);
 
   --accent-amber: var(--primary);
   --accent-cyan: var(--accent);
@@ -55,14 +67,26 @@ html[data-theme="light"] {
   --bg-canvas: var(--bg);
   --bg-surface: var(--card);
   --bg-elevated: 238 232 222;
+  --bg-interactive: var(--bg-elevated);
+  --bg-overlay: 255 252 247;
   --bg-glass: 255 252 247;
 
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
-  --text-muted: var(--muted);
+  --text-muted: 104 94 82;
 
   --border-subtle: var(--border);
   --border-strong: 168 156 142;
+  --hairline: var(--border-subtle);
+
+  --copper: var(--primary);
+  --on-copper: var(--primary-ink);
+  --vent: var(--accent);
+  --focus-ring: var(--primary);
+
+  --pending: 128 88 32;
+  --verified: var(--success);
+  --status-error: var(--error);
 
   --accent-amber: var(--primary);
   --accent-cyan: var(--accent);
@@ -87,12 +111,17 @@ html[data-theme="light"] {
     font-size: 16px;
     line-height: 1.55;
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
+  :focus {
+    outline: none;
+  }
+
   :focus-visible {
-    outline: 2px solid rgb(var(--accent));
+    outline: 2px solid rgb(var(--focus-ring));
     outline-offset: 2px;
   }
 }
@@ -107,8 +136,53 @@ html[data-reduce-motion="true"] *::after {
 }
 
 @layer utilities {
-  .tabular-nums {
+  .tabular-nums,
+  .kpi-figure,
+  .worked-math {
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .kpi-figure {
+    font-family: var(--font-sans), "Source Sans 3", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-code,
+  .code-id,
+  .edition-tag {
+    font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo,
+      Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose-measure {
+    max-width: 64ch;
+    line-height: 1.6;
+  }
+
+  .pill,
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .hairline {
+    border-width: 1px;
+    border-style: solid;
+    border-color: rgb(var(--border-subtle));
+  }
+
+  .divide-hairline > * + * {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: rgb(var(--border-subtle));
   }
 
   .font-reading {
@@ -234,9 +308,9 @@ html[data-reduce-motion="true"] *::after {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50;
     background-color: rgb(var(--primary));
-    color: rgb(var(--primary-ink));
+    color: rgb(var(--on-copper));
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -248,7 +322,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .btn-solid {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50;
     background-color: rgb(var(--ink));
     color: rgb(var(--bg));
   }
@@ -262,7 +336,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink/[0.14] bg-transparent px-4 py-3 text-base font-medium text-ink transition duration-150 hover:border-ink/30 hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink/[0.14] bg-transparent px-4 py-3 text-base font-medium text-ink transition duration-150 hover:border-ink/30 hover:bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50;
   }
 
   .glass-surface {
@@ -277,5 +351,27 @@ html[data-reduce-motion="true"] *::after {
 
   .page-kicker {
     @apply text-caption uppercase tracking-[0.16em] text-ink-secondary;
+  }
+
+  /*
+   * Field-gauge nesting conventions (tokens/utilities only this pass):
+   * filled/bordered cards = interactive controls and floating overlays.
+   * KPI bands, section grids, lists, and tables stay on the open canvas
+   * and separate with a single 1px hairline. Avoid card-in-card stacks.
+   */
+  .surface-interactive {
+    background-color: rgb(var(--bg-interactive));
+    border: 1px solid rgb(var(--border-subtle));
+  }
+
+  .surface-overlay {
+    background-color: rgb(var(--bg-overlay));
+    border: 1px solid rgb(var(--border-strong));
+  }
+
+  .band-open {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
   }
 }

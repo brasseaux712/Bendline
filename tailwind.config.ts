@@ -33,11 +33,29 @@ const config: Config = {
         canvas: "rgb(var(--bg-canvas) / <alpha-value>)",
         surface: "rgb(var(--bg-surface) / <alpha-value>)",
         elevated: "rgb(var(--bg-elevated) / <alpha-value>)",
+        interactive: "rgb(var(--bg-interactive) / <alpha-value>)",
+        overlay: "rgb(var(--bg-overlay) / <alpha-value>)",
         glass: "rgb(var(--bg-glass) / <alpha-value>)",
+        copper: "rgb(var(--copper) / <alpha-value>)",
+        "on-copper": "rgb(var(--on-copper) / <alpha-value>)",
+        vent: "rgb(var(--vent) / <alpha-value>)",
+        pending: "rgb(var(--pending) / <alpha-value>)",
+        verified: "rgb(var(--verified) / <alpha-value>)",
+        fg: {
+          DEFAULT: "rgb(var(--text-primary) / <alpha-value>)",
+          primary: "rgb(var(--text-primary) / <alpha-value>)",
+          secondary: "rgb(var(--text-secondary) / <alpha-value>)",
+          muted: "rgb(var(--text-muted) / <alpha-value>)",
+        },
         line: {
           subtle: "rgb(var(--border-subtle) / <alpha-value>)",
           strong: "rgb(var(--border-strong) / <alpha-value>)",
         },
+      },
+      borderColor: {
+        subtle: "rgb(var(--border-subtle) / <alpha-value>)",
+        strong: "rgb(var(--border-strong) / <alpha-value>)",
+        hairline: "rgb(var(--hairline) / <alpha-value>)",
       },
       fontFamily: {
         sans: [
@@ -80,6 +98,13 @@ const config: Config = {
         h3: ["1.0625rem", { lineHeight: "1.4", fontWeight: "600" }],
         body: ["1rem", { lineHeight: "1.55", fontWeight: "400" }],
         caption: ["0.75rem", { lineHeight: "1.4", fontWeight: "500" }],
+        mono: ["0.75rem", { lineHeight: "1.35", letterSpacing: "0.01em" }],
+      },
+      lineHeight: {
+        prose: "1.6",
+      },
+      maxWidth: {
+        prose: "64ch",
       },
       borderRadius: {
         card: "14px",

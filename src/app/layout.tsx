@@ -11,6 +11,8 @@ const sourceSans = Source_Sans_3({
   weight: ["400", "500", "600"],
   variable: "--font-sans",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 const sourceSerif = Source_Serif_4({
@@ -18,6 +20,8 @@ const sourceSerif = Source_Serif_4({
   weight: ["400", "500", "600"],
   variable: "--font-serif",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -25,6 +29,8 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-mono",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 export const metadata: Metadata = {

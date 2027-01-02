@@ -3,7 +3,11 @@
 import { useId, useState } from "react";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
-import type { CodeFamily, ErrorReportRecord } from "@/lib/domain/types";
+import {
+  formatEditionLabel,
+  type CodeFamily,
+  type ErrorReportRecord,
+} from "@/lib/domain/types";
 import { formatQuestionReviewStamp } from "@/lib/progress/analytics";
 
 interface QuestionReviewBarProps {
@@ -77,7 +81,11 @@ export function QuestionReviewBar({
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          aria-label={`Report error on question (${codeFamily} ${edition})`}
+          aria-label={`Report error on question (${formatEditionLabel(
+            codeFamily,
+            edition,
+            activeJurisdiction.state
+          )})`}
           className={`inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-bg/70 px-2.5 text-caption text-muted transition-colors hover:border-error/60 hover:text-ink ${
             compact ? "min-h-9 py-1" : "min-h-10 py-1.5"
           }`}
