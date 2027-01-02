@@ -353,6 +353,17 @@ html[data-reduce-motion="true"] *::after {
     @apply text-caption uppercase tracking-[0.16em] text-ink-secondary;
   }
 
+  .hero-display {
+    font-family: var(--font-sans), "Source Sans 3", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: clamp(2rem, 4.2vw, 3.15rem);
+    letter-spacing: -0.028em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
   /*
    * Field-gauge nesting conventions (tokens/utilities only this pass):
    * filled/bordered cards = interactive controls and floating overlays.

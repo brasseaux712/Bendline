@@ -57,6 +57,21 @@ function BendMark() {
   return <BendlineMark className="h-8 w-8 shrink-0" />;
 }
 
+function landingEditionLabel(
+  codeFamily: string,
+  edition: string,
+  state: string
+): string {
+  if (state === "CA" && codeFamily === "UPC" && edition === "2024") {
+    return "2025 CPC / 2024 UPC";
+  }
+  return formatEditionLabel(codeFamily, edition, state);
+}
+
+function formatExamHours(timeLimitMin: number): string {
+  return `${timeLimitMin / 60}h`;
+}
+
 export function BlueprintLanding() {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const authRef = useRef<HTMLDivElement | null>(null);
@@ -144,7 +159,7 @@ export function BlueprintLanding() {
 
           <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-6 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-6 lg:pb-16 lg:pt-8">
             <div className="min-w-0 lg:col-span-7">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-ink-secondary">
+              <p className="font-mono text-[11px] uppercase tabular-nums tracking-[0.18em] text-ink-secondary sm:text-xs">
                 Journeyman licensing
                 <span className="mx-2 text-ink-muted" aria-hidden="true">
                   ·
@@ -152,12 +167,12 @@ export function BlueprintLanding() {
                 {jurisdictions.map((j) => j.state).join(" / ")}
               </p>
 
-              <h1 className="mt-5 max-w-[16ch] text-balance text-hero text-ink-primary">
-                Journeyman plumber exam prep,{" "}
-                <span className="text-ink/70">built to code.</span>
+              <h1 className="hero-display mt-5 max-w-[36rem] text-ink-primary">
+                <span className="sm:whitespace-nowrap">Journeyman plumber exam</span>{" "}
+                prep, built to code.
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-secondary">
+              <p className="mt-5 max-w-[58ch] font-sans text-base leading-relaxed text-ink-secondary">
                 Drills matched to your state&apos;s adopted code edition,
                 pipe-sizing math that shows its work, and an isometric drawing
                 lab. It runs offline after your first load, on the job site or at
@@ -167,11 +182,11 @@ export function BlueprintLanding() {
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   href={`/diagnostic?state=${activeSelectionState}`}
-                  className="btn-primary"
+                  className="btn-primary font-semibold"
                 >
                   Start the free diagnostic
                   <ArrowRight
-                    className="h-4 w-4"
+                    className="h-4 w-4 shrink-0"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -179,11 +194,11 @@ export function BlueprintLanding() {
                 <button
                   type="button"
                   onClick={() => openModal("accuracy")}
-                  className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ink-primary hover:decoration-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="group inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-medium text-ink underline decoration-ink/40 underline-offset-4 transition-colors hover:text-ink-primary hover:decoration-ink/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   How questions are reviewed
                   <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                    className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -193,46 +208,61 @@ export function BlueprintLanding() {
               <div className="mt-9">
                 <p
                   id="jurisdiction-label"
-                  className="font-mono text-xs uppercase tracking-[0.18em] text-ink-secondary"
+                  className="font-mono text-[11px] uppercase tabular-nums tracking-[0.18em] text-ink-secondary sm:text-xs"
                 >
                   Choose your exam
                 </p>
                 <div
                   role="group"
                   aria-labelledby="jurisdiction-label"
-                  className="mt-4 grid grid-cols-1 items-start gap-x-5 gap-y-4 border-t border-ink/[0.14] sm:grid-cols-2 xl:grid-cols-4"
+                  className="mt-4 grid grid-cols-1 border-t border-line-subtle min-[420px]:grid-cols-2 lg:grid-cols-4"
                 >
-                  {jurisdictions.map((jur) => {
+                  {jurisdictions.map((jur, index) => {
                     const isActive = jur.id === activeSelectionId;
+                    const editionLabel = landingEditionLabel(
+                      jur.code_family,
+                      jur.edition,
+                      jur.state
+                    );
                     return (
                       <button
                         key={jur.id}
                         type="button"
                         onClick={() => setSelectedJurisdictionId(jur.id)}
                         aria-pressed={isActive}
-                        className={`relative min-h-[44px] w-full border-b border-ink/[0.14] px-1 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:border-b-0 ${
-                          isActive ? "" : "opacity-70 hover:opacity-90"
-                        }`}
+                        className={`relative min-h-[44px] w-full min-w-0 border-b border-line-subtle px-2.5 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary min-[420px]:border-b-0 lg:px-3 ${
+                          index % 2 === 1
+                            ? "min-[420px]:border-l min-[420px]:border-line-subtle"
+                            : ""
+                        } ${
+                          index >= 2
+                            ? "min-[420px]:border-t min-[420px]:border-line-subtle lg:border-t-0"
+                            : ""
+                        } ${
+                          index > 0
+                            ? "lg:border-l lg:border-line-subtle"
+                            : "lg:border-l-0"
+                        } ${isActive ? "" : "opacity-80 hover:opacity-100"}`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`absolute inset-x-0 top-[-1px] h-px  ${
+                          className={`absolute inset-x-0 top-[-1px] h-px ${
                             isActive ? "bg-primary" : "bg-transparent"
                           }`}
                         />
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span className="text-2xl font-semibold tracking-tight text-ink-primary">
-                            {jur.state}
-                          </span>
-                          <span className="font-mono text-sm font-medium text-ink-secondary">
-                            {formatEditionLabel(jur.code_family, jur.edition, jur.state)}
-                          </span>
+                        <span className="block font-sans text-2xl font-semibold not-italic tracking-tight text-ink-primary">
+                          {jur.state}
                         </span>
-                        <span className="mt-1.5 block font-mono text-sm tabular-nums tracking-tight text-ink-secondary">
-                          {jur.question_count} Qs · {jur.time_limit_min / 60}h ·{" "}
+                        <span className="mt-1 block min-h-[1.15rem] font-mono text-[11px] font-medium tabular-nums leading-none text-fg-muted lg:whitespace-nowrap">
+                          {editionLabel}
+                        </span>
+                        <span className="mt-2.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-snug text-ink-secondary">
+                          {jur.question_count} Qs · {formatExamHours(jur.time_limit_min)}
+                        </span>
+                        <span className="mt-0.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-snug text-ink-secondary">
                           {jur.pass_pct}% pass
                         </span>
-                        <span className="mt-0.5 block text-sm text-ink-secondary">
+                        <span className="mt-0.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-snug text-ink-secondary">
                           {jur.open_book ? "Open book" : "Closed book"} ·{" "}
                           {jur.exam_vendor}
                         </span>
@@ -246,7 +276,7 @@ export function BlueprintLanding() {
                 if (!selected) return null;
                 const briefing = getJurisdictionBriefing(selected);
                 return (
-                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-secondary" role="note">
+                  <p className="mt-4 max-w-[58ch] font-sans text-sm leading-relaxed text-ink-secondary" role="note">
                     {briefing.amendmentWatch}
                     {briefing.editionWarning ? ` ${briefing.editionWarning}` : ""}
                     {selected.state === "WA"
@@ -503,35 +533,44 @@ export function BlueprintLanding() {
                                     </g>
                                   </svg>
 
-                  <div className="hero-stats-bar relative -mx-4 mt-1 grid grid-cols-3 divide-x divide-ink/[0.14] border-t border-ink/[0.14] px-4 pb-1 pt-3.5">
-                    <div className="min-w-0 pr-3">
-                      <span className="block text-xs text-ink-muted">
+                  <div className="hero-stats-bar relative -mx-4 mt-1 grid grid-cols-3 divide-x divide-line-subtle border-t border-line-subtle px-4 pb-1 pt-3.5">
+                    <div className="flex min-h-[4.25rem] min-w-0 flex-col pr-3">
+                      <span className="block font-sans text-[11px] text-ink-muted">
                         Readiness gate
                       </span>
-                      <span className="mt-0.5 block font-mono text-sm font-medium tabular-nums text-ink-primary">
-                        15 correct/topic
+                      <span className="mt-1 block whitespace-nowrap font-sans text-lg font-semibold tabular-nums leading-none text-ink-primary">
+                        15
+                      </span>
+                      <span className="mt-1 block whitespace-nowrap font-sans text-[11px] font-normal leading-none text-ink-muted">
+                        correct/topic
                       </span>
                     </div>
-                    <div className="min-w-0 px-3">
-                      <span className="block text-xs text-ink-muted">
+                    <div className="flex min-h-[4.25rem] min-w-0 flex-col px-3">
+                      <span className="block font-sans text-[11px] text-ink-muted">
                         Exam domains
                       </span>
-                      <span className="mt-0.5 block font-mono text-sm font-medium tabular-nums text-ink-primary">
+                      <span className="mt-1 block whitespace-nowrap font-sans text-lg font-semibold tabular-nums leading-none text-ink-primary">
                         10
                       </span>
+                      <span className="mt-1 block whitespace-nowrap font-sans text-[11px] font-normal leading-none text-ink-muted">
+                        topics
+                      </span>
                     </div>
-                    <div className="min-w-0 pl-3">
-                      <span className="block text-xs text-ink-muted">
+                    <div className="flex min-h-[4.25rem] min-w-0 flex-col pl-3">
+                      <span className="block font-sans text-[11px] text-ink-muted">
                         Offline
                       </span>
-                      <span className="mt-0.5 block font-mono text-sm font-medium text-ink-primary">
+                      <span className="mt-1 block whitespace-nowrap font-sans text-lg font-semibold leading-none text-ink-primary">
                         Ready
+                      </span>
+                      <span className="mt-1 block whitespace-nowrap font-sans text-[11px] font-normal leading-none text-ink-muted">
+                        after 1st load
                       </span>
                     </div>
                   </div>
                 </div>
               </figure>
-              <p className="mt-4 px-1 text-sm leading-relaxed text-ink-muted">
+              <p className="mt-4 px-1 font-sans text-sm leading-relaxed text-ink-muted">
                 The drawing lab scores traps, vents, and slope against the
                 same rules the exam tests.
               </p>
