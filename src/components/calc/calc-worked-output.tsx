@@ -22,7 +22,7 @@ export function CalcWorkedOutput({
   return (
     <div className="space-y-4">
       {(output.result as { partial?: boolean }).partial ? (
-        <p role="status" className="max-w-[62ch] text-sm text-ink-secondary">
+        <p role="status" className="max-w-prose text-sm text-ink-secondary">
           Partial result: this code does not tabulate every step in Bendline&apos;s
           table form, so missing values stay null rather than invented.
         </p>
@@ -47,7 +47,7 @@ export function CalcWorkedOutput({
           {assumptionsOpen ? "Hide assumptions" : "Assumptions"}
         </button>
         {assumptionsOpen ? (
-          <ul className="mt-2 max-w-[62ch] list-disc space-y-1 pl-5 text-sm text-ink-secondary">
+          <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5 text-sm text-ink-secondary">
             {output.assumptions.map((assumption) => (
               <li key={assumption}>{assumption}</li>
             ))}

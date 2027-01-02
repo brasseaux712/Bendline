@@ -162,7 +162,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .prose-measure {
-    max-width: 64ch;
+    max-width: 70ch;
     line-height: 1.6;
   }
 
@@ -221,6 +221,15 @@ html[data-reduce-motion="true"] *::after {
   }
 
   @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
     .page-enter {
       animation: none;
     }
@@ -385,7 +394,7 @@ html[data-reduce-motion="true"] *::after {
     font-weight: 600;
     font-size: clamp(2rem, 4.2vw, 3.15rem);
     letter-spacing: -0.028em;
-    line-height: 1.05;
+    line-height: 1.08;
     text-wrap: balance;
   }
 

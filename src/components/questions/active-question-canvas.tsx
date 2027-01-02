@@ -133,14 +133,14 @@ export function ActiveQuestionCanvas({
         <div
           className={
             attachment
-              ? "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,62ch)_minmax(220px,1fr)]"
+              ? "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,70ch)_minmax(220px,1fr)]"
               : ""
           }
         >
           <div className="min-w-0 space-y-5">
             <h1
               data-testid="question-stem"
-              className="max-w-[62ch] font-sans text-lg font-medium leading-relaxed text-ink-primary sm:text-xl"
+              className="max-w-prose font-sans text-lg font-medium leading-relaxed text-ink-primary sm:text-xl"
             >
               {question.stem}
             </h1>

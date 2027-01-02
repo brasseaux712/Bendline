@@ -1214,7 +1214,7 @@ export function ToolsWorkspace() {
 
           {practiceQ && (
             <div className="space-y-4">
-              <p className="max-w-[62ch] font-sans text-lg font-medium leading-relaxed text-ink">
+              <p className="max-w-prose font-sans text-lg font-medium leading-relaxed text-ink">
                 {practiceQ.stem}
               </p>
 

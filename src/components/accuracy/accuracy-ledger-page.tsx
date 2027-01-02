@@ -166,7 +166,7 @@ export function AccuracyLedgerPage({
           <h1 className="max-w-3xl font-sans text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
             Public Content Review &amp; Jurisdiction Verification
           </h1>
-          <p className="max-w-[62ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
+          <p className="max-w-prose text-sm leading-relaxed text-ink-secondary sm:text-base">
             Published items stay in the study bank after internal review against
             adopted editions and state bulletins.{" "}
             {ledger.signedCount} of {ledger.publishedCount} published items carry

@@ -17,7 +17,7 @@ export function DrillEmptyState({
       data-testid="drill-empty-state"
     >
       <h2 className="text-h3 text-ink-primary">{title}</h2>
-      <p className="max-w-[62ch] text-sm leading-relaxed text-ink-secondary">
+      <p className="max-w-prose text-sm leading-relaxed text-ink-secondary">
         {detail}
       </p>
       {actionLabel && onAction ? (

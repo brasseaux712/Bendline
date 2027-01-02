@@ -113,9 +113,9 @@ const config: Config = {
         ],
         h2: [
           "1.25rem",
-          { lineHeight: "1.32", letterSpacing: "-0.012em", fontWeight: "600" },
+          { lineHeight: "1.28", letterSpacing: "-0.012em", fontWeight: "600" },
         ],
-        h3: ["1.0625rem", { lineHeight: "1.4", fontWeight: "600" }],
+        h3: ["1.0625rem", { lineHeight: "1.28", fontWeight: "600" }],
         body: ["1rem", { lineHeight: "1.55", fontWeight: "400" }],
         caption: ["0.75rem", { lineHeight: "1.4", fontWeight: "500" }],
         mono: ["0.75rem", { lineHeight: "1.35", letterSpacing: "0.01em" }],
@@ -124,7 +124,7 @@ const config: Config = {
         prose: "1.6",
       },
       maxWidth: {
-        prose: "64ch",
+        prose: "70ch",
       },
       borderRadius: {
         lg: "6px",

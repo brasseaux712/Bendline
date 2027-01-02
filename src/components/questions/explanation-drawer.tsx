@@ -57,7 +57,7 @@ export function ExplanationDrawer({
             {strip ? (
               <WorkedMathStrip strip={strip} />
             ) : (
-              <p className="max-w-[62ch] text-sm leading-relaxed text-ink-secondary">
+              <p className="max-w-prose text-sm leading-relaxed text-ink-secondary">
                 {question.explanation_seed}
               </p>
             )}

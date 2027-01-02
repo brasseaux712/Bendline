@@ -66,7 +66,7 @@ export function QuestionSessionBar({
           aria-label="Session progress"
         >
           <div
-            className="h-px bg-ink-primary/70 transition-[width] duration-200"
+            className="h-px bg-ink-primary/70"
             style={{ width: `${Math.max(0, Math.min(100, progressPct))}%` }}
           />
         </div>

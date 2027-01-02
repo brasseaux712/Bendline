@@ -42,10 +42,10 @@ const SEMANTIC_TOKENS = [
 ] as const;
 
 describe("Bendline design system and motion tokens", () => {
-  it("keeps all interactive motion durations at or below 300ms", () => {
+  it("keeps all interactive motion durations within 150-250ms", () => {
     for (const value of Object.values(MOTION_DURATION)) {
-      expect(value).toBeGreaterThan(0);
-      expect(value).toBeLessThanOrEqual(0.3);
+      expect(value).toBeGreaterThanOrEqual(0.15);
+      expect(value).toBeLessThanOrEqual(0.25);
     }
   });
 
@@ -167,7 +167,8 @@ describe("Bendline design system and motion tokens", () => {
     }
 
     expect(css).toContain(".prose-measure");
-    expect(css).toContain("max-width: 64ch");
+    expect(css).toContain("max-width: 70ch");
+    expect(css).toContain("line-height: 1.08");
     expect(css).toContain(".pill");
     expect(css).toContain("line-height: 1");
     expect(css).toContain("white-space: nowrap");
@@ -212,7 +213,8 @@ describe("Bendline design system and motion tokens", () => {
     expect(tailwind).toContain("on-copper");
     expect(tailwind).toContain("vent:");
     expect(tailwind).toContain("pending:");
-    expect(tailwind).toContain('prose: "64ch"');
+    expect(tailwind).toContain('prose: "70ch"');
+    expect(tailwind).toContain('lineHeight: "1.28"');
     expect(tailwind).toContain('mono: ["0.75rem"');
     for (const className of [
       "prose-measure",

@@ -4,11 +4,11 @@ export const EASE_SNAPPY = [0.22, 1, 0.36, 1] as const;
 export const EASE_OUT = "easeOut" as const;
 
 /**
- * Interactive transition durations in seconds (all strictly <= 300ms / 0.3s).
+ * Interactive transition durations in seconds (150-250ms).
  */
 export const MOTION_DURATION = {
-  instant: 0.1,
-  fast: 0.14,
+  instant: 0.15,
+  fast: 0.16,
   normal: 0.18,
   settle: 0.2,
   drawer: 0.24,

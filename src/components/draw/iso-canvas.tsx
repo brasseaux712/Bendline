@@ -490,7 +490,7 @@ export function IsoCanvas({
                     strokeLinecap="round"
                     initial={{ strokeDashoffset: 40, opacity: 0.9 }}
                     animate={{ strokeDashoffset: 0, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ duration: 0.24 }}
                   />
                 )}
 

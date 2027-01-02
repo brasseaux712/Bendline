@@ -136,7 +136,7 @@ export function BlueprintLanding() {
                 prep, built to code.
               </h1>
 
-              <p className="mt-5 max-w-[58ch] font-sans text-base leading-relaxed text-ink-secondary">
+              <p className="mt-5 max-w-prose font-sans text-base leading-relaxed text-ink-secondary">
                 Drills matched to your state&apos;s adopted code edition,
                 pipe-sizing math that shows its work, and an isometric drawing
                 lab. It runs offline after your first load, on the job site or at
@@ -239,7 +239,7 @@ export function BlueprintLanding() {
                 if (!selected) return null;
                 const briefing = getJurisdictionBriefing(selected);
                 return (
-                  <p className="mt-4 max-w-[58ch] font-sans text-sm leading-relaxed text-ink-secondary" role="note">
+                  <p className="mt-4 max-w-prose font-sans text-sm leading-relaxed text-ink-secondary" role="note">
                     {briefing.amendmentWatch}
                     {briefing.editionWarning ? ` ${briefing.editionWarning}` : ""}
                     {selected.state === "WA"

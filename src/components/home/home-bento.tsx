@@ -355,7 +355,7 @@ export function HomeBento() {
             </div>
             <div className="h-2 overflow-hidden rounded-md bg-canvas">
               <div
-                className="h-full rounded-md bg-accent-cyan transition-[width] duration-300"
+                className="h-full rounded-md bg-accent-cyan"
                 style={{
                   width: `${Math.round(
                     (readiness.qualifiedTopicsCount /
@@ -809,7 +809,7 @@ export function HomeBento() {
                     <span className="tabular-nums">{activeDrillQuestion.id}</span>
                     <span>Diff {activeDrillQuestion.difficulty}/5</span>
                   </div>
-                  <p className="max-w-[62ch] font-sans text-base font-medium leading-relaxed text-ink-primary">
+                  <p className="max-w-prose font-sans text-base font-medium leading-relaxed text-ink-primary">
                     {activeDrillQuestion.stem}
                   </p>
 
