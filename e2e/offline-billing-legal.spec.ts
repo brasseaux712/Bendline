@@ -97,7 +97,7 @@ test.describe("Offline PWA Practice, Outbox Replay, Billing & Legal", () => {
     page,
   }) => {
     const disclaimer =
-      "Not affiliated with any code body, exam vendor, or state board.";
+      "Not affiliated with any code body, exam vendor (including PSI), or state board (including Washington L&I).";
 
     await page.goto("/legal/terms");
     await expect(page.getByText(disclaimer).first()).toBeVisible();
