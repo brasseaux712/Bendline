@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import type {
   DrawEdge,
   DrawGraph,
@@ -91,7 +91,7 @@ export function IsoCanvas({
   onRedo,
 }: IsoCanvasProps) {
   const prefersReduced = useReducedMotion();
-  const { reduceMotion } = useAppState();
+  const { reduceMotion } = useAuthSession();
   const reduced = Boolean(prefersReduced || reduceMotion);
 
   const svgRef = useRef<SVGSVGElement | null>(null);

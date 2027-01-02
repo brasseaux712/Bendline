@@ -1,5 +1,11 @@
 import path from "node:path";
 import withSerwistInit from "@serwist/next";
+import bundleAnalyzer from "@next/bundle-analyzer";
+
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+  openAnalyzer: false,
+});
 
 const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
@@ -81,7 +87,10 @@ const nextConfig = {
     "localhost",
     "127.0.0.1",
   ],
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   webpack: repairWindowsFontManifest,
 };
 
-export default withSerwist(nextConfig);
+export default withBundleAnalyzer(withSerwist(nextConfig));

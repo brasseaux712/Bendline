@@ -1,13 +1,20 @@
 "use client";
 
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { NavigationTrainerWorkspace } from "@/components/nav/navigation-trainer-workspace";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
 
+const NavigationTrainerWorkspace = dynamic(() =>
+  import("@/components/nav/navigation-trainer-workspace").then(
+    (mod) => mod.NavigationTrainerWorkspace
+  )
+);
+
 export default function NavigatePage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (
@@ -18,16 +25,18 @@ export default function NavigatePage() {
   }
 
   return (
-    <AppShell>
-      <Suspense
-        fallback={
-          <div className="bento-card text-sm text-muted">
-            Loading Open-Book Code Navigation Trainer...
-          </div>
-        }
-      >
-        <NavigationTrainerWorkspace />
-      </Suspense>
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <Suspense
+          fallback={
+            <div className="bento-card text-sm text-muted">
+              Loading Open-Book Code Navigation Trainer...
+            </div>
+          }
+        >
+          <NavigationTrainerWorkspace />
+        </Suspense>
+      </AppShell>
+    </StudyRoute>
   );
 }

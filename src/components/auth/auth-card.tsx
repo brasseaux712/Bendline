@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ArrowRight, CheckCircle2, Lock, Mail } from "lucide-react";
 import { DevPreviewPill } from "@/components/auth/dev-preview-pill";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import {
   magicLinkSchema,
   type MagicLinkInput,
@@ -20,7 +20,7 @@ export function AuthCard({
   primarySubmit?: boolean;
   embedded?: boolean;
 }) {
-  const { signInWithMagicLink, signInWithOAuth } = useAppState();
+  const { signInWithMagicLink, signInWithOAuth } = useAuthSession();
 
   const [statusMessage, setStatusMessage] = useState<{
     tone: "ok" | "warn";
@@ -75,7 +75,7 @@ export function AuthCard({
         <div className={embedded ? "space-y-1.5 pr-10" : "space-y-1.5"}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent-cyan">
-              WORKSPACE ACCESS
+              Workspace Access
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
               <Lock

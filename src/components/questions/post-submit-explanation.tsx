@@ -3,11 +3,11 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { ServableQuestion } from "@/lib/domain/types";
-import { SEED_DRILL_QUESTIONS } from "@/lib/domain/seed-catalog";
+import { SEED_LEDGER_QUESTION_ID_SET } from "@/lib/domain/seed-question-ids";
 import { buildWorkedMathFromQuestion } from "@/lib/study/worked-math";
 import { WorkedMathStrip } from "@/components/questions/worked-math-strip";
 
-const LEDGER_IDS = new Set(SEED_DRILL_QUESTIONS.map((question) => question.id));
+const LEDGER_IDS = SEED_LEDGER_QUESTION_ID_SET;
 
 export function PostSubmitExplanation({
   question,

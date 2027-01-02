@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { BookMarked, Brain, Languages, Package } from "lucide-react";
 import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";
 import { SlidingIndicator } from "@/components/motion/sliding-indicator";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import type {
   CodeTableRecord,
   DrainSizingTableData,
@@ -20,7 +20,7 @@ type LibraryTab = "articles" | "packet" | "memory" | "translator";
 export function LibraryWorkspace() {
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get("tab") as LibraryTab | null) ?? "articles";
-  const { activeJurisdiction } = useAppState();
+  const { activeJurisdiction } = useAuthSession();
   const [tab, setTab] = useState<LibraryTab>(
     ["articles", "packet", "memory", "translator"].includes(initialTab)
       ? initialTab
@@ -167,7 +167,7 @@ type MemoryRow = {
 };
 
 function TableMemoryTrainer() {
-  const { activeJurisdiction } = useAppState();
+  const { activeJurisdiction } = useAuthSession();
   const briefing = getJurisdictionBriefing(activeJurisdiction);
   const [rows, setRows] = useState<MemoryRow[]>([]);
   const [index, setIndex] = useState(0);

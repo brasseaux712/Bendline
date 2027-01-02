@@ -8,13 +8,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
-import { AuthCard } from "@/components/auth/auth-card";
 import { DRAWER, SETTLE } from "@/lib/motion";
-import { AccountBillingContent } from "./account-billing-content";
 import type { GlobalModalId } from "./types";
+
+const AccountModalBody = dynamic(() =>
+  import("./account-modal-body").then((mod) => mod.AccountModalBody)
+);
+const AuthCard = dynamic(() =>
+  import("@/components/auth/auth-card").then((mod) => mod.AuthCard)
+);
 
 interface GlobalModalContextValue {
   activeModal: GlobalModalId | null;
@@ -98,7 +104,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                         <button
                           type="button"
                           aria-label="Close modal"
-                          className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary"
                         >
                           <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         </button>
@@ -106,10 +112,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                     </div>
 
                     <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
-                      <AccountBillingContent
-                        inModal
-                        onDeleted={closeModal}
-                      />
+                      <AccountModalBody onDeleted={closeModal} />
                     </div>
                   </motion.div>
                 </Dialog.Content>
@@ -165,7 +168,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                       <button
                         type="button"
                         aria-label="Close sign in"
-                        className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary hover:text-ink-primary"
                       >
                         <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>

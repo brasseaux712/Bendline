@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronUp, X } from "lucide-react";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 
 export function DevPreviewPill() {
   const router = useRouter();
-  const { isSupabaseReady, enterLocalPreview } = useAppState();
+  const { isSupabaseReady, enterLocalPreview } = useAuthSession();
   const [expanded, setExpanded] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 

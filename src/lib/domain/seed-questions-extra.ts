@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { ServableQuestion } from "./types";
 
 /** Original preview items pending licensed review. Not stamped with invented license numbers. */

@@ -1,13 +1,19 @@
 "use client";
 
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { LibraryWorkspace } from "@/components/library/library-workspace";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import { AppShell } from "@/components/shell/app-shell";
 
+const LibraryWorkspace = dynamic(() =>
+  import("@/components/library/library-workspace").then(
+    (mod) => mod.LibraryWorkspace
+  )
+);
+
 export default function LibraryPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (

@@ -4,14 +4,13 @@ import {
   formatLedgerEdition,
   ledgerDomainLabel,
 } from "@/lib/accuracy/ledger";
-import { SEED_DRILL_QUESTIONS, SEED_TOPICS } from "@/lib/domain/seed-catalog";
+import { SEED_TOPICS } from "@/lib/domain/seed-meta";
 import type {
   AttemptRecord,
   ServableQuestion,
   SrsStateRecord,
   Topic,
 } from "@/lib/domain/types";
-import { SEED_REVIEW_QUESTIONS } from "@/lib/review/seed-review-queue";
 import { buildWorkedMathFromQuestion } from "@/lib/study/worked-math";
 import type { WorkedMathStripModel } from "@/lib/study/worked-math";
 
@@ -30,37 +29,6 @@ export interface RecallDeckItem {
   topicId: string;
   workedMath: WorkedMathStripModel | null;
 }
-
-const QUESTION_BY_ID = new Map<string, ServableQuestion>(
-  [
-    ...SEED_DRILL_QUESTIONS,
-    ...SEED_REVIEW_QUESTIONS.map(
-      (question): ServableQuestion => ({
-        id: question.id,
-        stem: question.stem,
-        type: question.type,
-        options: question.options,
-        correct_index: question.correct_index,
-        topic_id: question.topic_id,
-        difficulty: question.difficulty,
-        code_family: question.code_family,
-        edition: question.edition,
-        code_ref: question.code_ref,
-        explanation_seed: question.explanation_seed,
-        version: question.version,
-        status:
-          question.status === "published" ||
-          question.status === "draft" ||
-          question.status === "reviewed" ||
-          question.status === "flagged"
-            ? question.status
-            : "draft",
-        reviewed_at: question.reviewed_at,
-        reviewer_license_no: question.reviewer_license_no,
-      })
-    ),
-  ].map((question) => [question.id, question])
-);
 
 function topicTitle(topicId: string, topics: Topic[]): string {
   return topics.find((topic) => topic.id === topicId)?.title ?? "Code domain";
@@ -95,7 +63,7 @@ function ledgerCodeByQuestionId(
   questions: ServableQuestion[],
   topics: Topic[]
 ): Map<string, string> {
-  const items = buildPublicLedgerItems(questions, topics, true);
+  const items = buildPublicLedgerItems(questions, topics, false);
   return new Map(items.map((item) => [item.id, item.code]));
 }
 
@@ -118,13 +86,10 @@ export function buildRecallItemsFromQuestions(
 
 export function buildRecallItemsFromLedger(
   ledgerItems: PublicLedgerItem[],
-  questions: ServableQuestion[] = SEED_DRILL_QUESTIONS,
+  questions: ServableQuestion[],
   topics: Topic[] = SEED_TOPICS
 ): RecallDeckItem[] {
   const questionById = new Map(questions.map((question) => [question.id, question]));
-  for (const [id, question] of QUESTION_BY_ID) {
-    if (!questionById.has(id)) questionById.set(id, question);
-  }
 
   const items: RecallDeckItem[] = [];
   for (const ledgerItem of ledgerItems) {

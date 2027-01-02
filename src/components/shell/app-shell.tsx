@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { BendlineWordmark } from "@/components/brand/bendline-mark";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { BottomNav } from "./bottom-nav";
@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     reduceMotion,
     toggleReduceMotion,
     signOut,
-  } = useAppState();
+  } = useAuthSession();
   const { openModal } = useGlobalModal();
   const editionLabel = formatEditionLabel(
     activeJurisdiction.code_family,

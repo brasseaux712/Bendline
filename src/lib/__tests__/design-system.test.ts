@@ -190,7 +190,7 @@ describe("Bendline design system and motion tokens", () => {
       "src/components/landing/blueprint-landing.tsx",
       "src/components/accuracy/accuracy-ledger-page.tsx",
       "src/components/accuracy/accuracy-inspector-drawer.tsx",
-      "src/app/practice/page.tsx",
+      "src/components/practice/practice-workspace.tsx",
       "src/components/questions/explanation-drawer.tsx",
       "src/components/draw/drawing-lab-workspace.tsx",
       "src/components/tools/tools-workspace.tsx",

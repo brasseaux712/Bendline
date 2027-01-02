@@ -1,12 +1,19 @@
 "use client";
 
-import { ReviewQueueWorkspace } from "@/components/admin/review-queue-workspace";
+import dynamic from "next/dynamic";
 import { AuthCard } from "@/components/auth/auth-card";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
+import { StudyRoute } from "@/components/providers/study-route";
 import { AppShell } from "@/components/shell/app-shell";
 
+const ReviewQueueWorkspace = dynamic(() =>
+  import("@/components/admin/review-queue-workspace").then(
+    (mod) => mod.ReviewQueueWorkspace
+  )
+);
+
 export default function AdminReviewPage() {
-  const { authMode } = useAppState();
+  const { authMode } = useAuthSession();
 
   if (authMode === "logged_out") {
     return (
@@ -17,8 +24,10 @@ export default function AdminReviewPage() {
   }
 
   return (
-    <AppShell>
-      <ReviewQueueWorkspace />
-    </AppShell>
+    <StudyRoute>
+      <AppShell>
+        <ReviewQueueWorkspace />
+      </AppShell>
+    </StudyRoute>
   );
 }

@@ -36,7 +36,7 @@ export function LegalDocument({
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
-                className="block rounded-sm text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="block text-sm text-ink-secondary transition-colors hover:text-ink-primary"
               >
                 {section.title.replace(/^\d+\.\s*/, "")}
               </a>
@@ -49,7 +49,7 @@ export function LegalDocument({
         <p>
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center rounded-sm text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-[44px] items-center text-sm text-ink-secondary transition-colors hover:text-ink-primary"
           >
             ← Back to Bendline
           </Link>
@@ -89,7 +89,7 @@ export function LegalDocument({
             <Link
               key={item.href}
               href={item.href}
-              className="inline-flex min-h-[44px] items-center rounded-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-[44px] items-center text-ink-secondary transition-colors hover:text-ink-primary"
             >
               {item.label}
             </Link>

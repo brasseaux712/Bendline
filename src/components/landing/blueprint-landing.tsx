@@ -15,7 +15,7 @@ import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import { PublicSiteFooter, PublicSiteHeader } from "@/components/landing/public-site-chrome";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { SETTLE } from "@/lib/motion";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
@@ -64,7 +64,7 @@ export function BlueprintLanding() {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const authRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const { jurisdictions, reduceMotion } = useAppState();
+  const { jurisdictions, reduceMotion } = useAuthSession();
   const disableParallax = Boolean(prefersReducedMotion || reduceMotion);
 
   const [selectedJurisdictionId, setSelectedJurisdictionId] = useState<string>(
@@ -378,7 +378,7 @@ export function BlueprintLanding() {
                               prev === idx ? null : idx
                             )
                           }
-                          className="flex min-h-[56px] w-full items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                          className="flex min-h-[56px] w-full items-center justify-between gap-4 py-4 text-left"
                         >
                           <span className="min-w-0 font-sans text-base font-medium not-italic text-ink-primary">
                             {item.question}
@@ -402,15 +402,13 @@ export function BlueprintLanding() {
                             id={panelId}
                             role="region"
                             aria-labelledby={triggerId}
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 4 }}
                             transition={SETTLE}
-                            className="overflow-hidden"
+                            className="max-w-[65ch] pb-6 pr-8 font-sans text-[15px] leading-relaxed not-italic text-ink-secondary"
                           >
-                            <p className="max-w-[65ch] pb-6 pr-8 font-sans text-[15px] leading-relaxed not-italic text-ink-secondary">
-                              {item.answer}
-                            </p>
+                            {item.answer}
                           </motion.div>
                         ) : null}
                       </AnimatePresence>

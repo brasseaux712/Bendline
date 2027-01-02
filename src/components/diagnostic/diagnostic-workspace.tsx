@@ -127,7 +127,7 @@ export function DiagnosticWorkspace() {
     setRevealedAnswer(null);
     questionStartRef.current = Date.now();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHydrated, resolvedJurisdiction.id]);
+  }, [isHydrated, questions, resolvedJurisdiction.id]);
 
   // Live timer while diagnostic is in progress
   useEffect(() => {

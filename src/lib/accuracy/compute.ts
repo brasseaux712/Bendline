@@ -1,15 +1,14 @@
 import {
-  SEED_DRILL_QUESTIONS,
   SEED_JURISDICTIONS,
   SEED_TOPICS,
-} from "@/lib/domain/seed-catalog";
+} from "@/lib/domain/seed-meta";
 import type {
   CodeFamily,
   Jurisdiction,
   ServableQuestion,
   Topic,
 } from "@/lib/domain/types";
-import { SEED_REVIEW_QUESTIONS } from "@/lib/review/seed-review-queue";
+import type { ReviewableQuestion } from "@/lib/review/types";
 import { RUBRIC_CRITERIA, type RubricCriterionKey } from "@/lib/review/types";
 
 export interface JurisdictionVerificationRow {
@@ -181,7 +180,8 @@ export function buildPublicLedgerItems(
     > & { status?: string; latest_review_comments?: string | null }
   >,
   topics: Topic[] = SEED_TOPICS,
-  includeReviewQueueRevisions = false
+  includeReviewQueueRevisions = false,
+  reviewQuestions: ReviewableQuestion[] = []
 ): PublicLedgerItem[] {
   const topicById = new Map(topics.map((t) => [t.id, t.title]));
   const errataByQId = new Map(
@@ -276,7 +276,7 @@ export function buildPublicLedgerItems(
   });
 
   if (includeReviewQueueRevisions) {
-    const revItems = SEED_REVIEW_QUESTIONS.filter(
+    const revItems = reviewQuestions.filter(
       (rq) => rq.status === "revise" && !baseItems.some((b) => b.id === rq.id)
     );
     for (const rq of revItems) {
@@ -341,6 +341,7 @@ export function computeAccuracyMetrics(params: {
   jurisdictions: Jurisdiction[];
   topics?: Topic[];
   includeReviewRevisions?: boolean;
+  reviewQuestions?: ReviewableQuestion[];
   nowIso?: string;
   source?: "supabase_rpc" | "seed_catalog";
 }): AccuracyMetricsSnapshot {
@@ -356,7 +357,8 @@ export function computeAccuracyMetrics(params: {
   const items = buildPublicLedgerItems(
     published,
     params.topics ?? SEED_TOPICS,
-    Boolean(params.includeReviewRevisions)
+    Boolean(params.includeReviewRevisions),
+    params.reviewQuestions ?? []
   );
   const publishedItems = items.filter((item) => item.status === "published");
   const licensedReviewedCount = publishedItems.filter(
@@ -417,13 +419,3 @@ export function computeAccuracyMetrics(params: {
   };
 }
 
-export function buildSeedAccuracySnapshot(): AccuracyMetricsSnapshot {
-  return computeAccuracyMetrics({
-    questions: SEED_DRILL_QUESTIONS,
-    confirmedErrorCount: 0,
-    totalAttemptsCount: 0,
-    jurisdictions: SEED_JURISDICTIONS,
-    includeReviewRevisions: true,
-    source: "seed_catalog",
-  });
-}
