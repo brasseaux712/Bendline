@@ -59,7 +59,7 @@ export function DevPreviewPill() {
           aria-label="Local preview controls"
           className="w-56 space-y-2 rounded-xl border border-ink/[0.1] bg-card/95 p-3 shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-xl"
         >
-          <p className="font-mono text-[11px] text-ink-muted">
+          <p className="font-mono text-xs text-ink-muted">
             Local preview (no Supabase env)
           </p>
           <div className="flex flex-col gap-1.5">

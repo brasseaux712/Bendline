@@ -1,20 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { MotionConfig } from "motion/react";
 import { GlobalModalProvider } from "@/components/modals/global-modal-provider";
 import { AppStateProvider } from "@/components/providers/app-state-provider";
 import { RoutePrefetcher } from "@/components/shell/route-prefetcher";
 import "./globals.css";
 
-const geist = Geist({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-geist",
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400", "500", "600"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -28,10 +37,14 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "Bendline",
   },
+  icons: {
+    icon: [{ url: "/icons/bendline-icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icons/bendline-icon.svg" }],
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "rgb(9, 9, 11)",
+  themeColor: "rgb(18, 16, 14)",
 };
 
 export default function RootLayout({
@@ -40,8 +53,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" className={`${geist.variable} ${geistMono.variable} dark`}>
-      <body className="bg-bg font-sans text-ink tabular-nums antialiased">
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${sourceSans.variable} ${sourceSerif.variable} ${plexMono.variable} dark`}
+    >
+      <body className="bg-bg font-sans text-ink antialiased">
         <MotionConfig reducedMotion="user">
           <AppStateProvider>
             <GlobalModalProvider>

@@ -144,7 +144,7 @@ export function AuthCard({
 
         <div className="relative flex items-center py-0.5">
           <div className="h-px flex-1 bg-ink/[0.08]" />
-          <span className="px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+          <span className="px-3 font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
             Or continue with
           </span>
           <div className="h-px flex-1 bg-ink/[0.08]" />

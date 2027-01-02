@@ -816,7 +816,7 @@ export function ReviewQueueWorkspace() {
                                   {crit.label}
                                 </span>
                                 {crit.isHardGate && (
-                                  <span className="ml-2 rounded border border-primary/50 bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary">
+                                  <span className="ml-2 rounded border border-primary/50 bg-primary/10 px-1.5 py-0.5 font-mono text-xs text-primary">
                                     Gate ≥ 4
                                   </span>
                                 )}

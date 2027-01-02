@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Offline-capable PWA for journeyman plumber licensing exam prep in Texas, California, Colorado, and Washington (PL01, amendment coverage in progress), with adaptive code drills and an isometric pipe-drawing lab.",
     start_url: "/",
     display: "standalone",
-    background_color: "rgb(10, 14, 20)",
-    theme_color: "rgb(10, 14, 20)",
+    background_color: "rgb(18, 16, 14)",
+    theme_color: "rgb(18, 16, 14)",
     icons: [
       {
         src: "/icons/bendline-icon.svg",

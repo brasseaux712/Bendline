@@ -293,7 +293,7 @@ export function AccuracyLedgerContent({
                   0{idx + 1}
                 </span>
                 {criterion.isHardGate && (
-                  <span className="rounded-full border border-accent-amber/40 bg-accent-amber/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-amber">
+                  <span className="rounded-full border border-accent-amber/40 bg-accent-amber/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent-amber">
                     Hard gate ≥ {criterion.minForApproval}
                   </span>
                 )}
@@ -471,12 +471,12 @@ export function AccuracyLedgerContent({
                   <span className="font-mono text-xs text-ink-secondary">
                     {entry.codeRef}
                   </span>
-                  <span className="rounded-md border border-ink/[0.1] bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                  <span className="rounded-md border border-ink/[0.1] bg-canvas px-2 py-0.5 font-mono text-xs text-ink-muted">
                     {entry.category}
                   </span>
                 </div>
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+                  className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${
                     entry.status === "resolved"
                       ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald"
                       : "border-accent-amber/40 bg-accent-amber/10 text-accent-amber"
@@ -494,7 +494,7 @@ export function AccuracyLedgerContent({
                 <strong className="text-ink-primary">Resolution:</strong>{" "}
                 {entry.resolution}
               </p>
-              <p className="font-mono text-[11px] text-ink-muted">
+              <p className="font-mono text-xs text-ink-muted">
                 Reported {formatShortDate(entry.reportedAt)}
                 {entry.resolvedAt
                   ? ` · Resolved ${formatShortDate(entry.resolvedAt)}`

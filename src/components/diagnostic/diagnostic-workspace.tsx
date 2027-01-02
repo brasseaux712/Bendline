@@ -15,6 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
+import { BendlineWordmark } from "@/components/brand/bendline-mark";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { RadioCard } from "@/components/practice/radio-card";
@@ -258,12 +259,7 @@ export function DiagnosticWorkspace() {
               href="/"
               className="inline-flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-cyan/40 bg-card font-mono text-sm font-bold text-accent-cyan">
-                B
-              </span>
-              <span className="truncate text-base font-semibold tracking-tight text-ink-primary">
-                Bendline
-              </span>
+              <BendlineWordmark compact />
             </Link>
             <span className="hidden font-mono text-xs uppercase tracking-[0.14em] text-accent-cyan sm:inline">
               Free Diagnostic
@@ -354,7 +350,7 @@ export function DiagnosticWorkspace() {
                   >
                     {jur.state}
                   </span>
-                  <span className="block font-mono text-[11px] text-ink-secondary">
+                  <span className="block font-mono text-xs text-ink-secondary">
                     {jur.code_family} {jur.edition}
                   </span>
                 </button>

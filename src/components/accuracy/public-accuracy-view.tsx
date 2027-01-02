@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BendlineWordmark } from "@/components/brand/bendline-mark";
 import { AccuracyLedgerContent } from "@/components/modals/accuracy-ledger-content";
 import { ThemeToggleButton } from "@/components/shell/theme-toggle";
 import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/metrics";
@@ -18,10 +19,7 @@ export function PublicAccuracyView({
             href="/"
             className="inline-flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-lg font-semibold tracking-tight text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-cyan/40 bg-card font-mono text-sm font-bold text-accent-cyan">
-              B
-            </span>
-            <span className="truncate">Bendline</span>
+            <BendlineWordmark compact />
             <span className="hidden font-mono text-xs uppercase tracking-[0.14em] text-ink-muted sm:inline">
               · Accuracy Ledger
             </span>

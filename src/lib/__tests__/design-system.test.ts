@@ -80,15 +80,31 @@ describe("Bendline design system and motion tokens", () => {
     }
   });
 
-  it("wires dark default html attributes, tabular numerals, and MotionConfig at root", () => {
+  it("wires dark default html attributes, Source Sans/Serif, and MotionConfig at root", () => {
     const layoutSrc = fs.readFileSync(
       path.resolve(process.cwd(), "src/app/layout.tsx"),
       "utf8"
     );
     expect(layoutSrc).toContain('data-theme="dark"');
     expect(layoutSrc).toContain("dark");
-    expect(layoutSrc).toContain("tabular-nums");
+    expect(layoutSrc).toContain("Source_Sans_3");
+    expect(layoutSrc).toContain("Source_Serif_4");
     expect(layoutSrc).toContain("MotionConfig");
     expect(layoutSrc).toContain('reducedMotion="user"');
+    expect(layoutSrc).not.toContain("Geist");
+  });
+
+  it("keeps caption at 12px and ships a shared Bendline mark", () => {
+    const tailwind = fs.readFileSync(
+      path.resolve(process.cwd(), "tailwind.config.ts"),
+      "utf8"
+    );
+    expect(tailwind).toContain('caption: ["0.75rem"');
+    expect(tailwind).toContain("var(--font-sans)");
+    const mark = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/brand/bendline-mark.tsx"),
+      "utf8"
+    );
+    expect(mark).toContain("BendlineMark");
   });
 });

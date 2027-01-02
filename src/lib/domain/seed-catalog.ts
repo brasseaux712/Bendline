@@ -191,7 +191,7 @@ export const SEED_BLUEPRINTS: BlueprintWeight[] = SEED_JURISDICTIONS.flatMap(
     }))
 );
 
-export const SEED_DRILL_QUESTIONS: ServableQuestion[] = [
+const SEED_DRILL_QUESTIONS_BASE: ServableQuestion[] = [
   // IPC 2021 servable pool (15 questions across all 10 topics, difficulty 1..5)
   {
     id: "70000000-0000-4000-8000-000000000001",
@@ -870,6 +870,14 @@ export const SEED_DRILL_QUESTIONS: ServableQuestion[] = [
     reviewed_at: "2026-11-12T00:00:00Z",
     reviewer_license_no: "TX-MP-41892",
   },
+];
+
+export { SEED_EXTRA_QUESTIONS } from "./seed-questions-extra";
+import { SEED_EXTRA_QUESTIONS } from "./seed-questions-extra";
+
+export const SEED_DRILL_QUESTIONS: ServableQuestion[] = [
+  ...SEED_DRILL_QUESTIONS_BASE,
+  ...SEED_EXTRA_QUESTIONS,
 ];
 
 export const SEED_DRAWING_EXERCISES: DrawingExerciseSummary[] = [

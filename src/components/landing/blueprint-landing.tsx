@@ -10,10 +10,12 @@ import {
 } from "motion/react";
 import { ArrowRight, Plus } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
+import { BendlineMark, BendlineWordmark } from "@/components/brand/bendline-mark";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { ThemeToggleButton } from "@/components/shell/theme-toggle";
 import { formatEditionLabel } from "@/lib/domain/types";
+import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
 
 const FAQ_ITEMS = [
@@ -52,31 +54,7 @@ const FEATURES = [
 ] as const;
 
 function BendMark() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-7 w-7 shrink-0"
-      role="img"
-      aria-label="Bendline"
-    >
-      <path
-        d="M5 3v9a7 7 0 0 0 7 7h9"
-        fill="none"
-        stroke="rgb(var(--primary))"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M5 3v5a7 7 0 0 0 7 7h9"
-        fill="none"
-        stroke="rgb(var(--accent))"
-        strokeWidth="2"
-        strokeDasharray="3 3"
-        strokeLinecap="round"
-        opacity="0.8"
-      />
-    </svg>
-  );
+  return <BendlineMark className="h-8 w-8 shrink-0" />;
 }
 
 export function BlueprintLanding() {
@@ -131,10 +109,7 @@ export function BlueprintLanding() {
             href="/"
             className="inline-flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <BendMark />
-            <span className="truncate text-[17px] font-semibold tracking-tight text-ink-primary">
-              Bendline
-            </span>
+            <BendlineWordmark />
           </Link>
 
           <nav
@@ -177,12 +152,12 @@ export function BlueprintLanding() {
                 {jurisdictions.map((j) => j.state).join(" / ")}
               </p>
 
-              <h1 className="mt-5 max-w-[15ch] text-balance text-[clamp(2.75rem,4.6vw,3.9rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">
+              <h1 className="mt-5 max-w-[16ch] text-balance text-hero text-ink-primary">
                 Journeyman plumber exam prep,{" "}
                 <span className="text-ink/70">built to code.</span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-secondary">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-secondary">
                 Drills matched to your state&apos;s adopted code edition,
                 pipe-sizing math that shows its work, and an isometric drawing
                 lab. It runs offline after your first load, on the job site or at
@@ -253,7 +228,7 @@ export function BlueprintLanding() {
                             {formatEditionLabel(jur.code_family, jur.edition, jur.state)}
                           </span>
                         </span>
-                        <span className="mt-1.5 block whitespace-nowrap font-mono text-sm tabular-nums tracking-tight text-ink-secondary sm:text-[11px] lg:text-[11px]">
+                        <span className="mt-1.5 block font-mono text-sm tabular-nums tracking-tight text-ink-secondary">
                           {jur.question_count} Qs · {jur.time_limit_min / 60}h ·{" "}
                           {jur.pass_pct}% pass
                         </span>
@@ -266,18 +241,20 @@ export function BlueprintLanding() {
                   })}
                 </div>
               </div>
-              {activeSelectionState === "WA" && (
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-secondary" role="note">
-                  Washington PL01: closed book, 3 parts at 70% each (100
-                  code/trade + 25 waste/vent sizing + 25 water sizing), based
-                  on the 2015 UPC with WA amendments — not the enforced 2021
-                  UPC. Table 703.2 is not provided at the exam; memorize it.
-                  WA amendment-specific question coverage is in progress
-                  (COULD NOT CONFIRM); the diagnostic draws on UPC-family
-                  questions. Eligibility is through WA L&amp;I (8,000 trainee
-                  hours); Bendline is not affiliated with L&amp;I or PSI.
-                </p>
-              )}
+              {(() => {
+                const selected = jurisdictions.find((j) => j.id === activeSelectionId);
+                if (!selected) return null;
+                const briefing = getJurisdictionBriefing(selected);
+                return (
+                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-secondary" role="note">
+                    {briefing.amendmentWatch}
+                    {briefing.editionWarning ? ` ${briefing.editionWarning}` : ""}
+                    {selected.state === "WA"
+                      ? " Eligibility is through WA L&I; Bendline is not affiliated with L&I or PSI."
+                      : ""}
+                  </p>
+                );
+              })()}
             </div>
 
             <motion.div
@@ -454,7 +431,7 @@ export function BlueprintLanding() {
                                         fill="rgb(var(--accent))"
                                         fontSize="12.5"
                                         fontWeight="700"
-                                        fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        fontFamily="var(--font-mono), ui-monospace, monospace"
                                         className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >
@@ -475,7 +452,7 @@ export function BlueprintLanding() {
                                         fill="rgb(var(--ink))"
                                         fontSize="12.5"
                                         fontWeight="700"
-                                        fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        fontFamily="var(--font-mono), ui-monospace, monospace"
                                         className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >
@@ -496,7 +473,7 @@ export function BlueprintLanding() {
                                         fill="rgb(var(--ink))"
                                         fontSize="12.5"
                                         fontWeight="700"
-                                        fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        fontFamily="var(--font-mono), ui-monospace, monospace"
                                         className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >
@@ -517,7 +494,7 @@ export function BlueprintLanding() {
                                         fill="rgb(var(--primary))"
                                         fontSize="12.5"
                                         fontWeight="700"
-                                        fontFamily="var(--font-geist-mono), ui-monospace, monospace"
+                                        fontFamily="var(--font-mono), ui-monospace, monospace"
                                         className="diagram-callout"
                                         letterSpacing="0.04em"
                                       >

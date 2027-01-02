@@ -12,6 +12,7 @@ const CORE_ROUTES = [
   "/tools",
   "/progress",
   "/navigate",
+  "/library",
   "/onboarding",
 ] as const;
 
