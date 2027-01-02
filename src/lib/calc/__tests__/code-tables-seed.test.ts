@@ -56,8 +56,8 @@ describe("bundled verified code-table seed", () => {
     expect(store.hasTable("UPC", "2015", "gas_pipe_sizing")).toBe(false);
   });
 
-  it("labels California as 2025 CPC (2024 UPC) without changing the key", () => {
-    expect(formatEditionLabel("UPC", "2024", "CA")).toBe("2025 CPC (2024 UPC)");
+  it("labels California as 2025 CPC / 2024 UPC without changing the key", () => {
+    expect(formatEditionLabel("UPC", "2024", "CA")).toBe("2025 CPC / 2024 UPC");
     expect(formatEditionLabel("UPC", "2015", "WA")).toBe("UPC 2015");
     expect(formatEditionLabel("IPC", "2021", "TX")).toBe("IPC 2021");
   });

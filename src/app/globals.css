@@ -100,6 +100,7 @@ html[data-theme="light"] {
     color: rgb(var(--ink));
     font-family: var(--font-sans), "Source Sans 3", -apple-system, BlinkMacSystemFont,
       "Segoe UI", sans-serif;
+    overflow-x: clip;
   }
 
   body {
@@ -170,6 +171,7 @@ html[data-reduce-motion="true"] *::after {
     align-items: center;
     justify-content: center;
     line-height: 1;
+    text-align: center;
     white-space: nowrap;
   }
 

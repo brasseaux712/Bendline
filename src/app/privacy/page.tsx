@@ -3,7 +3,7 @@ import { PrivacyContent } from "@/components/modals/privacy-content";
 
 export default function PrivacyPage() {
   return (
-    <PublicSiteFrame>
+    <PublicSiteFrame reading>
       <PrivacyContent standalone />
     </PublicSiteFrame>
   );

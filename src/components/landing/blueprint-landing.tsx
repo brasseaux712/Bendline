@@ -15,7 +15,7 @@ import { SlidingIndicator } from "@/components/motion/sliding-indicator";
 import { PublicSiteFooter, PublicSiteHeader } from "@/components/landing/public-site-chrome";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { SETTLE } from "@/lib/motion";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
@@ -52,20 +52,9 @@ const FEATURES = [
   {
     index: "03",
     title: "Reviewed content, ready offline",
-    body: "Items are reviewed against the adopted edition and state bulletins. A recorded trade-license sign-off is shown on the accuracy ledger when it exists. Your jurisdiction pack, calculators, and drawing drafts work without reception and sync when you reconnect.",
+    body: "Every item follows an 8-point review rubric. Verified licensed-plumber sign-off is tracked publicly in the Accuracy Ledger. Your jurisdiction pack, calculators, and drawing drafts work without reception and sync when you reconnect.",
   },
 ] as const;
-
-function landingEditionLabel(
-  codeFamily: string,
-  edition: string,
-  state: string
-): string {
-  if (state === "CA" && codeFamily === "UPC" && edition === "2024") {
-    return "2025 CPC / 2024 UPC";
-  }
-  return formatEditionLabel(codeFamily, edition, state);
-}
 
 function formatExamHours(timeLimitMin: number): string {
   return `${timeLimitMin / 60}h`;
@@ -75,7 +64,7 @@ export function BlueprintLanding() {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const authRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
-  const { jurisdictions, reduceMotion } = useAppState();
+  const { jurisdictions, reduceMotion } = useAuthSession();
   const disableParallax = Boolean(prefersReducedMotion || reduceMotion);
 
   const [selectedJurisdictionId, setSelectedJurisdictionId] = useState<string>(
@@ -120,7 +109,7 @@ export function BlueprintLanding() {
             className="blueprint-grid-masked pointer-events-none absolute inset-0"
           />
 
-          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-6 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-6 lg:pb-16 lg:pt-8">
+          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 pb-12 pt-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-6 lg:pb-8 lg:pt-5">
             <div className="min-w-0 lg:col-span-7">
               <p className="font-mono text-[11px] uppercase tabular-nums tracking-[0.18em] text-ink-secondary sm:text-xs">
                 Journeyman licensing
@@ -181,7 +170,7 @@ export function BlueprintLanding() {
                 >
                   {jurisdictions.map((jur, index) => {
                     const isActive = jur.id === activeSelectionId;
-                    const editionLabel = landingEditionLabel(
+                    const editionLabel = formatEditionLabel(
                       jur.code_family,
                       jur.edition,
                       jur.state
@@ -223,14 +212,16 @@ export function BlueprintLanding() {
                         <span className="mt-1 block min-h-[1.15rem] font-mono text-[11px] font-medium tabular-nums leading-none text-fg-muted lg:whitespace-nowrap">
                           {editionLabel}
                         </span>
-                        <span className="mt-2.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-snug text-ink-secondary">
-                          {jur.question_count} Qs · {formatExamHours(jur.time_limit_min)}
+                        <span className="mt-2.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-none text-ink-secondary">
+                          {jur.question_count} Qs
+                          <span aria-hidden="true"> · </span>
+                          {formatExamHours(jur.time_limit_min)}
+                          <span aria-hidden="true"> · </span>
+                          {jur.pass_pct}%
                         </span>
-                        <span className="mt-0.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-snug text-ink-secondary">
-                          {jur.pass_pct}% pass
-                        </span>
-                        <span className="mt-0.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-snug text-ink-secondary">
-                          {jur.open_book ? "Open book" : "Closed book"} ·{" "}
+                        <span className="mt-1.5 block whitespace-nowrap font-mono text-[11px] tabular-nums leading-none text-ink-secondary">
+                          {jur.open_book ? "Open book" : "Closed book"}
+                          <span aria-hidden="true"> · </span>
                           {jur.exam_vendor}
                         </span>
                       </button>
@@ -259,7 +250,7 @@ export function BlueprintLanding() {
               className="relative min-w-0 lg:col-span-5"
             >
               <div aria-hidden="true" className="hero-diagram-glow pointer-events-none absolute -inset-10" />
-              <figure className="relative rounded-2xl border border-ink/[0.14] bg-card p-2.5 shadow-[0_32px_80px_rgba(0,0,0,0.45)]">
+              <figure className="relative rounded-2xl border border-ink/[0.14] bg-card p-2">
                 <div className="relative overflow-hidden rounded-xl border border-ink/[0.10] bg-canvas px-4 pb-4 pt-3.5">
                   <div aria-hidden="true" className="hero-diagram-glow pointer-events-none absolute inset-0" />
                   <figcaption className="relative flex min-w-0 items-center justify-between gap-3">
@@ -333,19 +324,19 @@ export function BlueprintLanding() {
               Built like a field gauge, not a flashcard gimmick.
             </h2>
 
-            <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+            <div className="mt-14 grid grid-cols-1 divide-y divide-line-subtle border-y border-line-subtle md:grid-cols-3 md:divide-x md:divide-y-0">
               {FEATURES.map((feature) => (
                 <article
                   key={feature.index}
-                  className="border-t border-ink/[0.12] pt-6"
+                  className="min-w-0 py-7 md:px-6 md:py-8 md:first:pl-0 md:last:pr-0"
                 >
-                  <p className="font-mono text-xs tabular-nums text-primary">
+                  <p className="font-mono text-xs tabular-nums text-ink-secondary">
                     {feature.index}
                   </p>
-                  <h3 className="mt-4 text-lg font-semibold tracking-tight text-ink-primary">
+                  <h3 className="mt-4 font-sans text-lg font-semibold not-italic tracking-tight text-ink-primary">
                     {feature.title}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-ink-secondary">
+                  <p className="mt-3 max-w-[58ch] font-sans text-[15px] leading-relaxed text-ink-secondary">
                     {feature.body}
                   </p>
                 </article>
@@ -387,9 +378,9 @@ export function BlueprintLanding() {
                               prev === idx ? null : idx
                             )
                           }
-                          className="flex min-h-[56px] w-full items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                          className="flex min-h-[56px] w-full items-center justify-between gap-4 py-4 text-left"
                         >
-                          <span className="min-w-0 text-base font-medium text-ink-primary">
+                          <span className="min-w-0 font-sans text-base font-medium not-italic text-ink-primary">
                             {item.question}
                           </span>
                           <motion.span
@@ -415,7 +406,7 @@ export function BlueprintLanding() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 4 }}
                             transition={SETTLE}
-                            className="max-w-prose pb-6 pr-8 text-[15px] leading-relaxed text-ink-secondary"
+                            className="max-w-[65ch] pb-6 pr-8 font-sans text-[15px] leading-relaxed not-italic text-ink-secondary"
                           >
                             {item.answer}
                           </motion.div>

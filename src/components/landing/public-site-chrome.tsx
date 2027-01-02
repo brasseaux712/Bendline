@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BendlineMark, BendlineWordmark } from "@/components/brand/bendline-mark";
+import { BendlineWordmark } from "@/components/brand/bendline-mark";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { ThemeToggleButton } from "@/components/shell/theme-toggle";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
@@ -57,14 +57,13 @@ export function PublicSiteFooter() {
 
   return (
     <footer className="border-t border-ink/[0.07]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-8 sm:px-8">
-        <span className="flex min-w-0 items-center gap-2.5 text-sm text-ink-secondary">
-          <BendlineMark className="h-8 w-8 shrink-0" />
-          <span className="min-w-0">{AFFILIATION_DISCLAIMER}</span>
-        </span>
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p className="min-w-0 max-w-[52ch] text-sm leading-relaxed text-ink-secondary">
+          {AFFILIATION_DISCLAIMER}
+        </p>
         <nav
           aria-label="Footer legal links"
-          className="flex flex-wrap items-center gap-x-6"
+          className="flex flex-wrap items-center gap-x-5 sm:justify-end"
         >
           <Link
             href="/accuracy"
@@ -99,13 +98,21 @@ export function PublicSiteFooter() {
 
 export function PublicSiteFrame({
   children,
+  reading = false,
 }: {
   children: React.ReactNode;
+  reading?: boolean;
 }) {
   return (
     <div className="min-h-dvh bg-canvas text-ink-primary">
       <PublicSiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
+      <main
+        className={
+          reading
+            ? "mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10"
+            : "mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-12"
+        }
+      >
         {children}
       </main>
       <PublicSiteFooter />

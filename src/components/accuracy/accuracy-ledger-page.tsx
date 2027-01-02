@@ -280,10 +280,8 @@ export function AccuracyLedgerPage({
               <span className="font-mono text-sm font-semibold text-ink-primary">
                 {jur.state}
               </span>
-              <span className="inline-flex min-h-[28px] items-center justify-center rounded-full border border-ink/[0.12] px-2.5 font-mono text-[11px] text-ink-primary">
-                {jur.state === "CA"
-                  ? "2025 CPC / 2024 UPC"
-                  : formatLedgerEdition(jur.code_family, jur.edition)}
+              <span className="pill inline-flex min-h-[28px] items-center justify-center rounded-full border border-ink/[0.12] px-2.5 font-mono text-[11px] text-ink-primary">
+                {formatLedgerEdition(jur.code_family, jur.edition)}
               </span>
               <p className="text-xs text-ink-secondary">
                 {jur.exam_vendor} · {jur.open_book ? "Open book" : "Closed book"}
@@ -327,7 +325,7 @@ export function AccuracyLedgerPage({
                   {String(idx + 1).padStart(2, "0")}
                 </span>
                 {criterion.isHardGate ? (
-                  <span className="inline-flex min-h-[24px] items-center justify-center rounded-full border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-secondary">
+                  <span className="pill inline-flex min-h-[24px] items-center justify-center rounded-full border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-secondary">
                     Hard gate ≥ {criterion.minForApproval}
                   </span>
                 ) : null}
@@ -382,7 +380,7 @@ export function AccuracyLedgerPage({
               value={draftQuery}
               onChange={(event) => setDraftQuery(event.target.value)}
               placeholder="Filter by item ID, domain, code ref, or license #"
-              className="min-h-[44px] w-full rounded-md border border-ink/[0.12] bg-transparent pl-9 pr-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-ink/40 focus:outline-none"
+              className="min-h-[44px] w-full rounded-md border border-ink/[0.12] bg-transparent pl-9 pr-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-ink/40"
             />
           </label>
 
@@ -451,7 +449,7 @@ export function AccuracyLedgerPage({
           </div>
         </div>
 
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <table className="w-full table-fixed border-collapse text-left">
             <colgroup>
               <col className="w-[8.5rem]" />
@@ -504,7 +502,7 @@ export function AccuracyLedgerPage({
                       </span>
                     </td>
                     <td className="px-3 py-3 text-center">
-                      <span className="inline-flex min-h-[26px] items-center justify-center rounded-full border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-primary">
+                      <span className="pill inline-flex min-h-[26px] items-center justify-center rounded-full border border-ink/[0.12] px-2 font-mono text-[11px] text-ink-primary">
                         {formatLedgerEdition(item.codeFamily, item.edition)}
                       </span>
                     </td>
@@ -527,7 +525,7 @@ export function AccuracyLedgerPage({
           </table>
         </div>
 
-        <ul className="divide-y divide-ink/[0.08] border-y border-ink/[0.08] md:hidden">
+        <ul className="divide-y divide-ink/[0.08] border-y border-ink/[0.08] lg:hidden">
           {visibleItems.map((item) => {
             const domainLabel = ledgerDomainLabel(item);
             return (

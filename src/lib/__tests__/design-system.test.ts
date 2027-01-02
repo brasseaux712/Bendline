@@ -262,4 +262,31 @@ describe("Bendline design system and motion tokens", () => {
       expect(tailwind).toContain(`"${className}"`);
     }
   });
+
+  it("keeps landing review copy aligned with the public accuracy ledger", () => {
+    const landing = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/landing/blueprint-landing.tsx"),
+      "utf8"
+    );
+    expect(landing).toContain("8-point review rubric");
+    expect(landing).toContain("Accuracy Ledger");
+    expect(landing).toContain("max-w-[58ch]");
+    expect(landing).toContain("max-w-[65ch]");
+    expect(landing).not.toContain(
+      "Questions publish only after an 8-point review by a licensed plumber."
+    );
+
+    const signin = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/modals/global-modal-provider.tsx"),
+      "utf8"
+    );
+    expect(signin).toContain("max-w-[420px]");
+    expect(signin).not.toContain("Done");
+
+    const terms = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/modals/terms-content.tsx"),
+      "utf8"
+    );
+    expect(terms).toContain("LegalDocument");
+  });
 });

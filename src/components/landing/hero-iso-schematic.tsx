@@ -299,6 +299,7 @@ export function HeroIsoSchematic() {
       <path d="M 92 52 V 44" stroke={HAIR} strokeWidth="1" fill="none" />
       <path d="M 214 176 H 230" stroke={HAIR} strokeWidth="1" fill="none" />
       <path d="M 82 148 V 140" stroke={HAIR} strokeWidth="1" fill="none" />
+      <path d="M 138 116 V 124" stroke={HAIR} strokeWidth="1" fill="none" />
       <path d="M 332 194 H 346" stroke={HAIR} strokeWidth="1" fill="none" />
       <path d="M 214 292 V 236" stroke={HAIR} strokeWidth="1" fill="none" />
       <path d="M 318 286 H 332" stroke={HAIR} strokeWidth="1" fill="none" />
@@ -311,6 +312,9 @@ export function HeroIsoSchematic() {
       </Callout>
       <Callout x={92} y={40} anchor="middle">
         LAV 1-1/2&quot;
+      </Callout>
+      <Callout x={138} y={128} anchor="middle">
+        P-TRAP
       </Callout>
       <Callout x={234} y={180}>
         2&quot; WET VENT

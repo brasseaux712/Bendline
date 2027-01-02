@@ -11,7 +11,7 @@ export function formatEditionLabel(
   state?: string | null
 ): string {
   if (state === "CA" && codeFamily === "UPC" && edition === "2024") {
-    return "2025 CPC (2024 UPC)";
+    return "2025 CPC / 2024 UPC";
   }
   return `${codeFamily} ${edition}`;
 }

@@ -16,7 +16,7 @@ describe("jurisdiction briefings and study plan", () => {
   it("labels California as 2025 CPC and models WA as three parts", () => {
     const ca = SEED_JURISDICTIONS.find((row) => row.state === "CA")!;
     const wa = SEED_JURISDICTIONS.find((row) => row.state === "WA")!;
-    expect(getJurisdictionBriefing(ca).editionLabel).toBe("2025 CPC (2024 UPC)");
+    expect(getJurisdictionBriefing(ca).editionLabel).toBe("2025 CPC / 2024 UPC");
     const parts = getJurisdictionBriefing(wa).examParts;
     expect(parts).toHaveLength(3);
     expect(parts?.map((part) => part.questionCount)).toEqual([100, 25, 25]);

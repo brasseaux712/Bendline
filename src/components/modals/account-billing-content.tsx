@@ -19,7 +19,6 @@ import {
 import { AuthCard } from "@/components/auth/auth-card";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { BILLING_PLANS, type CheckoutPlanId } from "@/lib/billing/plans";
-import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
 import { formatEditionLabel } from "@/lib/domain/types";
 import type { GlobalModalId } from "./types";
 
@@ -67,17 +66,20 @@ export function AccountBillingContent({
       return (
         <div className="space-y-5">
           <div className="space-y-1">
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent-cyan">
-              Account &amp; Billing
-            </span>
-            <h2 className="text-h2 text-ink-primary">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
+              Synced account required
+            </p>
+            <h2 className="font-sans text-xl font-semibold not-italic text-ink-primary">
               Sign in to manage plans, sync &amp; data
             </h2>
-            <p className="text-sm text-ink-secondary">
-              Access your Stripe subscription, jurisdiction packs, JSON export, and account deletion controls.
+            <p className="max-w-[58ch] text-sm leading-relaxed text-ink-secondary">
+              Local offline storage — your jurisdiction pack, calculators, and
+              drawing drafts — stays on this device whether you sign in. Account
+              sync, Stripe billing, JSON export, and deletion require a
+              workspace login.
             </p>
           </div>
-          <AuthCard compact primarySubmit={false} />
+          <AuthCard compact primarySubmit embedded />
         </div>
       );
     }
@@ -204,14 +206,16 @@ export function AccountBillingContent({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent-cyan">
-            Account, Billing &amp; Offline Sync
-          </span>
-          <h2 className="text-h1 text-ink-primary">Subscription &amp; Data Controls</h2>
-          <p className="text-sm text-ink-secondary">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
+            Synced account
+          </p>
+          <h2 className="mt-1 font-sans text-xl font-semibold not-italic text-ink-primary">
+            Subscription &amp; Data Controls
+          </h2>
+          <p className="mt-1 text-sm text-ink-secondary">
             Signed in as{" "}
             <span className="font-mono text-ink-primary">
               {userEmail ?? "local preview user"}
@@ -240,12 +244,12 @@ export function AccountBillingContent({
       {/* Server-authoritative entitlement status + 3-day grace banner */}
       <section
         aria-labelledby="entitlement-heading"
-        className="space-y-3 rounded-2xl border border-ink/[0.08] bg-canvas p-5"
+        className="space-y-3 border-y border-line-subtle py-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 id="entitlement-heading" className="text-h2 text-ink-primary">
-              Server Entitlement Status
+            <h3 id="entitlement-heading" className="font-sans text-base font-semibold text-ink-primary">
+              Server entitlement
             </h3>
             <p className="text-sm text-ink-secondary">
               Effective tier:{" "}
@@ -260,7 +264,7 @@ export function AccountBillingContent({
             </p>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-caption font-semibold ${
+            className={`pill inline-flex min-h-[26px] items-center justify-center gap-1.5 rounded-full border px-3 text-caption font-semibold ${
               entitlement.hasProAccess
                 ? "border-accent-emerald/50 bg-accent-emerald/15 text-accent-emerald"
                 : "border-ink/[0.12] bg-card text-ink-secondary"
@@ -313,7 +317,7 @@ export function AccountBillingContent({
       {/* Plan cards */}
       <section aria-labelledby="plans-heading" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="plans-heading" className="text-h2 text-ink-primary">
+          <h3 id="plans-heading" className="font-sans text-base font-semibold text-ink-primary">
             Plans &amp; Stripe Checkout
           </h3>
           <p className="text-caption text-ink-muted">
@@ -328,10 +332,10 @@ export function AccountBillingContent({
               <article
                 key={plan.id}
                 data-testid={`plan-card-${plan.id}`}
-                className={`flex min-w-0 flex-col justify-between gap-4 rounded-2xl border bg-canvas p-5 ${
+                className={`flex min-w-0 flex-col justify-between gap-4 border border-line-subtle bg-canvas p-4 ${
                   plan.id === "pro_exam_pass"
                     ? "border-accent-amber/50"
-                    : "border-ink/[0.08]"
+                    : ""
                 }`}
               >
                 <div className="space-y-3">
@@ -341,7 +345,7 @@ export function AccountBillingContent({
                       <p className="text-caption text-ink-secondary">{plan.tagline}</p>
                     </div>
                     {isCurrent && (
-                      <span className="shrink-0 rounded-full border border-accent-emerald/50 bg-accent-emerald/15 px-2.5 py-0.5 text-caption font-semibold text-accent-emerald">
+                      <span className="pill shrink-0 rounded-full border border-accent-emerald/50 bg-accent-emerald/15 px-2.5 text-caption font-semibold text-accent-emerald">
                         Current
                       </span>
                     )}
@@ -401,13 +405,18 @@ export function AccountBillingContent({
       {/* Offline Outbox & Jurisdiction Pack Sync */}
       <section
         aria-labelledby="offline-sync-heading"
-        className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        className="grid grid-cols-1 gap-8 border-t border-line-subtle pt-6 lg:grid-cols-2"
       >
-        <article className="space-y-3 rounded-2xl border border-ink/[0.08] bg-canvas p-5">
+        <article className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 id="offline-sync-heading" className="text-h2 text-ink-primary">
-              Offline Cache &amp; Outbox
-            </h3>
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
+                Local offline storage
+              </p>
+              <h3 id="offline-sync-heading" className="mt-1 font-sans text-base font-semibold text-ink-primary">
+                Cache &amp; outbox
+              </h3>
+            </div>
             <span className="inline-flex items-center gap-1.5 font-mono text-caption text-ink-secondary">
               {isOnline ? (
                 <CloudUpload className="h-4 w-4 text-accent-emerald" strokeWidth={1.75} aria-hidden="true" />
@@ -418,7 +427,7 @@ export function AccountBillingContent({
             </span>
           </div>
 
-          <dl className="grid grid-cols-2 gap-3 rounded-xl border border-ink/[0.08] bg-card p-3 text-sm">
+          <dl className="grid grid-cols-2 gap-3 border-y border-line-subtle py-3 text-sm">
             <div>
               <dt className="text-caption text-ink-muted">Jurisdiction Pack</dt>
               <dd className="font-mono font-semibold text-ink-primary">
@@ -471,9 +480,9 @@ export function AccountBillingContent({
         {/* Data Export & Account Deletion */}
         <article
           aria-labelledby="privacy-controls-heading"
-          className="space-y-3 rounded-2xl border border-ink/[0.08] bg-canvas p-5"
+          className="space-y-3"
         >
-          <h3 id="privacy-controls-heading" className="text-h2 text-ink-primary">
+          <h3 id="privacy-controls-heading" className="font-sans text-base font-semibold text-ink-primary">
             Your Data &amp; Account Deletion
           </h3>
           <p className="text-sm text-ink-secondary">
@@ -557,7 +566,7 @@ export function AccountBillingContent({
                       value={deleteConfirmText}
                       onChange={(e) => setDeleteConfirmText(e.target.value)}
                       placeholder="DELETE"
-                      className="min-h-12 w-full rounded-xl border border-ink/[0.15] bg-canvas px-3 font-mono text-sm text-ink-primary focus:border-accent-cyan focus:outline-none"
+                      className="min-h-12 w-full rounded-xl border border-ink/[0.15] bg-canvas px-3 font-mono text-sm text-ink-primary focus:border-primary"
                     />
                   </div>
 
@@ -594,12 +603,11 @@ export function AccountBillingContent({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-ink/[0.08] pt-3 text-caption text-ink-muted">
-            <span>{AFFILIATION_DISCLAIMER}</span>
-            <Link href="/terms" className="text-accent-cyan hover:underline">
+          <div className="flex flex-wrap items-center gap-3 border-t border-line-subtle pt-3 text-caption text-ink-muted">
+            <Link href="/terms" className="text-ink-secondary hover:text-ink-primary hover:underline">
               Terms
             </Link>
-            <Link href="/privacy" className="text-accent-cyan hover:underline">
+            <Link href="/privacy" className="text-ink-secondary hover:text-ink-primary hover:underline">
               Privacy
             </Link>
           </div>

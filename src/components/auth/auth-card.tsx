@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { ArrowRight, CheckCircle2, Lock, Mail } from "lucide-react";
 import { DevPreviewPill } from "@/components/auth/dev-preview-pill";
-import { useAppState } from "@/components/providers/app-state-provider";
+import { useAuthSession } from "@/components/providers/auth-session-provider";
 import {
   magicLinkSchema,
   type MagicLinkInput,
@@ -14,11 +14,13 @@ import {
 export function AuthCard({
   compact = false,
   primarySubmit = true,
+  embedded = false,
 }: {
   compact?: boolean;
   primarySubmit?: boolean;
+  embedded?: boolean;
 }) {
-  const { signInWithMagicLink, signInWithOAuth } = useAppState();
+  const { signInWithMagicLink, signInWithOAuth } = useAuthSession();
 
   const [statusMessage, setStatusMessage] = useState<{
     tone: "ok" | "warn";
@@ -63,12 +65,14 @@ export function AuthCard({
       <section
         aria-labelledby="auth-card-heading"
         className={
-          compact
-            ? "w-full min-w-0 space-y-4 rounded-2xl border border-ink/[0.08] bg-card p-5"
-            : "mx-auto w-full max-w-md min-w-0 space-y-5 rounded-2xl border border-ink/[0.08] bg-card p-6 sm:p-7"
+          embedded
+            ? "w-full min-w-0 space-y-4"
+            : compact
+              ? "w-full min-w-0 space-y-4 rounded-2xl border border-ink/[0.08] bg-card p-5"
+              : "mx-auto w-full max-w-md min-w-0 space-y-5 rounded-2xl border border-ink/[0.08] bg-card p-6 sm:p-7"
         }
       >
-        <div className="space-y-1.5">
+        <div className={embedded ? "space-y-1.5 pr-10" : "space-y-1.5"}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent-cyan">
               Workspace Access
@@ -113,7 +117,7 @@ export function AuthCard({
                 type="email"
                 autoComplete="email"
                 placeholder="plumber@example.com"
-                className="min-h-12 w-full rounded-xl border border-ink/[0.12] bg-canvas pl-10 pr-4 text-base text-ink-primary placeholder:text-ink-muted/70 transition-colors focus:border-accent-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/30"
+                className="min-h-12 w-full rounded-xl border border-ink/[0.12] bg-canvas pl-10 pr-4 text-base text-ink-primary placeholder:text-ink-muted/70 transition-colors focus:border-primary"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={
                   errors.email ? "magic-link-email-error" : undefined
@@ -209,7 +213,7 @@ export function AuthCard({
         )}
       </section>
 
-      <DevPreviewPill />
+      {embedded ? null : <DevPreviewPill />}
     </>
   );
 }

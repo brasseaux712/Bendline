@@ -367,7 +367,7 @@ export function AccuracyLedgerContent({
                 [
                   { id: "ALL", label: "All" },
                   { id: "IPC-2021", label: "IPC 2021" },
-                  { id: "UPC-2024", label: "2025 CPC (2024 UPC)" },
+                  { id: "UPC-2024", label: "2025 CPC / 2024 UPC" },
                   { id: "UPC-2015", label: "UPC 2015" },
                 ] as const
               ).map((ed) => (

@@ -3,7 +3,7 @@ import { TermsContent } from "@/components/modals/terms-content";
 
 export default function TermsPage() {
   return (
-    <PublicSiteFrame>
+    <PublicSiteFrame reading>
       <TermsContent standalone />
     </PublicSiteFrame>
   );
