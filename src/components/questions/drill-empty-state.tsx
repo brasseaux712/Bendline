@@ -31,11 +31,17 @@ export function DrillEmptyState({
 
 export function DrillLoadingState({ label }: { label: string }) {
   return (
-    <p
-      className="border-y border-line-subtle py-8 font-mono text-sm text-ink-secondary"
+    <div
+      className="space-y-3 border-y border-line-subtle py-8"
       data-testid="drill-loading-state"
+      role="status"
+      aria-live="polite"
     >
-      {label}
-    </p>
+      <p className="font-mono text-sm text-ink-secondary">{label}</p>
+      <div className="h-4 w-40 rounded-md bg-elevated" />
+      <div className="h-16 w-full max-w-prose rounded-md bg-elevated" />
+      <div className="h-12 w-full rounded-md bg-elevated" />
+      <div className="h-12 w-full rounded-md bg-elevated" />
+    </div>
   );
 }

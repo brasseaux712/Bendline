@@ -341,8 +341,10 @@ export function ReviewQueueWorkspace() {
 
   if (!snapshot) {
     return (
-      <div className="bento-card text-sm text-muted">
-        Loading review queue and 8-criteria rubric...
+      <div className="space-y-3" role="status" aria-label="Loading review queue">
+        <div className="h-8 w-64 max-w-full rounded-md bg-elevated" />
+        <div className="h-24 w-full rounded-md bg-elevated" />
+        <div className="h-12 w-full rounded-md bg-elevated" />
       </div>
     );
   }

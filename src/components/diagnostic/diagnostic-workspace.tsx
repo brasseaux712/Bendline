@@ -12,6 +12,7 @@ import {
 import { AuthCard } from "@/components/auth/auth-card";
 import { BendlineWordmark } from "@/components/brand/bendline-mark";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
+import { CoEditionWarning } from "@/components/jurisdiction/co-edition-warning";
 import { ActiveQuestionCanvas } from "@/components/questions/active-question-canvas";
 import {
   DrillEmptyState,
@@ -262,6 +263,14 @@ export function DiagnosticWorkspace() {
     currentQuestion
   ) {
     return (
+      <>
+        {resolvedJurisdiction.state === "CO" ? (
+          <div className="bg-canvas px-4 pt-3 sm:px-6">
+            <div className="mx-auto max-w-5xl">
+              <CoEditionWarning />
+            </div>
+          </div>
+        ) : null}
       <ActiveQuestionCanvas
         editionLabel={`${resolvedJurisdiction.state} · ${editionLabel}`}
         topicLabel={currentTopic?.title ?? "Diagnostic"}
@@ -293,6 +302,7 @@ export function DiagnosticWorkspace() {
             : "Next question"
         }
       />
+      </>
     );
   }
 
@@ -406,6 +416,8 @@ export function DiagnosticWorkspace() {
             })}
           </div>
         </div>
+
+        {resolvedJurisdiction.state === "CO" ? <CoEditionWarning /> : null}
 
         {resolvedJurisdiction.state === "WA" && (
           <div className="rounded-2xl border border-ink/[0.08] bg-card p-4 text-sm text-ink-secondary" role="note">

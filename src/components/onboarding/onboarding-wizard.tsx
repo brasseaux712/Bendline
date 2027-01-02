@@ -365,7 +365,7 @@ export function OnboardingWizard() {
                 onClick={() => setStep(2)}
                 className="btn-primary w-full sm:w-auto"
               >
-                Continue to License Level
+                Choose license level
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
@@ -591,7 +591,7 @@ export function OnboardingWizard() {
                 onClick={() => setStep(4)}
                 className="btn-primary"
               >
-                Continue to Exam Date
+                Set exam date
                 <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>

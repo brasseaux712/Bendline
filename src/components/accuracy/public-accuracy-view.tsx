@@ -12,7 +12,15 @@ export function PublicAccuracyView({
 }) {
   return (
     <PublicSiteFrame>
-      <Suspense fallback={<p className="text-sm text-ink-secondary">Loading ledger…</p>}>
+      <Suspense
+        fallback={
+          <div className="space-y-3" role="status" aria-label="Loading ledger">
+            <div className="h-8 w-64 max-w-full rounded-md bg-elevated" />
+            <div className="h-24 w-full rounded-md bg-elevated" />
+            <div className="h-12 w-full rounded-md bg-elevated" />
+          </div>
+        }
+      >
         <AccuracyLedgerPage snapshot={snapshot} />
       </Suspense>
     </PublicSiteFrame>

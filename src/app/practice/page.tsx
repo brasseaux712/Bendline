@@ -945,8 +945,13 @@ export default function PracticePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-dvh bg-bg px-4 py-12 text-muted">
-          Loading adaptive practice...
+        <div className="min-h-dvh bg-bg px-4 py-12" role="status" aria-label="Loading adaptive practice">
+          <div className="mx-auto max-w-5xl space-y-3">
+            <div className="h-4 w-40 rounded-md bg-elevated" />
+            <div className="h-8 w-72 max-w-full rounded-md bg-elevated" />
+            <div className="h-24 w-full rounded-md bg-elevated" />
+            <div className="h-12 w-full rounded-md bg-elevated" />
+          </div>
         </div>
       }
     >

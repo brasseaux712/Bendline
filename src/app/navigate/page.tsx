@@ -21,8 +21,10 @@ export default function NavigatePage() {
     <AppShell>
       <Suspense
         fallback={
-          <div className="bento-card text-sm text-muted">
-            Loading Open-Book Code Navigation Trainer...
+          <div className="space-y-3" role="status" aria-label="Loading code navigation trainer">
+            <div className="h-8 w-64 max-w-full rounded-md bg-elevated" />
+            <div className="h-24 w-full rounded-md bg-elevated" />
+            <div className="h-12 w-full rounded-md bg-elevated" />
           </div>
         }
       >

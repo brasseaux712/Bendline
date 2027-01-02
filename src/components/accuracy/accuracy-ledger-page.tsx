@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { ExternalLink, Search } from "lucide-react";
 import { AccuracyInspectorDrawer } from "@/components/accuracy/accuracy-inspector-drawer";
+import { CoEditionWarning } from "@/components/jurisdiction/co-edition-warning";
 import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/compute";
 import {
   filterLedgerItems,
@@ -296,6 +297,9 @@ export function AccuracyLedgerPage({
                   Bulletin
                   <ExternalLink className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                 </a>
+              ) : null}
+              {jur.state === "CO" ? (
+                <CoEditionWarning className="mt-2 text-left" />
               ) : null}
             </article>
           ))}

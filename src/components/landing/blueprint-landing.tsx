@@ -148,7 +148,7 @@ export function BlueprintLanding() {
                   href={`/diagnostic?state=${activeSelectionState}`}
                   className="btn-primary font-semibold"
                 >
-                  Start the free diagnostic
+                  Start free {activeSelectionState} diagnostic
                   <ArrowRight
                     className="h-4 w-4 shrink-0"
                     strokeWidth={1.75}
