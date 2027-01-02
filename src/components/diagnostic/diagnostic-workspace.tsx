@@ -12,7 +12,6 @@ import {
 import { AuthCard } from "@/components/auth/auth-card";
 import { BendlineWordmark } from "@/components/brand/bendline-mark";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
-import { CoEditionWarning } from "@/components/jurisdiction/co-edition-warning";
 import { ActiveQuestionCanvas } from "@/components/questions/active-question-canvas";
 import {
   DrillEmptyState,
@@ -30,6 +29,7 @@ import {
 } from "@/lib/diagnostic";
 import { READINESS_MIN_CORRECT_PER_TOPIC } from "@/lib/domain/metrics";
 import { formatEditionLabel, type AiErrorType, type Jurisdiction } from "@/lib/domain/types";
+import { CO_EDITION_WARNING } from "@/lib/jurisdiction/briefing";
 import {
   AI_ERROR_TYPES,
   ERROR_TYPE_META,
@@ -265,11 +265,12 @@ export function DiagnosticWorkspace() {
     return (
       <>
         {resolvedJurisdiction.state === "CO" ? (
-          <div className="bg-canvas px-4 pt-3 sm:px-6">
-            <div className="mx-auto max-w-5xl">
-              <CoEditionWarning />
-            </div>
-          </div>
+          <p
+            role="note"
+            className="mx-auto max-w-5xl border-b border-line-subtle px-4 py-3 text-sm leading-relaxed text-ink-secondary sm:px-6"
+          >
+            {CO_EDITION_WARNING}
+          </p>
         ) : null}
       <ActiveQuestionCanvas
         editionLabel={`${resolvedJurisdiction.state} · ${editionLabel}`}
@@ -417,7 +418,11 @@ export function DiagnosticWorkspace() {
           </div>
         </div>
 
-        {resolvedJurisdiction.state === "CO" ? <CoEditionWarning /> : null}
+        {resolvedJurisdiction.state === "CO" ? (
+          <p role="note" className="border-y border-line-subtle py-3 text-sm leading-relaxed text-ink-secondary">
+            {CO_EDITION_WARNING}
+          </p>
+        ) : null}
 
         {resolvedJurisdiction.state === "WA" && (
           <div className="rounded-2xl border border-ink/[0.08] bg-card p-4 text-sm text-ink-secondary" role="note">

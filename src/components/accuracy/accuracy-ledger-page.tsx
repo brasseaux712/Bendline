@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { ExternalLink, Search } from "lucide-react";
 import { AccuracyInspectorDrawer } from "@/components/accuracy/accuracy-inspector-drawer";
-import { CoEditionWarning } from "@/components/jurisdiction/co-edition-warning";
 import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/compute";
 import {
   filterLedgerItems,
@@ -57,8 +56,10 @@ function statusDotClass(status: ReturnType<typeof ledgerReviewStatus>): string {
 
 export function AccuracyLedgerPage({
   snapshot,
+  coEditionWarning,
 }: {
   snapshot: AccuracyMetricsSnapshot;
+  coEditionWarning: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -299,7 +300,9 @@ export function AccuracyLedgerPage({
                 </a>
               ) : null}
               {jur.state === "CO" ? (
-                <CoEditionWarning className="mt-2 text-left" />
+                <p role="note" className="mt-2 text-left text-xs leading-relaxed text-ink-secondary">
+                  {coEditionWarning}
+                </p>
               ) : null}
             </article>
           ))}

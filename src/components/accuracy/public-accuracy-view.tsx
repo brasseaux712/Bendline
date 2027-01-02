@@ -7,8 +7,10 @@ import type { AccuracyMetricsSnapshot } from "@/lib/accuracy/metrics";
 
 export function PublicAccuracyView({
   snapshot,
+  coEditionWarning,
 }: {
   snapshot: AccuracyMetricsSnapshot;
+  coEditionWarning: string;
 }) {
   return (
     <PublicSiteFrame>
@@ -21,7 +23,10 @@ export function PublicAccuracyView({
           </div>
         }
       >
-        <AccuracyLedgerPage snapshot={snapshot} />
+        <AccuracyLedgerPage
+          snapshot={snapshot}
+          coEditionWarning={coEditionWarning}
+        />
       </Suspense>
     </PublicSiteFrame>
   );
