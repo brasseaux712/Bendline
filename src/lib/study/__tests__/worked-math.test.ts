@@ -27,6 +27,13 @@ describe("worked-math strips", () => {
     expect(offsetStrip?.rows[0]?.substituted).toContain("14");
     expect(offsetStrip?.rows[0]?.result).toContain("19.80");
 
+    const offsetOf = SEED_DRILL_QUESTIONS.find((q) => q.id.endsWith("000110"));
+    expect(offsetOf).toBeDefined();
+    const offsetOfStrip = buildWorkedMathFromQuestion(offsetOf!);
+    expect(offsetOfStrip?.kind).toBe("offset45");
+    expect(offsetOfStrip?.rows[0]?.substituted).toContain("20");
+    expect(offsetOfStrip?.rows[0]?.result).toContain("28.28");
+
     const rollingStrip = buildWorkedMathFromQuestion(rolling!);
     expect(rollingStrip?.kind).toBe("rolling");
     expect(rollingStrip?.rows.length).toBeGreaterThanOrEqual(2);

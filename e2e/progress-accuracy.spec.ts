@@ -35,7 +35,25 @@ test.describe("Progress Bento & Public /accuracy Ledger", () => {
     await page.waitForURL("**/");
     await page.goto("/practice");
 
-    // 1. Verify "Reviewed [month year] — [edition]" and Report error controls
+    // 1. Unanswered canvas keeps review records closed
+    await expect(page.getByTestId("question-stem")).toBeVisible();
+    await expect(page.getByText(/Reviewed .+ — IPC 2021/)).toHaveCount(0);
+    await expect(page.getByTestId("explanation-drawer")).toHaveCount(0);
+
+    // 2. Deliberately choose an incorrect option using deterministic seed lookup
+    const stemParagraph = page.getByTestId("question-stem");
+    const stemText = ((await stemParagraph.textContent()) ?? "").trim();
+
+    const matchedQ = SEED_DRILL_QUESTIONS.find((q) => q.stem === stemText);
+    expect(matchedQ).toBeDefined();
+
+    const wrongIndex = (matchedQ!.correct_index + 1) % matchedQ!.options.length;
+    await page.getByRole("radio").nth(wrongIndex).click();
+    await page.getByRole("button", { name: "Check Answer" }).click();
+
+    await expect(page.getByText("Incorrect").first()).toBeVisible();
+
+    await page.getByRole("button", { name: "Explanation" }).click();
     await expect(page.getByText(/Reviewed .+ — IPC 2021/)).toBeVisible();
 
     await page
@@ -49,22 +67,8 @@ test.describe("Progress Bento & Public /accuracy Ledger", () => {
       page.getByText(/Error report submitted for licensed reviewer inspection\./i)
     ).toBeVisible();
 
-    // 2. Deliberately choose an incorrect option using deterministic seed lookup
-    const stemParagraph = page.locator("article p.text-h3");
-    await expect(stemParagraph).toBeVisible();
-    const stemText = ((await stemParagraph.textContent()) ?? "").trim();
-
-    const matchedQ = SEED_DRILL_QUESTIONS.find((q) => q.stem === stemText);
-    expect(matchedQ).toBeDefined();
-
-    const wrongIndex = (matchedQ!.correct_index + 1) % matchedQ!.options.length;
-    await page.getByRole("radio").nth(wrongIndex).click();
-    await page.getByRole("button", { name: "Check Answer" }).click();
-
-    await expect(page.getByText("Incorrect").first()).toBeVisible();
-
-    // Tag mistake explicitly as 'arithmetic' for Progress Mistake Profile
-    await page.getByRole("button", { name: "arithmetic", exact: true }).click();
+    // Tag mistake explicitly as Arithmetic for Progress Mistake Profile
+    await page.getByRole("button", { name: "Arithmetic", exact: true }).click();
 
     // 3. Navigate to /progress and verify all 6 Bento sections
     await page.goto("/progress");
@@ -98,6 +102,6 @@ test.describe("Progress Bento & Public /accuracy Ledger", () => {
     await page.getByTestId("fix-error-arithmetic").click();
     await page.waitForURL("**/practice?errorType=arithmetic");
     await expect(page.getByText(/Targeted Fix Drill:/i)).toBeVisible();
-    await expect(page.getByText(/Reviewed .+ — IPC 2021/)).toBeVisible();
+    await expect(page.getByTestId("question-stem")).toBeVisible();
   });
 });

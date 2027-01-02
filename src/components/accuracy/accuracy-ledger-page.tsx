@@ -13,7 +13,7 @@ import {
   ledgerReviewStatus,
   ledgerStatusLabel,
   selectLedgerDataset,
-  splitCodeRef,
+  ledgerDomainLabel,
   type LedgerEditionFilter,
   type LedgerStatusFilter,
 } from "@/lib/accuracy/ledger";
@@ -127,7 +127,9 @@ export function AccuracyLedgerPage({
 
   const visibleItems = filteredItems.slice(0, visibleCount);
   const selectedItem =
-    ledger.items.find((item) => item.code === itemCode) ?? null;
+    ledger.items.find(
+      (item) => item.code === itemCode || item.id === itemCode
+    ) ?? null;
 
   const editionPills = (
     [
@@ -346,8 +348,8 @@ export function AccuracyLedgerPage({
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 border-y border-ink/[0.08] py-3 lg:flex-row lg:items-center">
-          <label className="relative min-w-0 flex-1">
+        <div className="flex flex-col gap-3 border-y border-ink/[0.08] py-3 xl:flex-row xl:items-center xl:gap-2">
+          <label className="relative min-w-0 xl:w-[22rem] xl:shrink-0">
             <span className="sr-only">
               Filter by item ID, domain, code ref, or license #
             </span>
@@ -368,7 +370,7 @@ export function AccuracyLedgerPage({
           <div
             role="group"
             aria-label="Filter ledger by code edition"
-            className="flex flex-wrap gap-1"
+            className="flex flex-wrap gap-1 xl:flex-nowrap"
           >
             {editionPills.map((pill) => {
               const active = edition === pill.id;
@@ -378,7 +380,7 @@ export function AccuracyLedgerPage({
                   type="button"
                   aria-pressed={active}
                   onClick={() => replaceParams({ edition: pill.id })}
-                  className={`relative inline-flex min-h-[40px] items-center justify-center rounded-md px-3 text-xs ${
+                  className={`relative inline-flex min-h-[40px] items-center justify-center rounded-md px-2 text-xs ${
                     active ? "text-ink-primary" : "text-ink-secondary hover:text-ink-primary"
                   }`}
                 >
@@ -401,7 +403,7 @@ export function AccuracyLedgerPage({
           <div
             role="group"
             aria-label="Filter ledger by review status"
-            className="flex flex-wrap gap-1"
+            className="flex flex-wrap gap-1 xl:ml-auto xl:flex-nowrap"
           >
             {statusPills.map((pill) => {
               const active = status === pill.id;
@@ -411,7 +413,7 @@ export function AccuracyLedgerPage({
                   type="button"
                   aria-pressed={active}
                   onClick={() => replaceParams({ status: pill.id })}
-                  className={`relative inline-flex min-h-[40px] items-center justify-center rounded-md px-3 text-xs ${
+                  className={`relative inline-flex min-h-[40px] items-center justify-center rounded-md px-2 text-xs ${
                     active ? "text-ink-primary" : "text-ink-secondary hover:text-ink-primary"
                   }`}
                 >
@@ -432,21 +434,29 @@ export function AccuracyLedgerPage({
           </div>
         </div>
 
-        <div className="hidden overflow-x-auto md:block">
-          <table className="w-full min-w-[760px] border-collapse text-left">
-            <thead className="sticky top-16 z-10 bg-canvas">
+        <div className="hidden md:block">
+          <table className="w-full table-fixed border-collapse text-left">
+            <colgroup>
+              <col className="w-[8.5rem]" />
+              <col />
+              <col className="w-[13.5rem]" />
+              <col className="w-[11.5rem]" />
+              <col className="w-[11.5rem]" />
+              <col className="w-[7.5rem]" />
+            </colgroup>
+            <thead>
               <tr className="border-b border-ink/[0.1] text-xs uppercase tracking-wider text-ink-muted">
-                <th className="px-3 py-3 font-medium">ID</th>
-                <th className="px-3 py-3 font-medium">Question</th>
-                <th className="px-3 py-3 font-medium">Domain / Code Ref</th>
-                <th className="px-3 py-3 text-center font-medium">Edition</th>
-                <th className="px-3 py-3 text-center font-medium">Review Status</th>
-                <th className="px-3 py-3 font-medium">Updated</th>
+                <th className="sticky top-16 z-20 bg-canvas px-3 py-3 font-medium">ID</th>
+                <th className="sticky top-16 z-20 bg-canvas px-3 py-3 font-medium">Question</th>
+                <th className="sticky top-16 z-20 bg-canvas px-3 py-3 font-medium">Domain / Code Ref</th>
+                <th className="sticky top-16 z-20 bg-canvas px-3 py-3 text-center font-medium">Edition</th>
+                <th className="sticky top-16 z-20 bg-canvas px-3 py-3 text-center font-medium">Review Status</th>
+                <th className="sticky top-16 z-20 bg-canvas px-3 py-3 font-medium">Updated</th>
               </tr>
             </thead>
             <tbody>
               {visibleItems.map((item) => {
-                const domain = splitCodeRef(item.codeRef);
+                const domainLabel = ledgerDomainLabel(item);
                 const reviewStatus = ledgerReviewStatus(item);
                 return (
                   <tr
@@ -462,17 +472,17 @@ export function AccuracyLedgerPage({
                     }}
                     className="cursor-pointer border-b border-ink/[0.08] align-top hover:bg-elevated/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                   >
-                    <td className="px-3 py-3 font-mono text-xs text-ink-primary">
+                    <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-ink-primary">
                       {item.code}
                     </td>
-                    <td className="max-w-[28rem] px-3 py-3 text-sm text-ink-primary">
+                    <td className="px-3 py-3 text-sm text-ink-primary">
                       <span className="line-clamp-2">{item.stem}</span>
                     </td>
                     <td className="px-3 py-3">
-                      <span className="block text-sm text-ink-primary">
-                        {domain.domainLabel}
+                      <span className="block truncate text-sm text-ink-primary">
+                        {domainLabel}
                       </span>
-                      <span className="mt-0.5 block font-mono text-[11px] text-ink-muted">
+                      <span className="mt-0.5 block truncate font-mono text-[11px] text-ink-muted">
                         {item.codeRef}
                       </span>
                     </td>
@@ -482,15 +492,15 @@ export function AccuracyLedgerPage({
                       </span>
                     </td>
                     <td className="px-3 py-3 text-center">
-                      <span className="inline-flex items-center justify-center gap-1.5 text-xs text-ink-secondary">
+                      <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-xs text-ink-secondary">
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${statusDotClass(reviewStatus)}`}
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass(reviewStatus)}`}
                           aria-hidden="true"
                         />
                         {ledgerStatusLabel(item)}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-xs tabular-nums text-ink-secondary">
+                    <td className="whitespace-nowrap px-3 py-3 text-xs tabular-nums text-ink-secondary">
                       {formatShortDate(item.reviewedAt)}
                     </td>
                   </tr>
@@ -502,7 +512,7 @@ export function AccuracyLedgerPage({
 
         <ul className="divide-y divide-ink/[0.08] border-y border-ink/[0.08] md:hidden">
           {visibleItems.map((item) => {
-            const domain = splitCodeRef(item.codeRef);
+            const domainLabel = ledgerDomainLabel(item);
             return (
               <li key={item.id}>
                 <button
@@ -519,7 +529,7 @@ export function AccuracyLedgerPage({
                   </span>
                   <span className="line-clamp-2 text-sm text-ink-primary">{item.stem}</span>
                   <span className="text-xs text-ink-secondary">
-                    {domain.domainLabel} · {formatLedgerEdition(item.codeFamily, item.edition)}
+                    {domainLabel} · {formatLedgerEdition(item.codeFamily, item.edition)}
                   </span>
                 </button>
               </li>

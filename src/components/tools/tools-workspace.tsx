@@ -2,22 +2,23 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   BookOpen,
   Calculator,
-  CheckCircle2,
   Database,
-  Play,
   RefreshCw,
   Upload,
   WifiOff,
-  XCircle,
 } from "lucide-react";
+import { CalcWorkedOutput } from "@/components/calc/calc-worked-output";
 import { RadioCard } from "@/components/practice/radio-card";
+import { DrillEmptyState, DrillLoadingState } from "@/components/questions/drill-empty-state";
+import { VerdictBar } from "@/components/questions/verdict-bar";
+import { WorkedMathStrip } from "@/components/questions/worked-math-strip";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
 import { useAppState } from "@/components/providers/app-state-provider";
+import { buildWorkedMathFromCalcSteps } from "@/lib/study/worked-math";
 import {
   CODE_TABLE_KEYS,
   type CalcOutput,
@@ -38,7 +39,6 @@ import {
   generateCalcPracticeQuestion,
   gradeCalcPracticeAnswer,
 } from "@/lib/calc";
-import { MOTION_DURATION } from "@/lib/motion";
 import { getOfflineDb } from "@/lib/offline/db";
 
 const CALC_TABS: { id: CalcType; tableKey: CodeTableKey; label: string }[] = [
@@ -1156,110 +1156,18 @@ export function ToolsWorkspace() {
               </div>
             )}
 
-            {!calcOutput && !calcError && (
-              <p className="rounded-xl border border-border/60 bg-bg/60 p-4 text-sm text-muted">
-                Enter values on the left and run the calculation to reveal each step, table lookup, and assumption.
+            {!calcOutput && !calcError && tables.length === 0 && (
+              <DrillLoadingState label="Loading verified code tables…" />
+            )}
+
+            {!calcOutput && !calcError && tables.length > 0 && (
+              <p className="border-y border-line-subtle py-6 text-sm text-ink-secondary">
+                Enter values on the left and run the calculation to reveal each
+                step, table lookup, and assumption.
               </p>
             )}
 
-            {calcOutput && (
-              <div className="space-y-4">
-                {(calcOutput.result as { partial?: boolean }).partial && (
-                  <div
-                    role="status"
-                    className="rounded-xl border border-primary/60 bg-primary/10 p-4 text-sm text-ink"
-                  >
-                    Partial result: this code does not tabulate every step of
-                    this calculation in Bendline&apos;s table form, so the
-                    missing values are reported as null rather than invented.
-                    See Assumptions for the code method to finish sizing.
-                  </div>
-                )}
-                <div className="rounded-xl border border-success/50 bg-success/10 p-4">
-                  <span className="text-caption uppercase tracking-wider text-success">
-                    Result
-                  </span>
-                  <pre className="mt-1 overflow-x-auto font-mono text-sm tabular-nums text-ink">
-                    {JSON.stringify(calcOutput.result, null, 2)}
-                  </pre>
-                </div>
-
-                {/* Step-by-step reveal controls & animated steps */}
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-caption uppercase tracking-wider text-muted tabular-nums">
-                      Steps ({Math.min(revealedSteps, calcOutput.steps.length)} of{" "}
-                      {calcOutput.steps.length})
-                    </span>
-                    <div className="flex gap-2">
-                      {revealedSteps < calcOutput.steps.length && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setRevealedSteps((prev) =>
-                                Math.min(calcOutput.steps.length, prev + 1)
-                              )
-                            }
-                            className="btn-secondary min-h-10 px-3 text-caption"
-                          >
-                            <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            Reveal Next Step
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setRevealedSteps(calcOutput.steps.length)
-                            }
-                            className="btn-secondary min-h-10 px-3 text-caption"
-                          >
-                            Reveal All
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <AnimatePresence initial={false}>
-                    {calcOutput.steps
-                      .slice(0, revealedSteps)
-                      .map((step) => (
-                        <motion.div
-                          key={step.step}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: MOTION_DURATION.normal }}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-bg/70 px-3.5 py-2.5 text-sm"
-                        >
-                          <div>
-                            <p className="font-semibold text-ink">
-                              Step {step.step}: {step.label}
-                            </p>
-                            <p className="font-mono text-caption text-muted">
-                              {step.formula}
-                            </p>
-                          </div>
-                          <span className="font-mono font-semibold tabular-nums text-accent">
-                            {step.value}
-                          </span>
-                        </motion.div>
-                      ))}
-                  </AnimatePresence>
-                </div>
-
-                <div className="space-y-1 border-t border-border/60 pt-3 text-caption text-muted">
-                  <p className="font-semibold text-ink">Assumptions</p>
-                  <ul className="list-disc pl-5">
-                    {calcOutput.assumptions.map((a) => (
-                      <li key={a}>{a}</li>
-                    ))}
-                  </ul>
-                  <p className="pt-1">
-                    Verify against your adopted code. Not legal advice.
-                  </p>
-                </div>
-              </div>
-            )}
+            {calcOutput && <CalcWorkedOutput output={calcOutput} />}
           </section>
         </div>
       ) : (
@@ -1293,9 +1201,22 @@ export function ToolsWorkspace() {
             </div>
           )}
 
+          {!practiceQ && !calcError && tables.length === 0 && (
+            <DrillLoadingState label="Loading verified code tables…" />
+          )}
+
+          {!practiceQ && calcError && (
+            <DrillEmptyState
+              title="Calc practice is unavailable"
+              detail={calcError}
+            />
+          )}
+
           {practiceQ && (
             <div className="space-y-4">
-              <p className="text-h3 text-ink">{practiceQ.stem}</p>
+              <p className="max-w-[62ch] font-sans text-lg font-medium leading-relaxed text-ink">
+                {practiceQ.stem}
+              </p>
 
               <div role="radiogroup" aria-label="Calculator options" className="space-y-2">
                 {practiceQ.options.map((opt, idx) => (
@@ -1313,56 +1234,41 @@ export function ToolsWorkspace() {
               </div>
 
               {practiceGrade && (
-                <div
-                  role="status"
-                  className={`space-y-2 rounded-xl border p-4 text-sm ${
-                    practiceGrade.isCorrect
-                      ? "border-success/50 bg-success/10"
-                      : "border-error/50 bg-error/10"
-                  }`}
-                >
-                  <p className="inline-flex items-center gap-2 font-semibold text-ink">
-                    {practiceGrade.isCorrect ? (
-                      <>
-                        <CheckCircle2 className="h-5 w-5 text-success" strokeWidth={1.75} aria-hidden="true" />
-                        Correct ({practiceQ.options[practiceQ.correct_index]})
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="h-5 w-5 text-error" strokeWidth={1.75} aria-hidden="true" />
-                        Incorrect — Authoritative answer:{" "}
-                        {practiceQ.options[practiceQ.correct_index]}
-                      </>
-                    )}
-                  </p>
-                  {!practiceGrade.isCorrect && (
-                    <p className="font-medium text-ink">Worked-sheet replay</p>
-                  )}
-                  {practiceGrade.authoritativeOutput.steps.map((s) => (
-                    <p key={s.step} className="font-mono text-caption text-muted">
-                      {s.step}. {s.label}: {s.formula} = {s.value}
-                    </p>
-                  ))}
-                  <p className="text-caption text-muted">
-                    Ref: {practiceQ.code_ref} · Verify against your adopted code. Not legal advice.
-                  </p>
+                <div className="space-y-3">
+                  <VerdictBar
+                    isCorrect={practiceGrade.isCorrect}
+                    missTag={practiceGrade.isCorrect ? null : "arithmetic"}
+                  />
+                  <details className="border-y border-line-subtle py-2">
+                    <summary className="cursor-pointer text-sm text-ink-secondary">
+                      Worked-sheet replay
+                    </summary>
+                    <div className="space-y-3 pt-3">
+                      <WorkedMathStrip
+                        strip={buildWorkedMathFromCalcSteps(
+                          practiceGrade.authoritativeOutput.steps,
+                          practiceQ.code_ref,
+                          "arithmetic"
+                        )}
+                      />
+                      <QuestionReviewBar
+                        questionId={practiceQ.id}
+                        reviewedAt={
+                          tables.find(
+                            (t) =>
+                              t.code_family === practiceQ.code_family &&
+                              t.edition === practiceQ.edition
+                          )?.verified_at ?? activeJurisdiction.last_verified_at
+                        }
+                        codeFamily={practiceQ.code_family}
+                        edition={practiceQ.edition}
+                        codeRef={practiceQ.code_ref}
+                        compact
+                      />
+                    </div>
+                  </details>
                 </div>
               )}
-
-              <QuestionReviewBar
-                questionId={practiceQ.id}
-                reviewedAt={
-                  tables.find(
-                    (t) =>
-                      t.code_family === practiceQ.code_family &&
-                      t.edition === practiceQ.edition
-                  )?.verified_at ?? activeJurisdiction.last_verified_at
-                }
-                codeFamily={practiceQ.code_family}
-                edition={practiceQ.edition}
-                codeRef={practiceQ.code_ref}
-                compact
-              />
 
               <div className="flex justify-end">
                 {practiceGrade === null ? (

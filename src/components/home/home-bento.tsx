@@ -16,11 +16,13 @@ import {
   Lock,
   RotateCcw,
   X,
-  XCircle,
 } from "lucide-react";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";
+import { PostSubmitExplanation } from "@/components/questions/post-submit-explanation";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
+import { RadioCard } from "@/components/practice/radio-card";
+import { VerdictBar } from "@/components/questions/verdict-bar";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { buildStudyPlan } from "@/lib/study/plan";
@@ -809,82 +811,50 @@ export function HomeBento() {
 
               {activeDrillQuestion && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-caption text-ink-muted">
-                    <span className="font-mono">{activeDrillQuestion.code_ref}</span>
-                    <span className="uppercase">{activeDrillQuestion.type}</span>
+                  <div className="flex items-center justify-between font-mono text-xs text-ink-muted">
+                    <span className="tabular-nums">{activeDrillQuestion.id}</span>
+                    <span>Diff {activeDrillQuestion.difficulty}/5</span>
                   </div>
-                  <p className="text-body font-medium text-ink-primary">
+                  <p className="max-w-[62ch] font-sans text-base font-medium leading-relaxed text-ink-primary">
                     {activeDrillQuestion.stem}
                   </p>
 
-                  <div className="space-y-2">
-                    {activeDrillQuestion.options.map((opt, idx) => {
-                      const isChosen = selectedOption === idx;
-                      const isAnswer = idx === activeDrillQuestion.correct_index;
-                      let optionStyle =
-                        "border-line-strong/80 bg-canvas/60 hover:border-accent-cyan";
-                      if (submittedResult !== null) {
-                        if (isAnswer) {
-                          optionStyle =
-                            "border-accent-emerald bg-accent-emerald/15";
-                        } else if (isChosen) {
-                          optionStyle =
-                            "border-accent-crimson bg-accent-crimson/15";
-                        }
-                      }
-
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => handleDrillAnswer(idx)}
-                          className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left text-sm text-ink-primary transition-colors ${optionStyle}`}
-                        >
-                          <span>{opt}</span>
-                          {submittedResult !== null && isAnswer && (
-                            <CheckCircle2
-                              className="h-4 w-4 shrink-0 text-accent-emerald"
-                              strokeWidth={1.75}
-                              aria-hidden="true"
-                            />
-                          )}
-                          {submittedResult !== null &&
-                            isChosen &&
-                            !isAnswer && (
-                              <XCircle
-                                className="h-4 w-4 shrink-0 text-accent-crimson"
-                                strokeWidth={1.75}
-                                aria-hidden="true"
-                              />
-                            )}
-                        </button>
-                      );
-                    })}
+                  <div role="radiogroup" aria-label="Topic drill choices" className="space-y-2">
+                    {activeDrillQuestion.options.map((opt, idx) => (
+                      <RadioCard
+                        key={`${activeDrillQuestion.id}-${idx}`}
+                        label={opt}
+                        optionIndex={idx}
+                        selected={selectedOption === idx}
+                        revealed={submittedResult !== null}
+                        isCorrectOption={idx === activeDrillQuestion.correct_index}
+                        disabled={submittedResult !== null}
+                        onSelect={() => void handleDrillAnswer(idx)}
+                      />
+                    ))}
                   </div>
 
                   {submittedResult !== null && (
-                    <div
-                      role="status"
-                      className="rounded-xl border border-line-subtle bg-canvas/80 p-3.5 text-sm text-ink-secondary"
-                    >
-                      <p className="font-semibold text-ink-primary">
-                        {submittedResult ? "Correct — logged to topic mastery." : "Missed — queued for SRS review."}
-                      </p>
-                      <p className="mt-1">{activeDrillQuestion.explanation_seed}</p>
-                      <p className="mt-2 text-caption text-ink-muted">
-                        Verify against your adopted code. Not legal advice.
-                      </p>
-                    </div>
+                    <>
+                      <VerdictBar
+                        isCorrect={submittedResult}
+                        missTag={submittedResult ? null : "concept"}
+                      />
+                      <PostSubmitExplanation
+                        question={activeDrillQuestion}
+                        extra={
+                          <QuestionReviewBar
+                            questionId={activeDrillQuestion.id}
+                            reviewedAt={activeDrillQuestion.reviewed_at}
+                            codeFamily={activeDrillQuestion.code_family}
+                            edition={activeDrillQuestion.edition}
+                            codeRef={activeDrillQuestion.code_ref}
+                            compact
+                          />
+                        }
+                      />
+                    </>
                   )}
-
-                  <QuestionReviewBar
-                    questionId={activeDrillQuestion.id}
-                    reviewedAt={activeDrillQuestion.reviewed_at}
-                    codeFamily={activeDrillQuestion.code_family}
-                    edition={activeDrillQuestion.edition}
-                    codeRef={activeDrillQuestion.code_ref}
-                    compact
-                  />
                 </div>
               )}
 

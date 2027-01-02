@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
@@ -18,6 +18,11 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { RadioCard } from "@/components/practice/radio-card";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
+import { ActiveQuestionCanvas } from "@/components/questions/active-question-canvas";
+import {
+  DrillEmptyState,
+  DrillLoadingState,
+} from "@/components/questions/drill-empty-state";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { AppShell } from "@/components/shell/app-shell";
 import type {
@@ -27,7 +32,11 @@ import type {
   SrsStateRecord,
 } from "@/lib/domain/types";
 import { questionSwap } from "@/lib/motion";
-import { AI_ERROR_TYPES, ERROR_TYPE_META } from "@/lib/progress/analytics";
+import {
+  AI_ERROR_TYPES,
+  ERROR_TYPE_META,
+  inferAttemptErrorType,
+} from "@/lib/progress/analytics";
 import { FREE_TIER_DAILY_LIMIT } from "@/lib/srs";
 import { formatEditionLabel } from "@/lib/domain/types";
 import {
@@ -51,6 +60,7 @@ function formatTimer(ms: number): string {
 }
 
 function PracticeContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const urlMode = searchParams.get("mode");
   const urlTopicSlug = searchParams.get("topic");
@@ -74,6 +84,7 @@ function PracticeContent() {
     savePracticeSessionProgress,
     recordAttempt,
     updateAttemptErrorType,
+    isOnline,
   } = useAppState();
 
   const initialMode: PracticeMode =
@@ -236,7 +247,9 @@ function PracticeContent() {
     setSession(updatedSession);
     setLastSrsResult(outcome.srsState ?? null);
     setLastAttemptId(outcome.attemptId ?? null);
-    setTaggedErrorType(null);
+    setTaggedErrorType(
+      isCorrect ? null : activeErrorType ?? inferAttemptErrorType(currentQuestion, timeSpent)
+    );
     setRevealed(true);
     if (confidence) {
       saveConfidenceRecord({
@@ -304,6 +317,129 @@ function PracticeContent() {
 
   const sessionCorrectCount =
     session?.answers.filter((a) => a.is_correct).length ?? 0;
+
+  if (session && session.status === "in_progress" && currentQuestion) {
+    const editionLabel = `${activeJurisdiction.state} · ${formatEditionLabel(
+      activeJurisdiction.code_family,
+      activeJurisdiction.edition,
+      activeJurisdiction.state
+    )}`;
+    return (
+      <ActiveQuestionCanvas
+        editionLabel={editionLabel}
+        topicLabel={currentTopic?.title ?? "Practice"}
+        current={session.current_index + 1}
+        total={session.question_ids.length}
+        progressPct={Math.round(
+          ((session.current_index + (revealed ? 1 : 0)) /
+            Math.max(1, session.question_ids.length)) *
+            100
+        )}
+        question={currentQuestion}
+        selectedIndex={selectedOption}
+        revealed={revealed}
+        missTag={
+          revealed && selectedOption !== currentQuestion.correct_index
+            ? taggedErrorType
+            : null
+        }
+        onSelect={setSelectedOption}
+        onSubmit={() => void handleCheckAnswer()}
+        onAdvance={() => void handleNextQuestion()}
+        onExit={() => router.push("/")}
+        onRetag={(tag) => void handleSelectErrorTag(tag)}
+        extraTrigger={{
+          label: isFlagged ? "Flagged" : "Flag",
+          onClick: () => void handleToggleFlag(),
+          pressed: isFlagged,
+        }}
+        canSubmit={!capError}
+        extraDrawer={
+          revealed && selectedOption !== currentQuestion.correct_index ? (
+            <div className="space-y-2 border-t border-line-subtle pt-3">
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={explainLoading}
+                onClick={async () => {
+                  setExplainLoading(true);
+                  setExplainError(null);
+                  try {
+                    const res = await fetch("/api/ai/explain", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        userId: "local-preview-user",
+                        code_family: currentQuestion.code_family,
+                        edition: currentQuestion.edition,
+                        question: {
+                          id: currentQuestion.id,
+                          stem: currentQuestion.stem,
+                          type: currentQuestion.type,
+                          options: currentQuestion.options,
+                          code_ref: currentQuestion.code_ref,
+                          topic_slug: currentTopic?.slug,
+                          topic_title: currentTopic?.title,
+                          difficulty: currentQuestion.difficulty,
+                        },
+                        user_answer:
+                          currentQuestion.options[selectedOption ?? 0] ?? "",
+                        correct_answer:
+                          currentQuestion.options[currentQuestion.correct_index],
+                        explanation_seed: currentQuestion.explanation_seed,
+                      }),
+                    });
+                    if (!res.ok) {
+                      throw new Error("Explanation unavailable");
+                    }
+                    setExplain((await res.json()) as ExplainOutput);
+                  } catch {
+                    setExplainError(
+                      "A grounded explanation could not be loaded. Use the seed explanation and verify the adopted code."
+                    );
+                  } finally {
+                    setExplainLoading(false);
+                  }
+                }}
+              >
+                {explainLoading ? "Explaining…" : "Explain this miss"}
+              </button>
+              {explainError ? (
+                <p role="alert" className="text-sm text-error">
+                  {explainError}
+                </p>
+              ) : null}
+              {explain ? (
+                <div className="space-y-2 text-sm text-ink">
+                  <p>{explain.why_wrong}</p>
+                  <p>{explain.why_right}</p>
+                  <p>{explain.where_to_look}</p>
+                  <p>{explain.tip}</p>
+                </div>
+              ) : null}
+              {lastSrsResult ? (
+                <p className="font-mono text-caption tabular-nums text-ink-muted">
+                  SM-2 next: {lastSrsResult.interval_days}d · EF{" "}
+                  {(lastSrsResult.ease_factor ?? 2.5).toFixed(2)}
+                </p>
+              ) : null}
+            </div>
+          ) : lastSrsResult && revealed ? (
+            <p className="font-mono text-caption tabular-nums text-ink-muted">
+              SM-2 next: {lastSrsResult.interval_days}d · EF{" "}
+              {(lastSrsResult.ease_factor ?? 2.5).toFixed(2)}
+            </p>
+          ) : null
+        }
+        submitLabel="Check Answer"
+        advanceLabel={
+          session.current_index + 1 >= session.question_ids.length
+            ? "Finish Session"
+            : "Next Question"
+        }
+      />
+    );
+  }
 
   return (
     <AppShell>
@@ -457,6 +593,16 @@ function PracticeContent() {
             </div>
           </div>
         )}
+
+        {!session ? (
+          <DrillLoadingState
+            label={
+              isOnline
+                ? "Loading adaptive practice…"
+                : "Loading cached practice pack…"
+            }
+          />
+        ) : null}
 
         {/* Active one-question-per-screen card */}
         <AnimatePresence mode="wait">
@@ -789,35 +935,24 @@ function PracticeContent() {
                 )}
               </div>
             </motion.article>
-          ) : (
-            <motion.div
-              key="empty-pool"
-              variants={questionSwap}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="bento-card space-y-3"
-            >
-              <div className="flex items-center gap-2 text-primary">
-                <AlertTriangle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                <h2 className="text-h3 text-ink">
-                  No matching servable questions in this filter
-                </h2>
-              </div>
-              <p className="text-sm text-muted">
-                {mode === "missed_review"
-                  ? "You have no missed or lapsed questions for this jurisdiction yet. Switch to Daily 12 or Topic Drill."
-                  : "Try another topic or Daily 12 adaptive mode."}
-              </p>
-              <button
-                type="button"
-                onClick={() => setMode("daily_12")}
-                className="btn-primary"
-              >
-                Switch to Daily 12
-              </button>
-            </motion.div>
-          )}
+          ) : session && session.status === "in_progress" ? (
+            <DrillEmptyState
+              title={
+                isOnline
+                  ? "No matching servable questions in this filter"
+                  : "Offline pack unavailable"
+              }
+              detail={
+                !isOnline
+                  ? "The cached question pack is missing or empty. Reconnect once to store the pack, then continue offline."
+                  : mode === "missed_review"
+                    ? "You have no missed or lapsed questions for this jurisdiction yet. Switch to Daily 12 or Topic Drill."
+                    : "Try another topic or Daily 12 adaptive mode."
+              }
+              actionLabel="Switch to Daily 12"
+              onAction={() => setMode("daily_12")}
+            />
+          ) : null}
         </AnimatePresence>
       </div>
     </AppShell>

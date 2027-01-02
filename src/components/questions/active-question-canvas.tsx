@@ -92,7 +92,6 @@ export function ActiveQuestionCanvas({
     }
     if (drawerOpen) {
       setDrawerOpen(false);
-      saveExplanationDrawerPreference(false);
     }
   }
 

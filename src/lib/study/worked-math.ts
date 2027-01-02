@@ -73,7 +73,12 @@ function parseOffset45(
   }
 
   const offset =
-    num(firstMatch(stem, /(?:offset(?:s)?|rises?)\s+(\d+(?:\.\d+)?)\s*inch/i)) ??
+    num(
+      firstMatch(
+        stem,
+        /(?:offset(?:s)?|rises?)\s+(?:of\s+)?(\d+(?:\.\d+)?)\s*inch/i
+      )
+    ) ??
     num(firstMatch(stem, /(\d+(?:\.\d+)?)\s*inches?\s+horizontally/i)) ??
     num(firstMatch(explanation, /(\d+(?:\.\d+)?)\s*\*\s*1\.414/i)) ??
     num(firstMatch(explanation, /(\d+(?:\.\d+)?)\s*times\s*1\.414/i));

@@ -41,15 +41,26 @@ export function formatDomainLabel(raw: string): string {
 export function splitCodeRef(codeRef: string): {
   editionLabel: string | null;
   domainLabel: string;
+  hasDomainSlug: boolean;
 } {
   const parts = codeRef.split("·").map((part) => part.trim());
   if (parts.length >= 2) {
     return {
       editionLabel: parts[0] ?? null,
       domainLabel: formatDomainLabel(parts.slice(1).join(" ")),
+      hasDomainSlug: true,
     };
   }
-  return { editionLabel: null, domainLabel: codeRef };
+  return { editionLabel: null, domainLabel: codeRef, hasDomainSlug: false };
+}
+
+export function ledgerDomainLabel(item: {
+  codeRef: string;
+  topicTitle: string;
+}): string {
+  const split = splitCodeRef(item.codeRef);
+  if (split.hasDomainSlug) return split.domainLabel;
+  return formatDomainLabel(item.topicTitle);
 }
 
 export function formatLedgerEdition(
@@ -143,9 +154,9 @@ export function filterLedgerItems(
       return false;
     }
     if (!q) return true;
-    const domain = splitCodeRef(item.codeRef).domainLabel;
+    const domain = ledgerDomainLabel(item);
     const haystack =
-      `${item.code} ${item.topicTitle} ${item.codeRef} ${domain} ${item.stem} ${item.reviewerLicenseNo ?? ""}`.toLowerCase();
+      `${item.id} ${item.code} ${item.topicTitle} ${item.codeRef} ${domain} ${item.stem} ${item.reviewerLicenseNo ?? ""}`.toLowerCase();
     return haystack.includes(q);
   });
 }

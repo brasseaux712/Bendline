@@ -144,6 +144,7 @@ export function DrawingLabWorkspace() {
   const [gradeOutput, setGradeOutput] = useState<GradeDrawingOutput | null>(
     null
   );
+  const [gradeBreakdownOpen, setGradeBreakdownOpen] = useState(false);
   const [examRemainingMs, setExamRemainingMs] = useState<number>(15 * 60_000);
   const [editorError, setEditorError] = useState<string | null>(null);
 
@@ -240,6 +241,7 @@ export function DrawingLabWorkspace() {
     async function loadDraft() {
       hasUserEditedRef.current = false;
       setGradeOutput(null);
+      setGradeBreakdownOpen(false);
       setEditorError(null);
       setUndoStack([]);
       setRedoStack([]);
@@ -1286,89 +1288,91 @@ export function DrawingLabWorkspace() {
 
           {/* Staggered Grading Results Breakdown */}
           {gradeOutput && mode !== "learn" && (
-            <motion.section
-              variants={MOTION_VARIANTS.staggerContainer}
-              initial="hidden"
-              animate="visible"
+            <section
               aria-labelledby="grading-results-heading"
-              className="bento-card space-y-4"
+              className="space-y-3 border-y border-line-subtle py-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-caption uppercase tracking-wider text-accent">
+                  <span className="text-caption uppercase tracking-wider text-ink-secondary">
                     Deterministic Rule Evaluation
                   </span>
                   <h2 id="grading-results-heading" className="text-h2 tabular-nums text-ink">
                     Score: {gradeOutput.score} / {gradeOutput.max}
                   </h2>
                 </div>
-                <span className="text-caption text-muted">
-                  Offending nodes ringed in red on canvas
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setGradeBreakdownOpen((prev) => !prev)}
+                  aria-expanded={gradeBreakdownOpen}
+                  className="inline-flex min-h-[44px] items-center text-sm text-ink-secondary hover:text-ink-primary"
+                >
+                  {gradeBreakdownOpen ? "Hide rule breakdown" : "Rule breakdown"}
+                </button>
               </div>
 
-              <div className="space-y-2">
-                {gradeOutput.breakdown.map((item) => (
-                  <motion.div
-                    key={item.rule_key}
-                    variants={MOTION_VARIANTS.bentoCard}
-                    className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border p-3 text-sm ${
-                      !item.configured
-                        ? "border-border bg-bg/50"
-                        : item.passed
-                          ? "border-success/50 bg-success/10"
-                          : "border-error/50 bg-error/10"
-                    }`}
-                  >
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2 font-semibold text-ink">
-                        {!item.configured ? (
-                          <AlertTriangle
-                            className="h-4 w-4 text-primary"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        ) : item.passed ? (
-                          <CheckCircle2
-                            className="h-4 w-4 text-success"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <XCircle
-                            className="h-4 w-4 text-error"
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="font-mono">{item.rule_key}</span>
-                        {!item.configured && (
-                          <span className="rounded-full border border-primary/50 bg-primary/10 px-2 py-0.5 text-caption text-primary">
-                            Not configured
-                          </span>
+              {gradeBreakdownOpen ? (
+                <div className="divide-y divide-line-subtle border-y border-line-subtle">
+                  {gradeOutput.breakdown.map((item) => (
+                    <div
+                      key={item.rule_key}
+                      className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2 font-semibold text-ink">
+                          {!item.configured ? (
+                            <AlertTriangle
+                              className="h-4 w-4 text-primary"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          ) : item.passed ? (
+                            <CheckCircle2
+                              className="h-4 w-4 text-success"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <XCircle
+                              className="h-4 w-4 text-error"
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="font-mono">{item.rule_key}</span>
+                          {!item.configured && (
+                            <span className="rounded-full border border-line-subtle px-2 py-0.5 text-caption text-ink-secondary">
+                              Not configured
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-ink-secondary">{item.message}</p>
+                        {item.offending_node_ids.length > 0 && (
+                          <p className="font-mono text-caption text-error">
+                            Offending nodes: {item.offending_node_ids.join(", ")}
+                          </p>
                         )}
                       </div>
-                      <p className="text-muted">{item.message}</p>
-                      {item.offending_node_ids.length > 0 && (
-                        <p className="font-mono text-caption text-error">
-                          Offending nodes: {item.offending_node_ids.join(", ")}
-                        </p>
-                      )}
-                    </div>
 
-                    <span className="font-mono font-semibold tabular-nums text-ink">
-                      {item.configured
-                        ? `${item.points}/${item.max_points}`
-                        : "Excluded"}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
+                      <span className="font-mono font-semibold tabular-nums text-ink">
+                        {item.configured
+                          ? `${item.points}/${item.max_points}`
+                          : "Excluded"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-caption text-ink-muted">
+                  Offending nodes stay ringed on the canvas. Open the rule
+                  breakdown for the scored checklist.
+                </p>
+              )}
 
               <p className="text-caption text-muted">
                 Verify against your adopted code. Not legal advice.
               </p>
-            </motion.section>
+            </section>
           )}
         </section>
       </div>

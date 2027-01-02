@@ -690,15 +690,15 @@ export function ReviewQueueWorkspace() {
 
                     {(selectedQuestion?.latest_review_comments ||
                       selectedExercise?.latest_review_comments) && (
-                      <div className="rounded-xl border border-primary/50 bg-primary/10 p-3 text-caption text-ink">
-                        <p className="font-semibold text-primary">
-                          Latest Reviewer Notes
-                        </p>
-                        <p className="mt-0.5">
+                      <details className="rounded-xl border border-line-subtle bg-bg/60 p-3 text-caption text-ink">
+                        <summary className="cursor-pointer font-semibold text-ink-primary">
+                          Latest reviewer notes
+                        </summary>
+                        <p className="mt-2 text-ink-secondary">
                           {selectedQuestion?.latest_review_comments ??
                             selectedExercise?.latest_review_comments}
                         </p>
-                      </div>
+                      </details>
                     )}
 
                     {/* New Version Controls (Invalidates prior approval) */}

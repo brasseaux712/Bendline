@@ -20,7 +20,9 @@ import {
 } from "lucide-react";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";
+import { PostSubmitExplanation } from "@/components/questions/post-submit-explanation";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
+import { RadioCard } from "@/components/practice/radio-card";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { getJurisdictionBriefing, scaleExamParts } from "@/lib/jurisdiction/briefing";
@@ -41,8 +43,6 @@ import {
 type ExamPhase = "lobby" | "exam" | "review" | "results";
 type NavFilter = "all" | "unanswered" | "flagged";
 type SyncStatus = "synced" | "saving" | "offline_queued";
-
-const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
 function formatCountdown(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -1167,47 +1167,24 @@ export function MockExamRunner() {
                 <div
                   role="radiogroup"
                   aria-label="Mock exam answer choices"
-                  className="space-y-2.5"
+                  className="space-y-2"
                 >
                   {currentQuestion.options.map((opt, idx) => {
                     const isSelected =
                       answers[currentQuestion.id]?.selected_index === idx;
                     return (
-                      <button
+                      <RadioCard
                         key={`${currentQuestion.id}-opt-${idx}`}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() => void handleSelectAnswer(idx)}
-                        className={`flex min-h-14 w-full items-start gap-3 rounded-xl border px-4 py-3 text-left text-base transition-colors duration-150 ${
-                          isSelected
-                            ? "border-accent bg-elevated text-ink"
-                            : "border-border bg-bg/70 text-ink hover:border-accent/60"
-                        }`}
-                      >
-                        <span
-                          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-semibold ${
-                            isSelected
-                              ? "border-accent bg-accent/20 text-accent"
-                              : "border-border bg-card text-muted"
-                          }`}
-                        >
-                          {OPTION_LETTERS[idx] ?? idx + 1}
-                        </span>
-                        <span className="leading-snug">{opt}</span>
-                      </button>
+                        label={opt}
+                        optionIndex={idx}
+                        selected={isSelected}
+                        revealed={false}
+                        isCorrectOption={false}
+                        onSelect={() => void handleSelectAnswer(idx)}
+                      />
                     );
                   })}
                 </div>
-
-                <QuestionReviewBar
-                  questionId={currentQuestion.id}
-                  reviewedAt={currentQuestion.reviewed_at}
-                  codeFamily={currentQuestion.code_family}
-                  edition={currentQuestion.edition}
-                  codeRef={currentQuestion.code_ref}
-                  compact
-                />
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
                   <div className="flex gap-2">
@@ -1562,17 +1539,24 @@ export function MockExamRunner() {
                     {item.options[item.correct_index]}
                   </strong>
                 </p>
-                <p className="text-sm text-muted">{item.explanation_seed}</p>
-                <p className="text-caption text-muted">
-                  Verify against your adopted code. Not legal advice.
-                </p>
-                <QuestionReviewBar
-                  questionId={item.question_id}
-                  reviewedAt={item.reviewed_at}
-                  codeFamily={item.code_family}
-                  edition={item.edition}
-                  codeRef={item.code_ref}
-                  compact
+                <PostSubmitExplanation
+                  question={{
+                    id: item.question_id,
+                    stem: item.stem,
+                    explanation_seed: item.explanation_seed,
+                    code_ref: item.code_ref,
+                    type: "mcq",
+                  }}
+                  extra={
+                    <QuestionReviewBar
+                      questionId={item.question_id}
+                      reviewedAt={item.reviewed_at}
+                      codeFamily={item.code_family}
+                      edition={item.edition}
+                      codeRef={item.code_ref}
+                      compact
+                    />
+                  }
                 />
               </article>
             ))}

@@ -3,16 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
 import {
   Activity,
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
-  Clock,
   RotateCcw,
   ShieldCheck,
-  XCircle,
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { BendlineWordmark } from "@/components/brand/bendline-mark";
@@ -593,199 +589,14 @@ export function DiagnosticWorkspace() {
               )}
             </div>
           </div>
-        ) : currentQuestion ? (
-          /* Active Question Card */
-          <section
-            aria-label="Diagnostic question workspace"
-            className="space-y-5 rounded-2xl border border-ink/[0.08] bg-card p-6"
-          >
-            {/* Progress & Timer Header */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-cyan">
-                    Question {session.current_index + 1} / {session.question_ids.length}
-                  </span>
-                  {currentTopic && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/[0.1] bg-canvas px-2.5 py-0.5 text-xs text-ink-secondary">
-                      <TopicPlumbingIcon
-                        slug={currentTopic.slug}
-                        className="h-3.5 w-3.5 text-accent-cyan"
-                      />
-                      {currentTopic.title}
-                    </span>
-                  )}
-                </div>
-
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-ink-secondary">
-                  <Clock className="h-3.5 w-3.5 text-accent-amber" strokeWidth={1.75} aria-hidden="true" />
-                  {formatTimer(elapsedMs)}
-                </span>
-              </div>
-
-              <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
-                <div
-                  className="h-full rounded-full bg-accent-cyan transition-[width] duration-200"
-                  style={{
-                    width: `${Math.round(
-                      ((session.current_index + (revealedAnswer ? 1 : 0)) /
-                        Math.max(1, session.question_ids.length)) *
-                        100
-                    )}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.article
-                key={currentQuestion.id}
-                variants={questionSwap}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                className="space-y-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                  <span className="font-mono">{currentQuestion.code_ref}</span>
-                  <span>
-                    {formatQuestionReviewStamp(
-                      currentQuestion.reviewed_at,
-                      currentQuestion.code_family,
-                      currentQuestion.edition,
-                      resolvedJurisdiction.state
-                    )}
-                  </span>
-                </div>
-
-                <h2 className="text-h3 font-semibold leading-relaxed text-ink-primary sm:text-lg">
-                  {currentQuestion.stem}
-                </h2>
-
-                <div
-                  role="radiogroup"
-                  aria-label="Answer options"
-                  className="space-y-2.5"
-                >
-                  {currentQuestion.options.map((opt, idx) => (
-                    <RadioCard
-                      key={`${currentQuestion.id}-${idx}`}
-                      label={opt}
-                      optionIndex={idx}
-                      selected={selectedOption === idx}
-                      revealed={Boolean(revealedAnswer)}
-                      isCorrectOption={idx === currentQuestion.correct_index}
-                      disabled={Boolean(revealedAnswer)}
-                      onSelect={() => setSelectedOption(idx)}
-                    />
-                  ))}
-                </div>
-              </motion.article>
-            </AnimatePresence>
-
-            {/* Immediate Diagnosis & Explanation */}
-            {revealedAnswer && (
-              <div
-                role="status"
-                className={`space-y-4 rounded-xl border p-4 ${
-                  revealedAnswer.is_correct
-                    ? "border-accent-emerald/40 bg-accent-emerald/10"
-                    : "border-accent-amber/40 bg-accent-amber/10"
-                }`}
-              >
-                <div className="flex items-start gap-2.5">
-                  {revealedAnswer.is_correct ? (
-                    <CheckCircle2
-                      className="mt-0.5 h-5 w-5 shrink-0 text-accent-emerald"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <XCircle
-                      className="mt-0.5 h-5 w-5 shrink-0 text-accent-amber"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold text-ink-primary">
-                      {revealedAnswer.is_correct
-                        ? "Correct — logged toward your 15-verified-correct readiness baseline"
-                        : "Incorrect — review the code rationale below"}
-                    </p>
-                    <p className="text-sm leading-relaxed text-ink-secondary">
-                      {currentQuestion.explanation_seed}
-                    </p>
-                  </div>
-                </div>
-
-                {!revealedAnswer.is_correct && (
-                  <div className="space-y-2 border-t border-ink/[0.08] pt-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs uppercase tracking-wider text-accent-amber">
-                        Miss Diagnosis Tag
-                      </span>
-                      {revealedAnswer.error_type && (
-                        <span className="text-xs text-ink-secondary">
-                          {ERROR_TYPE_META[revealedAnswer.error_type].shortDescription}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {AI_ERROR_TYPES.map((errType) => {
-                        const active = revealedAnswer.error_type === errType;
-                        return (
-                          <button
-                            key={errType}
-                            type="button"
-                            onClick={() => handleUpdateErrorTag(errType)}
-                            aria-pressed={active}
-                            className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs transition-colors ${
-                              active
-                                ? "border-accent-cyan bg-accent-cyan/15 font-semibold text-accent-cyan"
-                                : "border-ink/[0.12] bg-canvas text-ink-secondary hover:border-ink/25 hover:text-ink-primary"
-                            }`}
-                          >
-                            {errType}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Footer Action (strictly 1 .btn-primary) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/[0.08] pt-4">
-              <span className="font-mono text-xs tabular-nums text-ink-muted">
-                {session.answers.length} of {session.question_ids.length} answered
-              </span>
-
-              {!revealedAnswer ? (
-                <button
-                  type="button"
-                  disabled={selectedOption === null}
-                  onClick={handleCheckAnswer}
-                  className="btn-primary"
-                >
-                  Check Answer
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleAdvance}
-                  className="btn-primary"
-                >
-                  {session.current_index + 1 >= session.question_ids.length
-                    ? "View Diagnostic Report"
-                    : "Next Question"}
-                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </section>
-        ) : null}
+        ) : (
+          <DrillEmptyState
+            title="This diagnostic item could not be loaded"
+            detail="The saved session points at a question that is not in the current pack. Restart the diagnostic to draw a fresh 10-domain set."
+            actionLabel="Restart diagnostic"
+            onAction={handleRestart}
+          />
+        )}
       </main>
     </div>
   );

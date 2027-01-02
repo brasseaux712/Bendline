@@ -7,8 +7,8 @@ import type { PublicLedgerItem } from "@/lib/accuracy/compute";
 import {
   formatLedgerEdition,
   hasRecordedLicense,
+  ledgerDomainLabel,
   ledgerStatusLabel,
-  splitCodeRef,
 } from "@/lib/accuracy/ledger";
 import { DRAWER, EASE_SNAPPY, MOTION_DURATION } from "@/lib/motion";
 
@@ -75,11 +75,11 @@ export function AccuracyInspectorDrawer({
     };
   }, [item, onClose]);
 
-  const domain = item ? splitCodeRef(item.codeRef) : null;
+  const domainLabel = item ? ledgerDomainLabel(item) : null;
 
   return (
     <AnimatePresence>
-      {item && domain ? (
+      {item && domainLabel ? (
         <>
           <motion.button
             type="button"
@@ -128,7 +128,7 @@ export function AccuracyInspectorDrawer({
               <dl className="grid grid-cols-1 gap-3 border-y border-ink/[0.08] py-4 text-sm">
                 <div>
                   <dt className="text-xs text-ink-muted">Domain</dt>
-                  <dd className="mt-0.5 text-ink-primary">{domain.domainLabel}</dd>
+                  <dd className="mt-0.5 text-ink-primary">{domainLabel}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-ink-muted">Code reference</dt>
