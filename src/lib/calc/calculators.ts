@@ -28,12 +28,15 @@ export interface DfuBreakdownRow {
   count: number;
   unit_dfu: number;
   subtotal_dfu: number;
-  min_trap_in: number;
+  min_trap_in: number | null;
 }
 
 export interface DfuCalcResult {
   total_dfu: number;
-  min_trap_size_in: number;
+  // Largest known minimum trap among selected fixtures; null when the table
+  // prints no trap size for any of them (e.g. IPC WC/urinal: trap consistent
+  // with fixture outlet).
+  min_trap_size_in: number | null;
   item_breakdown: DfuBreakdownRow[];
 }
 
@@ -60,7 +63,8 @@ export function calculateDfuTotal(
   const breakdown: DfuBreakdownRow[] = [];
   const steps: CalcStep[] = [];
   let totalDfu = 0;
-  let maxMinTrap = 0;
+  let maxMinTrap: number | null = null;
+  let sawUnknownTrap = false;
 
   input.items.forEach((item, index) => {
     if (!Number.isInteger(item.count) || item.count < 1) {
@@ -78,9 +82,20 @@ export function calculateDfuTotal(
       );
     }
 
+    if (row.dfu === null) {
+      throw new OutOfRangeInputError(
+        `"${row.label}" has no fixed DFU value in ${table.code_ref}` +
+          (row.dfu_note ? ` (${row.dfu_note})` : "") +
+          ". It is sized from the connected load / footnote rules, so Bendline will not invent a unit value for it.",
+        { fixture_key: row.fixture_key }
+      );
+    }
+
     const subtotal = Number((row.dfu * item.count).toFixed(2));
     totalDfu += subtotal;
-    if (row.min_trap_in > maxMinTrap) {
+    if (row.min_trap_in === null) {
+      sawUnknownTrap = true;
+    } else if (maxMinTrap === null || row.min_trap_in > maxMinTrap) {
       maxMinTrap = row.min_trap_in;
     }
 
@@ -96,7 +111,10 @@ export function calculateDfuTotal(
     steps.push({
       step: index + 1,
       label: row.label,
-      formula: `${item.count} x ${row.dfu} DFU (min trap ${row.min_trap_in} in)`,
+      formula:
+        row.min_trap_in === null
+          ? `${item.count} x ${row.dfu} DFU (min trap not tabulated${row.min_trap_note ? `: ${row.min_trap_note}` : ""})`
+          : `${item.count} x ${row.dfu} DFU (min trap ${row.min_trap_in} in)`,
       value: `${subtotal} DFU`,
     });
   });
@@ -117,8 +135,14 @@ export function calculateDfuTotal(
     },
     steps,
     assumptions: [
-      `Fixture DFU values read strictly from DB table "${table.title}" (${table.code_ref}).`,
+      `Fixture DFU values read strictly from table "${table.title}" (${table.code_ref}).`,
       "Simultaneous discharge factors beyond tabulated unit weights are excluded.",
+      ...(sawUnknownTrap
+        ? [
+            "At least one selected fixture has no tabulated minimum trap size; min_trap_size_in is the largest known minimum among the rest (null if none is tabulated).",
+          ]
+        : []),
+      ...(table.notes ? [`Table provenance: ${table.notes}`] : []),
     ],
     edition: {
       code_family: table.code_family,
@@ -145,14 +169,26 @@ export interface DrainCalcInput {
   total_dfu: number;
   slope_in_per_ft: number;
   system_kind: DrainSystemKind;
+  // IPC Table 710.1(2) stack column selector. Required to disambiguate when
+  // the loaded table splits stack capacity by branch intervals; defaults to
+  // "stack_greater_than_three_branch_intervals" (total stack load column)
+  // and the basis used is reported in the result/assumptions.
+  branch_interval_basis?: string;
 }
+
+export const DEFAULT_BRANCH_INTERVAL_BASIS =
+  "stack_greater_than_three_branch_intervals";
 
 export interface DrainCalcResult {
   min_pipe_size_in: number;
   max_dfu_at_size: number;
   utilization_pct: number;
   slope_in_per_ft: number;
+  // Slope of the table row used; null when the source table is not
+  // slope-keyed for this system kind.
+  table_slope_in_per_ft: number | null;
   system_kind: DrainSystemKind;
+  branch_interval_basis: string | null;
 }
 
 export function calculateDrainSize(
@@ -184,17 +220,64 @@ export function calculateDrainSize(
     );
   }
 
-  const matchingRows = table.data.entries
-    .filter(
-      (entry) =>
-        entry.system_kind === input.system_kind &&
-        Math.abs(entry.slope_in_per_ft - input.slope_in_per_ft) <= 1e-6
+  const kindRows = table.data.entries.filter(
+    (entry) => entry.system_kind === input.system_kind
+  );
+
+  // IPC stack capacities are split by branch-interval basis; selecting
+  // without it would pick an arbitrary one of three capacities.
+  const bases = Array.from(
+    new Set(
+      kindRows
+        .map((e) => e.branch_interval_basis)
+        .filter((b): b is string => typeof b === "string" && b.length > 0)
     )
+  );
+  let basisRows = kindRows;
+  let basisUsed: string | null = null;
+  if (bases.length > 0) {
+    basisUsed = input.branch_interval_basis ?? DEFAULT_BRANCH_INTERVAL_BASIS;
+    if (!bases.includes(basisUsed)) {
+      throw new OutOfRangeInputError(
+        `Unknown branch_interval_basis "${basisUsed}" for ${input.code_family} ${input.edition} ${input.system_kind}. Available: ${bases.join(", ")}.`,
+        { branch_interval_basis: basisUsed, available: bases }
+      );
+    }
+    basisRows = kindRows.filter(
+      (e) => e.branch_interval_basis === basisUsed
+    );
+  }
+
+  // Exact-slope rows win when the table is slope-keyed; slope-null rows
+  // (source table not slope-keyed for this kind) match any entered slope.
+  const exactSlopeRows = basisRows.filter(
+    (entry) =>
+      entry.slope_in_per_ft !== null &&
+      Math.abs(entry.slope_in_per_ft - input.slope_in_per_ft) <= 1e-6
+  );
+  const slopeNullRows = basisRows.filter(
+    (entry) => entry.slope_in_per_ft === null
+  );
+  const matchingRows = (exactSlopeRows.length > 0
+    ? exactSlopeRows
+    : slopeNullRows
+  )
+    .slice()
     .sort((a, b) => a.pipe_size_in - b.pipe_size_in);
 
   if (matchingRows.length === 0) {
+    const availableSlopes = Array.from(
+      new Set(
+        basisRows
+          .map((e) => e.slope_in_per_ft)
+          .filter((v): v is number => v !== null)
+      )
+    ).sort((a, b) => a - b);
     throw new OutOfRangeInputError(
-      `No tabulated drain sizing entries for ${input.system_kind} at ${input.slope_in_per_ft} in/ft in ${input.code_family} ${input.edition}.`,
+      `No tabulated drain sizing entries for ${input.system_kind} at ${input.slope_in_per_ft} in/ft in ${input.code_family} ${input.edition}.` +
+        (availableSlopes.length > 0
+          ? ` Tabulated slopes: ${availableSlopes.join(", ")} in/ft.`
+          : ""),
       { slope_in_per_ft: input.slope_in_per_ft, system_kind: input.system_kind }
     );
   }
@@ -218,13 +301,18 @@ export function calculateDrainSize(
       max_dfu_at_size: match.max_dfu,
       utilization_pct: utilizationPct,
       slope_in_per_ft: input.slope_in_per_ft,
+      table_slope_in_per_ft: match.slope_in_per_ft,
       system_kind: input.system_kind,
+      branch_interval_basis: basisUsed,
     },
     steps: [
       {
         step: 1,
         label: "Filter system & grade",
-        formula: `${input.system_kind} @ ${input.slope_in_per_ft} in/ft`,
+        formula:
+          match.slope_in_per_ft === null
+            ? `${input.system_kind} (table not slope-keyed${basisUsed ? `; basis: ${basisUsed}` : ""})`
+            : `${input.system_kind} @ ${input.slope_in_per_ft} in/ft`,
         value: `${matchingRows.length} tabulated pipe sizes`,
       },
       {
@@ -243,6 +331,32 @@ export function calculateDrainSize(
     assumptions: [
       `Capacity thresholds read from "${table.title}" (${table.code_ref}).`,
       "Assumes uniform grade without hydraulic restrictions or unvented offsets.",
+      ...(match.slope_in_per_ft === null
+        ? [
+            "This table is not slope-keyed for this system kind; minimum slope is a separate code rule (IPC Table 704.1 / UPC Section 708) and is not checked here.",
+          ]
+        : []),
+      ...(basisUsed
+        ? [
+            `Stack capacity column used: ${basisUsed}. If the stack has a different branch-interval count, re-run with that basis — capacities differ by column.`,
+          ]
+        : []),
+      ...(input.code_family === "UPC"
+        ? [
+            "DFU capacity is not the only limit: Table 703.2 notes cap water closets per pipe size (e.g. 3-in limits) and vertical stack length; those note limits are not in this calculator and must be checked in the code book.",
+          ]
+        : []),
+      ...(input.code_family === "IPC" && input.system_kind === "building_drain"
+        ? [
+            "Table 710.1(1) Note a: a building drain serving a water closet must be at least 3 in, regardless of DFU capacity.",
+          ]
+        : []),
+      ...(input.code_family === "IPC" && input.system_kind === "horizontal_branch"
+        ? [
+            "Horizontal fixture branches size from Table 710.1(2); branches of the building drain size as building_drain by slope under Table 710.1(1).",
+          ]
+        : []),
+      ...(table.notes ? [`Table provenance: ${table.notes}`] : []),
     ],
     edition: {
       code_family: table.code_family,
@@ -271,6 +385,12 @@ export interface VentCalcResult {
   max_developed_length_ft: number;
   max_dfu_at_size: number;
   soil_stack_size_in: number;
+  // "stack_table" = IPC Table 906.1 shape (keyed by stack size);
+  // "dfu_length_table" = UPC Table 703.2 vent rows (no stack dimension).
+  vent_mode: "stack_table" | "dfu_length_table";
+  // Code minimum applied on top of the table: >=1-1/4 in and >=1/2 the
+  // diameter of the drain/stack served.
+  min_required_vent_in: number;
 }
 
 export function calculateVentSize(
@@ -305,9 +425,19 @@ export function calculateVentSize(
     );
   }
 
-  const stackRows = table.data.entries.filter(
-    (e) => Math.abs(e.soil_stack_size_in - input.soil_stack_size_in) <= 1e-6
+  const minRequiredVentIn = Math.max(1.25, input.soil_stack_size_in / 2);
+  const isStackTable = table.data.entries.some(
+    (e) => e.soil_stack_size_in !== null
   );
+  const ventMode = isStackTable ? "stack_table" : "dfu_length_table";
+
+  const stackRows = isStackTable
+    ? table.data.entries.filter(
+        (e) =>
+          e.soil_stack_size_in !== null &&
+          Math.abs(e.soil_stack_size_in - input.soil_stack_size_in) <= 1e-6
+      )
+    : table.data.entries;
 
   if (stackRows.length === 0) {
     throw new OutOfRangeInputError(
@@ -320,7 +450,8 @@ export function calculateVentSize(
     .filter(
       (e) =>
         e.max_dfu >= input.total_dfu &&
-        e.max_developed_length_ft >= input.developed_length_ft
+        e.max_developed_length_ft >= input.developed_length_ft &&
+        e.vent_size_in >= minRequiredVentIn - 1e-6
     )
     .sort((a, b) => {
       if (a.vent_size_in !== b.vent_size_in) {
@@ -332,7 +463,7 @@ export function calculateVentSize(
   const match = qualifying[0];
   if (!match) {
     throw new OutOfRangeInputError(
-      `No tabulated vent size handles ${input.total_dfu} DFU at ${input.developed_length_ft} ft developed length on a ${input.soil_stack_size_in}-in stack.`,
+      `No tabulated vent size handles ${input.total_dfu} DFU at ${input.developed_length_ft} ft developed length on a ${input.soil_stack_size_in}-in stack (minimum vent by rule: ${minRequiredVentIn} in).`,
       {
         soil_stack_size_in: input.soil_stack_size_in,
         total_dfu: input.total_dfu,
@@ -347,18 +478,24 @@ export function calculateVentSize(
       max_developed_length_ft: match.max_developed_length_ft,
       max_dfu_at_size: match.max_dfu,
       soil_stack_size_in: input.soil_stack_size_in,
+      vent_mode: ventMode,
+      min_required_vent_in: minRequiredVentIn,
     },
     steps: [
       {
         step: 1,
-        label: "Filter by soil/waste stack diameter",
-        formula: `soil_stack_size_in = ${input.soil_stack_size_in} in`,
+        label: isStackTable
+          ? "Filter by soil/waste stack diameter"
+          : "UPC vent rows (no stack dimension in table)",
+        formula: isStackTable
+          ? `soil_stack_size_in = ${input.soil_stack_size_in} in`
+          : `vent size by DFU + length; drain/stack ${input.soil_stack_size_in} in sets the half-diameter minimum`,
         value: `${stackRows.length} vent entries`,
       },
       {
         step: 2,
-        label: "Apply DFU & developed length limits",
-        formula: `max_dfu >= ${input.total_dfu} AND max_developed_length_ft >= ${input.developed_length_ft}`,
+        label: "Apply DFU, developed length & minimum-size limits",
+        formula: `max_dfu >= ${input.total_dfu} AND max_developed_length_ft >= ${input.developed_length_ft} AND vent >= ${minRequiredVentIn} in`,
         value: `${qualifying.length} qualifying entries`,
       },
       {
@@ -371,6 +508,15 @@ export function calculateVentSize(
     assumptions: [
       `Vent limits read from "${table.title}" (${table.code_ref}).`,
       "Developed length measured along the centerline from connection to open air terminal.",
+      `Minimum vent rule enforced: at least 1-1/4 in and at least half the drain/stack diameter (${minRequiredVentIn} in here), even if the table alone would allow smaller.`,
+      ...(isStackTable
+        ? [
+            "Stack vents and vent stacks only; individual/branch/circuit/relief vents follow the half-drain-diameter rule (IPC Section 906.2), not this table.",
+          ]
+        : [
+            "UPC vent sizing has no soil-stack column; aggregate vent area and the one-third-horizontal-length rule (Sections 904.1-904.2) are not checked here.",
+          ]),
+      ...(table.notes ? [`Table provenance: ${table.notes}`] : []),
     ],
     edition: {
       code_family: table.code_family,
@@ -403,11 +549,15 @@ export interface WsfuCalcInput {
 
 export interface WsfuCalcResult {
   total_wsfu: number;
-  demand_gpm: number;
-  min_pipe_size_in: number;
-  max_gpm_at_size: number;
-  max_velocity_fps: number;
-  material: string;
+  // Null when the loaded code table has no demand curve / pipe-sizing table
+  // in this form (UPC Table 610.4 method; IPC Appendix E friction charts).
+  // Bendline reports the partial result instead of inventing values.
+  demand_gpm: number | null;
+  min_pipe_size_in: number | null;
+  max_gpm_at_size: number | null;
+  max_velocity_fps: number | null;
+  material: string | null;
+  partial: boolean;
 }
 
 export function calculateWsfuSupplySize(
@@ -426,11 +576,7 @@ export function calculateWsfuSupplySize(
     );
   }
 
-  const fixtureMap = new Map(
-    table.data.fixtures
-      .filter((f) => f.supply_type === input.supply_type)
-      .map((f) => [f.fixture_key, f])
-  );
+  const fixtureMap = new Map(table.data.fixtures.map((f) => [f.fixture_key, f]));
 
   let totalWsfu = 0;
   for (const item of input.items) {
@@ -442,106 +588,143 @@ export function calculateWsfuSupplySize(
     const row = fixtureMap.get(item.fixture_key);
     if (!row) {
       throw new OutOfRangeInputError(
-        `Unknown WSFU fixture "${item.fixture_key}" for supply_type "${input.supply_type}".`,
+        `Unknown WSFU fixture "${item.fixture_key}" in ${input.code_family} ${input.edition} wsfu_supply table.`,
         { fixture_key: item.fixture_key, supply_type: input.supply_type }
+      );
+    }
+    // supply_type null = the source table makes no flush distinction for
+    // this fixture; it counts under either supply type.
+    if (row.supply_type && row.supply_type !== input.supply_type) {
+      throw new OutOfRangeInputError(
+        `Fixture "${row.label}" is a ${row.supply_type.replace("_", " ")} fixture and does not belong in a ${input.supply_type.replace("_", " ")} total.`,
+        { fixture_key: item.fixture_key, supply_type: input.supply_type }
+      );
+    }
+    if (row.wsfu === null) {
+      throw new OutOfRangeInputError(
+        `"${row.label}" has no per-fixture WSFU value in ${table.code_ref}. Flushometer-valve water closets and urinals are cumulative by number of valves on the pipe section (UPC Table 610.10), so Bendline will not invent a per-fixture value. Total the remaining fixtures here and apply Table 610.10 separately.`,
+        { fixture_key: row.fixture_key }
       );
     }
     totalWsfu += row.wsfu * item.count;
   }
   totalWsfu = Number(totalWsfu.toFixed(2));
 
-  const curve = table.data.demand_curve
+  const steps: CalcStep[] = [
+    {
+      step: 1,
+      label: "Total WSFU load",
+      formula: `Sum of ${input.items.length} fixture groups (${input.supply_type.replace("_", " ")} system; fixtures with no flush distinction count either way)`,
+      value: `${totalWsfu} WSFU`,
+    },
+  ];
+  const assumptions: string[] = [
+    `WSFU fixture values read from "${table.title}" (${table.code_ref}).`,
+  ];
+
+  // Demand conversion only when the loaded table actually has a curve.
+  const curve = (table.data.demand_curve ?? [])
     .filter((pt) => pt.supply_type === input.supply_type)
     .sort((a, b) => a.max_wsfu - b.max_wsfu);
 
+  let demandGpm: number | null = null;
   if (curve.length === 0) {
-    throw new OutOfRangeInputError(
-      `No WSFU-to-GPM demand curve entries for supply_type "${input.supply_type}".`
+    assumptions.push(
+      input.code_family === "UPC"
+        ? "Partial result: UPC Chapter 6 has no WSFU-to-gpm demand table. Size the supply from Table 610.4 (pressure range x developed length x meter/supply size) using this WSFU total; Bendline does not invent a demand curve or max-gpm values."
+        : "Partial result: no demand curve is loaded for this table, so no gpm conversion is reported."
     );
-  }
-
-  const maxCurveWsfu = curve[curve.length - 1].max_wsfu;
-  if (totalWsfu > maxCurveWsfu) {
-    throw new OutOfRangeInputError(
-      `Total ${totalWsfu} WSFU exceeds demand curve maximum (${maxCurveWsfu} WSFU).`,
-      { total_wsfu: totalWsfu, max_curve_wsfu: maxCurveWsfu }
-    );
-  }
-
-  let demandGpm: number;
-  if (totalWsfu <= curve[0].max_wsfu) {
-    demandGpm = (totalWsfu / curve[0].max_wsfu) * curve[0].gpm;
   } else {
-    let interpolated = curve[curve.length - 1].gpm;
-    for (let i = 1; i < curve.length; i += 1) {
-      const p0 = curve[i - 1];
-      const p1 = curve[i];
-      if (totalWsfu <= p1.max_wsfu) {
-        const ratio =
-          (totalWsfu - p0.max_wsfu) / Math.max(1e-9, p1.max_wsfu - p0.max_wsfu);
-        interpolated = p0.gpm + ratio * (p1.gpm - p0.gpm);
-        break;
-      }
+    const maxCurveWsfu = curve[curve.length - 1].max_wsfu;
+    if (totalWsfu > maxCurveWsfu) {
+      throw new OutOfRangeInputError(
+        `Total ${totalWsfu} WSFU exceeds demand curve maximum (${maxCurveWsfu} WSFU).`,
+        { total_wsfu: totalWsfu, max_curve_wsfu: maxCurveWsfu }
+      );
     }
-    demandGpm = interpolated;
-  }
-  demandGpm = Number(demandGpm.toFixed(2));
-
-  const pipes = table.data.pipe_sizing
-    .filter(
-      (p) => p.material.toLowerCase() === input.material.trim().toLowerCase()
-    )
-    .sort((a, b) => a.pipe_size_in - b.pipe_size_in);
-
-  if (pipes.length === 0) {
-    throw new OutOfRangeInputError(
-      `No water supply pipe sizing entries for material "${input.material}".`,
-      { material: input.material }
+    if (totalWsfu <= curve[0].max_wsfu) {
+      demandGpm = (totalWsfu / curve[0].max_wsfu) * curve[0].gpm;
+    } else {
+      let interpolated = curve[curve.length - 1].gpm;
+      for (let i = 1; i < curve.length; i += 1) {
+        const p0 = curve[i - 1];
+        const p1 = curve[i];
+        if (totalWsfu <= p1.max_wsfu) {
+          const ratio =
+            (totalWsfu - p0.max_wsfu) /
+            Math.max(1e-9, p1.max_wsfu - p0.max_wsfu);
+          interpolated = p0.gpm + ratio * (p1.gpm - p0.gpm);
+          break;
+        }
+      }
+      demandGpm = interpolated;
+    }
+    demandGpm = Number(demandGpm.toFixed(2));
+    steps.push({
+      step: steps.length + 1,
+      label: "Convert WSFU to peak GPM",
+      formula: `Interpolate demand curve at ${totalWsfu} WSFU`,
+      value: `${demandGpm} GPM`,
+    });
+    assumptions.push(
+      "Demand curve columns are predominantly flush-tank vs predominantly flushometer systems; interpolation between printed rows is a calculator convention."
     );
   }
 
-  const chosenPipe = pipes.find((p) => p.max_gpm >= demandGpm);
-  if (!chosenPipe) {
-    const maxCap = pipes[pipes.length - 1].max_gpm;
-    throw new OutOfRangeInputError(
-      `Demand of ${demandGpm} GPM exceeds maximum tabulated capacity (${maxCap} GPM) for ${input.material}.`,
-      { demand_gpm: demandGpm, max_gpm: maxCap }
+  // Pipe size only when the loaded table actually has pipe-sizing rows.
+  const pipeSizing = table.data.pipe_sizing ?? [];
+  let chosenPipe: (typeof pipeSizing)[number] | null = null;
+  if (pipeSizing.length === 0) {
+    assumptions.push(
+      input.code_family === "IPC"
+        ? "Partial result: IPC Appendix E has no pipe-size/max-gpm table — pipe is sized by friction-loss charts plus pressure-loss accounting, and Appendix E is non-mandatory unless adopted. Bendline does not invent max-gpm or velocity values."
+        : "Partial result: no pipe-sizing table is loaded for this code, so no pipe diameter is reported."
+    );
+  } else if (demandGpm !== null) {
+    const pipes = pipeSizing
+      .filter(
+        (pp) => pp.material.toLowerCase() === input.material.trim().toLowerCase()
+      )
+      .sort((a, b) => a.pipe_size_in - b.pipe_size_in);
+    if (pipes.length === 0) {
+      throw new OutOfRangeInputError(
+        `No water supply pipe sizing entries for material "${input.material}".`,
+        { material: input.material }
+      );
+    }
+    chosenPipe = pipes.find((pp) => pp.max_gpm >= demandGpm) ?? null;
+    if (!chosenPipe) {
+      const maxCap = pipes[pipes.length - 1].max_gpm;
+      throw new OutOfRangeInputError(
+        `Demand of ${demandGpm} GPM exceeds maximum tabulated capacity (${maxCap} GPM) for ${input.material}.`,
+        { demand_gpm: demandGpm, max_gpm: maxCap }
+      );
+    }
+    steps.push({
+      step: steps.length + 1,
+      label: "Select water pipe diameter",
+      formula: `Smallest ${chosenPipe.material} size with max_gpm >= ${demandGpm} GPM`,
+      value: `${chosenPipe.pipe_size_in} in (cap ${chosenPipe.max_gpm} GPM @ <= ${chosenPipe.max_velocity_fps} fps)`,
+    });
+    assumptions.push(
+      "Friction loss budget and static elevation adjustments should be verified separately for long risers."
     );
   }
+
+  if (table.notes) assumptions.push(`Table provenance: ${table.notes}`);
 
   return {
     result: {
       total_wsfu: totalWsfu,
       demand_gpm: demandGpm,
-      min_pipe_size_in: chosenPipe.pipe_size_in,
-      max_gpm_at_size: chosenPipe.max_gpm,
-      max_velocity_fps: chosenPipe.max_velocity_fps,
-      material: chosenPipe.material,
+      min_pipe_size_in: chosenPipe?.pipe_size_in ?? null,
+      max_gpm_at_size: chosenPipe?.max_gpm ?? null,
+      max_velocity_fps: chosenPipe?.max_velocity_fps ?? null,
+      material: chosenPipe?.material ?? null,
+      partial: demandGpm === null || chosenPipe === null,
     },
-    steps: [
-      {
-        step: 1,
-        label: "Total WSFU load",
-        formula: `Sum of ${input.items.length} fixture groups (${input.supply_type})`,
-        value: `${totalWsfu} WSFU`,
-      },
-      {
-        step: 2,
-        label: "Convert WSFU to peak GPM",
-        formula: `Interpolate demand curve at ${totalWsfu} WSFU`,
-        value: `${demandGpm} GPM`,
-      },
-      {
-        step: 3,
-        label: "Select water pipe diameter",
-        formula: `Smallest ${chosenPipe.material} size with max_gpm >= ${demandGpm} GPM`,
-        value: `${chosenPipe.pipe_size_in} in (cap ${chosenPipe.max_gpm} GPM @ <= ${chosenPipe.max_velocity_fps} fps)`,
-      },
-    ],
-    assumptions: [
-      `WSFU weights, demand curve, and velocity limits read from "${table.title}" (${table.code_ref}).`,
-      "Friction loss budget and static elevation adjustments should be verified separately for long risers.",
-    ],
+    steps,
+    assumptions,
     edition: {
       code_family: table.code_family,
       edition: table.edition,
@@ -561,6 +744,10 @@ export interface GasCalcInput {
   edition: string;
   total_btuh: number;
   developed_length_ft: number;
+  // Local gas heating value override. The table default is a convention
+  // (IFGC Appendix A example / CA handout conversion), not a code constant;
+  // the serving gas supplier's value governs.
+  heating_value_btu_per_cf?: number;
 }
 
 export interface GasCalcResult {
@@ -570,6 +757,9 @@ export interface GasCalcResult {
   max_cfh_at_size: number;
   gas_type: string;
   material: string;
+  heating_value_btu_per_cf: number;
+  inlet_pressure_note: string | null;
+  specific_gravity: number | null;
 }
 
 export function calculateGasPipeSize(
@@ -596,9 +786,14 @@ export function calculateGasPipeSize(
     );
   }
 
-  const requiredCfh = Number(
-    (input.total_btuh / table.data.heating_value_btu_per_cf).toFixed(2)
-  );
+  const heatingValue =
+    input.heating_value_btu_per_cf ?? table.data.heating_value_btu_per_cf;
+  if (!Number.isFinite(heatingValue) || heatingValue <= 0) {
+    throw new OutOfRangeInputError(
+      `heating_value_btu_per_cf must be positive (received ${heatingValue}).`
+    );
+  }
+  const requiredCfh = Number((input.total_btuh / heatingValue).toFixed(2));
 
   const uniqueLengths = Array.from(
     new Set(table.data.entries.map((e) => e.length_ft))
@@ -636,12 +831,19 @@ export function calculateGasPipeSize(
       max_cfh_at_size: match.max_cfh,
       gas_type: table.data.gas_type,
       material: table.data.material,
+      heating_value_btu_per_cf: heatingValue,
+      inlet_pressure_note:
+        table.data.inlet_pressure_note ??
+        (table.data.inlet_pressure_inwc != null
+          ? `${table.data.inlet_pressure_inwc} in. w.c. inlet`
+          : null),
+      specific_gravity: table.data.specific_gravity ?? null,
     },
     steps: [
       {
         step: 1,
         label: "Convert BTU/h demand to CFH",
-        formula: `${input.total_btuh} BTU/h / ${table.data.heating_value_btu_per_cf} BTU/cf`,
+        formula: `${input.total_btuh} BTU/h / ${heatingValue} BTU/cf`,
         value: `${requiredCfh} CFH`,
       },
       {
@@ -659,7 +861,9 @@ export function calculateGasPipeSize(
     ],
     assumptions: [
       `Gas table data read from "${table.title}" (${table.code_ref}).`,
-      `Assumes ${table.data.gas_type}, ${table.data.inlet_pressure_inwc} in. w.c. inlet, ${table.data.pressure_drop_inwc} in. w.c. drop, ${table.data.material}.`,
+      `Table basis: ${table.data.gas_type}, inlet ${table.data.inlet_pressure_note ?? (table.data.inlet_pressure_inwc != null ? `${table.data.inlet_pressure_inwc} in. w.c.` : "as tabulated")}, ${table.data.pressure_drop_inwc} in. w.c. pressure drop, ${table.data.material}${table.data.specific_gravity != null ? `, specific gravity ${table.data.specific_gravity}` : ""}. Other pressure/material/propane cases are separate tables and are not covered here.`,
+      `Heating value ${heatingValue} Btu/cf is a local conversion assumption, not a code constant — use the serving gas supplier's value. Longest-length vs branch-length method and altitude adjustment are not checked here.`,
+      ...(table.notes ? [`Table provenance: ${table.notes}`] : []),
     ],
     edition: {
       code_family: table.code_family,

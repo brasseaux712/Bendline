@@ -20,25 +20,62 @@
   </p>
 </div>
 
-> **Disclaimer**: **Not affiliated with any code body, exam vendor, or state board.** All questions, code-navigation outlines, calculations, and isometric drawing exercises are independently authored original material. Always verify code requirements against your legally adopted edition and official licensing bulletin.
+> **Disclaimer**: **Not affiliated with any code body, exam vendor (including PSI), or state board (including Washington L&I).** All questions, code-navigation outlines, calculations, and isometric drawing exercises are independently authored original material. Always verify code requirements against your legally adopted edition and official licensing bulletin.
 
 ---
 
 ## Core Capabilities
 
-Bendline is designed around real journeyman licensing constraints across **Texas (`IPC 2021` · TSBPE, closed book)**, **California (`UPC 2024` · PSI, closed book)**, and **Colorado (`IPC 2021` · PSI, open book)**, with waitlist capture for additional jurisdictions:
+Bendline is designed around real journeyman licensing constraints across **Texas (`IPC 2021` · TSBPE, closed book)**, **California (`2025 CPC (2024 UPC)` · PSI, closed book)**, **Colorado (`IPC 2021` · PSI, open book)**, and **Washington PL01 (`UPC 2015` + WA amendments · PSI, closed book, 3 parts at 70% each)** — WA amendment-specific question coverage is in progress (COULD NOT CONFIRM); the WA diagnostic draws on UPC-family questions, not verified WA amendments. Waitlist capture covers additional jurisdictions:
 
 | Module | Route(s) | Highlights |
 | --- | --- | --- |
 | **Adaptive Practice & SRS** | [`/practice`](src/app/practice/page.tsx) | SM-2 scheduler (`daily_12`, `topic_drill`, `weak_spots`, `missed_review`), servable-item gate, resumable sessions, server-enforced free-tier daily cap (`12/day`). |
 | **Timed State Blueprint Mocks** | [`/mock`](src/app/mock/page.tsx) | State-accurate question count, weighted topic distribution, server-authoritative countdown, navigator/flag grid, offline answer persistence, and post-submit readiness breakdown. |
 | **Isometric Pipe-Drawing Lab** | [`/draw`](src/app/draw/page.tsx), [`/draw/admin`](src/app/draw/admin/page.tsx) | SVG 3-axis isometric grid (`30°`, `150°`, vertical) supporting pointer/touch, keyboard-only axes (`Arrow` / `Shift+Arrow` / `Enter`), accessible list builder, offline drafts, and deterministic `drawing_rules` grading. |
-| **Deterministic Sizing Tools** | [`/tools`](src/app/tools/page.tsx) | Pure TypeScript calculators (DFU, drain sizing, vent sizing with developed length, WSFU, gas pipe sizing) backed by DB `code_tables`, plus randomized practice drills and offline step-by-step reveal. |
-| **Open-Book Navigation Trainer** | [`/navigate`](src/app/navigate/page.tsx) | Enabled only when `jurisdictions.open_book = true` (e.g., Colorado; gated out for Texas/California). Tracks lookup speed (excluding backgrounded tab time), first-try accuracy, and tabbing guidance. |
+| **Deterministic Sizing Tools** | [`/tools`](src/app/tools/page.tsx) | Pure TypeScript calculators (DFU, drain sizing, vent sizing with developed length, WSFU, gas pipe sizing) backed by seeded `code_tables` data (see Calculator Code Tables below), plus randomized practice drills and offline step-by-step reveal. |
+| **Open-Book Navigation Trainer** | [`/navigate`](src/app/navigate/page.tsx) | Enabled only when `jurisdictions.open_book = true` (e.g., Colorado; gated out for Texas/California/Washington). Tracks lookup speed (excluding backgrounded tab time), first-try accuracy, and tabbing guidance. |
 | **Grounded AI Mistake Explainer** | [`/api/ai/explain`](src/app/api/ai/explain/route.ts), [`evals/`](evals/runner.ts) | Strict Zod JSON output (`{why_wrong, why_right, where_to_look, tip, followup_topic, error_type}`) using only curated seeds & paraphrased chunks, rate-limited & benchmarked by a 100-case CI eval suite. |
-| **Readiness Bento & Accuracy Ledger** | [`/progress`](src/app/progress/page.tsx), [`/accuracy`](src/app/accuracy/page.tsx) | Readiness stays `null` until `15` questions are answered per topic across all 10 domains; displays mistake profile CTAs, lookup medians, drawing scores, and public licensed-review metrics. |
+| **Readiness Bento & Accuracy Ledger** | [`/progress`](src/app/progress/page.tsx), [`/accuracy`](src/app/accuracy/page.tsx) | Readiness stays `null` until `15` verified correct answers per topic across all 10 domains; displays mistake profile CTAs, lookup medians, drawing scores, and public licensed-review metrics. |
 | **Licensed Reviewer Studio** | [`/admin/review`](src/app/admin/review/page.tsx) | Side-by-side 8-criteria review rubric with hard quality gates (`key_accuracy`, `distractors`, `edition_fit >= 4`, `calc_independently_verified`), reviewer role management, and RFC-4180 CSV export. |
 | **Billing, Offline Sync & Privacy** | [`/account`](src/app/account/page.tsx), [`/legal/terms`](src/app/legal/terms/page.tsx), [`/legal/privacy`](src/app/legal/privacy/page.tsx) | Stripe Checkout & Customer Portal (`free`, `3-Month Exam Pass`, `Monthly Pro`) with env-based Price IDs, idempotent webhooks, 3-day failed-payment grace period, JSON data export, confirmed account deletion, and atomic Dexie + Serwist offline outbox replay. |
+
+
+### Calculator Code Tables
+
+Calculator values are data, never constants in calculator logic. The 14 seeded
+records live in `src/lib/calc/code-tables.seed.json` (single source of truth,
+generated by `scripts/generate-code-tables-seed.mjs`) and in Supabase via
+migration `20261120000015_code_tables_seed.sql`, generated from the same seed
+so the two cannot drift. `/api/calc/tables` serves DB rows when present and
+falls back to the bundled seed (`source: "bundled-seed"`) when Supabase is
+unconfigured or empty, so local-preview calculators run. TX/CO share IPC 2021;
+CA is keyed UPC 2024 and displayed as 2025 CPC (2024 UPC); WA is UPC 2015 + WA
+amendments. Each record carries `verified_at` and provenance notes with a
+confidence label: **Verified** = read on the official code text/handout,
+**Likely** = reproduction cross-checked against a second source (UPC/CPC text
+is paywalled; a human pass through the official viewer would upgrade these).
+
+Honest limits, by design:
+
+- **WSFU is partial.** UPC sizes supply via Table 610.4 (pressure × length ×
+  meter), and IPC Appendix E sizes pipe by friction-loss charts — neither is
+  a demand-curve/max-gpm table. Bendline totals WSFU (and converts to gpm for
+  IPC Appendix E) and reports the rest as null rather than inventing values.
+  Flushometer WC/urinal WSFU is cumulative (UPC Table 610.10), not
+  per-fixture, and is refused with an explanation.
+- **No WA gas table.** UPC Chapter 12 is not adopted in Washington
+  (WAC 51-56-003) and gas is not on the WA PL01 exam, so the WA gas tab says
+  so instead of reporting missing data. CO gas (IFGC 2021 Table 402.4(2)) is
+  labeled field reference — the CO PSI exam has no fuel-gas content area.
+- **Note limits are surfaced, not silently dropped.** Table 703.2 water-closet
+  caps and vertical length limits, IPC branch-interval stack columns, and
+  vent minimums (≥1-1/4 in, ≥½ drain diameter) are enforced or named in
+  calculator assumptions where the schema cannot hold them.
+- **Colorado edition warning:** CO adopted the 2024 IPC/IFGC effective
+  2026-08-14 and PSI exams moved to the 2024 IPC/IRC from 2026-11-01 (2021
+  books on request until 2027-02-01). The CO track still says IPC 2021 — it
+  is expiring and needs a deliberate edition update, not a silent relabel.
 
 ---
 

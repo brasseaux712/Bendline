@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Bendline — Journeyman Plumber Licensing Prep",
   description:
-    "Offline-capable PWA for journeyman plumber licensing exam prep with jurisdiction-specific code drills and an isometric pipe-drawing lab.",
+    "Offline-capable PWA for journeyman plumber licensing exam prep in Texas, California, Colorado, and Washington (PL01, amendment coverage in progress), with jurisdiction-specific code drills and an isometric pipe-drawing lab.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import type { CodeFamily } from "@/lib/domain/types";
+
+export { formatEditionLabel } from "@/lib/domain/types";
 import {
   InvalidCodeTableSchemaError,
   MissingCodeTableError,
@@ -17,15 +19,26 @@ export const CODE_TABLE_KEYS = [
 
 export type CodeTableKey = (typeof CODE_TABLE_KEYS)[number];
 
+// Schemas mirror the source code tables, including their gaps: a null means
+// the code prints no fixed value there (e.g. IPC floor sink DFU per Note h,
+// UPC flushometer WSFU per cumulative Table 610.10, UPC vent rows with no
+// soil-stack dimension). Calculators must handle nulls explicitly and never
+// treat them as 0. Extra source fields (occupancy, min branch size, cold/hot
+// WSFU splits, table notes) are preserved rather than stripped.
+
 export const dfuFixturesTableSchema = z.object({
   fixtures: z
     .array(
       z.object({
         fixture_key: z.string().min(1),
         label: z.string().min(1),
-        dfu: z.number().positive(),
-        min_trap_in: z.number().positive(),
-        occupancy: z.enum(["private", "public", "any"]).optional(),
+        // 0 is a printed code value (emergency floor drain); null = no fixed
+        // DFU in the table (sized by footnote / connected load).
+        dfu: z.number().nonnegative().nullable(),
+        min_trap_in: z.number().positive().nullable(),
+        occupancy: z.string().min(1).nullable().optional(),
+        dfu_note: z.string().nullable().optional(),
+        min_trap_note: z.string().nullable().optional(),
       })
     )
     .min(1),
@@ -36,13 +49,18 @@ export const drainSizingTableSchema = z.object({
     .array(
       z.object({
         pipe_size_in: z.number().positive(),
-        slope_in_per_ft: z.number().min(0),
+        // Null = source table is not slope-keyed for this system kind
+        // (IPC horizontal fixture branches/stacks; UPC vertical stacks).
+        slope_in_per_ft: z.number().min(0).nullable(),
         max_dfu: z.number().positive(),
         system_kind: z.enum([
           "horizontal_branch",
           "building_drain",
           "vertical_stack",
         ]),
+        // IPC Table 710.1(2) stack columns: one branch interval,
+        // <=3 branch intervals, >3 branch intervals.
+        branch_interval_basis: z.string().min(1).nullable().optional(),
       })
     )
     .min(1),
@@ -52,7 +70,9 @@ export const ventSizingTableSchema = z.object({
   entries: z
     .array(
       z.object({
-        soil_stack_size_in: z.number().positive(),
+        // Null = UPC mode: Table 703.2 vent rows key on vent size, DFU and
+        // length only; there is no soil-stack dimension.
+        soil_stack_size_in: z.number().positive().nullable(),
         max_dfu: z.number().positive(),
         vent_size_in: z.number().positive(),
         max_developed_length_ft: z.number().positive(),
@@ -67,11 +87,24 @@ export const wsfuSupplyTableSchema = z.object({
       z.object({
         fixture_key: z.string().min(1),
         label: z.string().min(1),
-        wsfu: z.number().positive(),
-        supply_type: z.enum(["flush_tank", "flushometer"]),
+        // Null = no per-fixture value (UPC flushometer WC/urinal are
+        // cumulative per pipe section, Table 610.10).
+        wsfu: z.number().nonnegative().nullable(),
+        // Null = source table makes no flush-tank/flushometer distinction
+        // for this fixture; it counts under either supply type.
+        supply_type: z.enum(["flush_tank", "flushometer"]).nullable().optional(),
+        occupancy: z.string().min(1).nullable().optional(),
+        min_branch_in: z.number().positive().nullable().optional(),
+        supply_control: z.string().nullable().optional(),
+        wsfu_cold: z.number().nonnegative().nullable().optional(),
+        wsfu_hot: z.number().nonnegative().nullable().optional(),
+        wsfu_total: z.number().nonnegative().nullable().optional(),
       })
     )
     .min(1),
+  // Null/empty = the code has no WSFU->gpm demand table in this form
+  // (UPC sizes via Table 610.4; IPC Appendix E pipe sizing is friction
+  // charts). Calculator reports a partial result instead of inventing one.
   demand_curve: z
     .array(
       z.object({
@@ -80,7 +113,8 @@ export const wsfuSupplyTableSchema = z.object({
         supply_type: z.enum(["flush_tank", "flushometer"]),
       })
     )
-    .min(1),
+    .nullable()
+    .optional(),
   pipe_sizing: z
     .array(
       z.object({
@@ -90,15 +124,20 @@ export const wsfuSupplyTableSchema = z.object({
         max_velocity_fps: z.number().positive(),
       })
     )
-    .min(1),
+    .nullable()
+    .optional(),
 });
 
 export const gasPipeSizingTableSchema = z.object({
   gas_type: z.string().min(1),
   heating_value_btu_per_cf: z.number().positive(),
-  inlet_pressure_inwc: z.number().positive(),
+  // Null when the table heading states a range ("less than 2 psi") rather
+  // than a single in. w.c. value; see inlet_pressure_note.
+  inlet_pressure_inwc: z.number().positive().nullable().optional(),
+  inlet_pressure_note: z.string().nullable().optional(),
   pressure_drop_inwc: z.number().positive(),
   material: z.string().min(1),
+  specific_gravity: z.number().positive().nullable().optional(),
   entries: z
     .array(
       z.object({
@@ -142,6 +181,8 @@ export interface CodeTableRecord<K extends CodeTableKey = CodeTableKey> {
   code_ref: string;
   data: CodeTableDataMap[K];
   verified_at?: string | null;
+  // Provenance: confidence (Verified/Likely), source basis, known limits.
+  notes?: string | null;
 }
 
 export interface CalcStep {
@@ -246,3 +287,4 @@ export function createCodeTableStore(
     },
   };
 }
+

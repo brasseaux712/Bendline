@@ -34,6 +34,7 @@ import {
   calculateVentSize,
   calculateWsfuSupplySize,
   createCodeTableStore,
+  formatEditionLabel,
   generateCalcPracticeQuestion,
   gradeCalcPracticeAnswer,
 } from "@/lib/calc";
@@ -54,7 +55,9 @@ export function ToolsWorkspace() {
   const [subMode, setSubMode] = useState<"calculator" | "practice">("calculator");
 
   const [tables, setTables] = useState<CodeTableRecord[]>([]);
-  const [syncSource, setSyncSource] = useState<"cache" | "db" | "offline">("cache");
+  const [syncSource, setSyncSource] = useState<
+    "cache" | "db" | "offline" | "bundled"
+  >("cache");
 
   // Import verified table JSON drawer
   const [showImport, setShowImport] = useState<boolean>(false);
@@ -84,6 +87,11 @@ export function ToolsWorkspace() {
   const [wsfuCounts, setWsfuCounts] = useState<Record<string, number>>({});
   const [gasBtuh, setGasBtuh] = useState<string>("120000");
   const [gasLengthFt, setGasLengthFt] = useState<string>("40");
+  // Empty = use the loaded table's heating-value default.
+  const [gasHeatingValue, setGasHeatingValue] = useState<string>("");
+  const [drainBranchBasis, setDrainBranchBasis] = useState<string>(
+    "stack_greater_than_three_branch_intervals"
+  );
 
   // Output & step-by-step reveal state
   const [calcOutput, setCalcOutput] = useState<CalcOutput<unknown> | null>(null);
@@ -130,7 +138,7 @@ export function ToolsWorkspace() {
           };
           if (active && data.tables && data.tables.length > 0) {
             setTables(data.tables);
-            setSyncSource("db");
+            setSyncSource(data.source === "bundled-seed" ? "bundled" : "db");
             if (db) {
               await db.codeTables.bulkPut(
                 data.tables.map((t) => ({
@@ -153,6 +161,14 @@ export function ToolsWorkspace() {
   }, [activeJurisdiction.code_family, activeJurisdiction.edition]);
 
   const store = useMemo(() => createCodeTableStore(tables), [tables]);
+
+  const editionLabel = formatEditionLabel(
+    activeJurisdiction.code_family,
+    activeJurisdiction.edition,
+    activeJurisdiction.state
+  );
+  const isWaGas = activeJurisdiction.state === "WA" && activeCalc === "gas";
+  const isCoGas = activeJurisdiction.state === "CO" && activeCalc === "gas";
 
   const activeTableKey =
     CALC_TABS.find((t) => t.id === activeCalc)?.tableKey ?? "dfu_fixtures";
@@ -191,9 +207,40 @@ export function ToolsWorkspace() {
   const availableWsfuMaterials = useMemo(() => {
     if (!activeWsfuTable) return [];
     return Array.from(
-      new Set(activeWsfuTable.pipe_sizing.map((p) => p.material))
+      new Set((activeWsfuTable.pipe_sizing ?? []).map((p) => p.material))
     );
   }, [activeWsfuTable]);
+
+  const activeGasTable = useMemo(() => {
+    try {
+      return store.getTable(
+        activeJurisdiction.code_family,
+        activeJurisdiction.edition,
+        "gas_pipe_sizing"
+      ).data;
+    } catch {
+      return null;
+    }
+  }, [activeJurisdiction.code_family, activeJurisdiction.edition, store]);
+
+  const drainBranchBases = useMemo(() => {
+    try {
+      const entries = store.getTable(
+        activeJurisdiction.code_family,
+        activeJurisdiction.edition,
+        "drain_sizing"
+      ).data.entries;
+      return Array.from(
+        new Set(
+          entries
+            .map((e) => e.branch_interval_basis)
+            .filter((b): b is string => typeof b === "string" && b.length > 0)
+        )
+      );
+    } catch {
+      return [];
+    }
+  }, [activeJurisdiction.code_family, activeJurisdiction.edition, store]);
 
   useEffect(() => {
     if (availableWsfuMaterials.length > 0 && !wsfuMaterial) {
@@ -202,6 +249,13 @@ export function ToolsWorkspace() {
   }, [availableWsfuMaterials, wsfuMaterial]);
 
   const runCalculation = useCallback(() => {
+    if (isWaGas) {
+      setCalcOutput(null);
+      setCalcError(
+        "Gas sizing is not part of the WA PL01 track: UPC Chapter 12 is not adopted in Washington (WAC 51-56-003) and gas is not on the PL01 exam, so Bendline does not seed a WA gas table."
+      );
+      return;
+    }
     setCalcError(null);
     setCalcOutput(null);
     setRevealedSteps(0);
@@ -228,6 +282,9 @@ export function ToolsWorkspace() {
             total_dfu: Number(drainDfu),
             slope_in_per_ft: Number(drainSlope),
             system_kind: drainKind,
+            ...(drainKind === "vertical_stack" && drainBranchBases.length > 0
+              ? { branch_interval_basis: drainBranchBasis }
+              : {}),
           },
           store
         );
@@ -263,6 +320,9 @@ export function ToolsWorkspace() {
             edition: activeJurisdiction.edition,
             total_btuh: Number(gasBtuh),
             developed_length_ft: Number(gasLengthFt),
+            ...(gasHeatingValue.trim()
+              ? { heating_value_btu_per_cf: Number(gasHeatingValue) }
+              : {}),
           },
           store
         );
@@ -288,11 +348,15 @@ export function ToolsWorkspace() {
     activeJurisdiction.edition,
     availableWsfuMaterials,
     dfuCounts,
+    drainBranchBasis,
+    drainBranchBases.length,
     drainDfu,
     drainKind,
     drainSlope,
     gasBtuh,
+    gasHeatingValue,
     gasLengthFt,
+    isWaGas,
     store,
     ventDevLength,
     ventDfu,
@@ -303,6 +367,13 @@ export function ToolsWorkspace() {
   ]);
 
   function handleGeneratePractice() {
+    if (isWaGas) {
+      setPracticeQ(null);
+      setCalcError(
+        "No WA gas practice questions: UPC Chapter 12 is not adopted in Washington (WAC 51-56-003) and gas is not on the PL01 exam."
+      );
+      return;
+    }
     setCalcError(null);
     setPracticeSelected(null);
     setPracticeGrade(null);
@@ -387,7 +458,7 @@ export function ToolsWorkspace() {
     ]);
     setImportMessage({
       ok: true,
-      text: `Cached verified "${importKey}" table offline for ${activeJurisdiction.code_family} ${activeJurisdiction.edition}.`,
+      text: `Cached verified "${importKey}" table offline for ${editionLabel}.`,
     });
     setCalcError(null);
   }
@@ -397,8 +468,7 @@ export function ToolsWorkspace() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="text-caption uppercase tracking-wider text-accent">
-            Deterministic Sizing Tools · {activeJurisdiction.code_family}{" "}
-            {activeJurisdiction.edition}
+            Deterministic Sizing Tools · {editionLabel}
           </span>
           <h1 className="text-h1 text-ink">Plumbing Code Calculators</h1>
         </div>
@@ -421,9 +491,11 @@ export function ToolsWorkspace() {
             )}
             {syncSource === "db"
               ? "Verified DB tables"
-              : syncSource === "offline"
-                ? "Offline Dexie cache"
-                : "Local offline cache"}
+              : syncSource === "bundled"
+                ? "Bundled verified seed tables"
+                : syncSource === "offline"
+                  ? "Offline Dexie cache"
+                  : "Local offline cache"}
           </span>
 
           <button
@@ -511,8 +583,7 @@ export function ToolsWorkspace() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-h3 text-ink">
-              Import Verified {activeJurisdiction.code_family}{" "}
-              {activeJurisdiction.edition} Table into Offline Dexie Store
+              Import Verified {editionLabel} Table into Offline Dexie Store
             </h2>
             <span className="text-caption text-muted">
               Stored locally; never hardcoded
@@ -601,8 +672,7 @@ export function ToolsWorkspace() {
         </form>
       )}
 
-      {/* Loud missing DB table notice */}
-      {!activeTableAvailable && (
+      {isWaGas && (
         <div
           role="alert"
           className="bento-card flex items-start gap-3 border-primary/70 bg-primary/10"
@@ -614,8 +684,46 @@ export function ToolsWorkspace() {
           />
           <div className="space-y-1 text-sm">
             <p className="font-semibold text-ink">
-              Missing verified DB table: <code className="font-mono">{activeTableKey}</code> ({activeJurisdiction.code_family}{" "}
-              {activeJurisdiction.edition})
+              Gas sizing is not part of the WA PL01 track
+            </p>
+            <p className="text-muted">
+              UPC Chapter 12 is not adopted in Washington (WAC 51-56-003) and
+              gas is not on the PL01 exam, so Bendline deliberately does not
+              seed a WA gas table. This is not a missing-data error.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {isCoGas && (
+        <div className="bento-card flex items-start gap-3 border-border/70 bg-bg/60">
+          <AlertTriangle
+            className="mt-0.5 h-5 w-5 shrink-0 text-accent"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <p className="text-sm text-muted">
+            <span className="font-semibold text-ink">Field reference only:</span>{" "}
+            the Colorado PSI exam has no fuel-gas content area. This calculator
+            uses IFGC 2021 Table 402.4(2) for reference, not CO exam prep.
+          </p>
+        </div>
+      )}
+
+      {/* Loud missing DB table notice */}
+      {!activeTableAvailable && !isWaGas && (
+        <div
+          role="alert"
+          className="bento-card flex items-start gap-3 border-primary/70 bg-primary/10"
+        >
+          <AlertTriangle
+            className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <div className="space-y-1 text-sm">
+            <p className="font-semibold text-ink">
+              Missing verified DB table: <code className="font-mono">{activeTableKey}</code> ({editionLabel})
             </p>
             <p className="text-muted">
               Bendline never hardcodes or invents code-book constants. Populate{" "}
@@ -651,7 +759,7 @@ export function ToolsWorkspace() {
                       >
                         {fx.label}{" "}
                         <span className="font-mono text-caption text-muted">
-                          ({fx.dfu} DFU)
+                          ({fx.dfu === null ? "no fixed DFU" : `${fx.dfu} DFU`})
                         </span>
                       </label>
                       <input
@@ -698,6 +806,33 @@ export function ToolsWorkspace() {
                     <option value="vertical_stack">Vertical stack</option>
                   </select>
                 </div>
+                {drainKind === "vertical_stack" &&
+                  drainBranchBases.length > 0 && (
+                    <div className="space-y-1">
+                      <label
+                        htmlFor="drain-branch-basis"
+                        className="block text-sm font-medium text-ink"
+                      >
+                        Branch intervals (IPC Table 710.1(2) column)
+                      </label>
+                      <select
+                        id="drain-branch-basis"
+                        value={drainBranchBasis}
+                        onChange={(e) => setDrainBranchBasis(e.target.value)}
+                        className="min-h-12 w-full rounded-xl border border-border bg-elevated px-3 text-base text-ink"
+                      >
+                        {drainBranchBases.map((b) => (
+                          <option key={b} value={b}>
+                            {b.replaceAll("_", " ")}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-caption text-muted">
+                        Stack capacity depends on this column; default is the
+                        total-stack-load column (&gt;3 branch intervals).
+                      </p>
+                    </div>
+                  )}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label htmlFor="drain-dfu" className="block text-sm font-medium text-ink">
@@ -812,7 +947,9 @@ export function ToolsWorkspace() {
                       className="min-h-12 w-full rounded-xl border border-border bg-elevated px-3 text-sm text-ink"
                     >
                       {availableWsfuMaterials.length === 0 ? (
-                        <option value="">Load wsfu_supply table</option>
+                        <option value="">
+                          Not tabulated for this code (partial result)
+                        </option>
                       ) : (
                         availableWsfuMaterials.map((m) => (
                           <option key={m} value={m}>
@@ -826,7 +963,9 @@ export function ToolsWorkspace() {
 
                 <div className="space-y-2">
                   {(activeWsfuTable?.fixtures ?? [])
-                    .filter((f) => f.supply_type === wsfuSupplyType)
+                    .filter(
+                      (f) => !f.supply_type || f.supply_type === wsfuSupplyType
+                    )
                     .map((fx) => (
                       <div
                         key={fx.fixture_key}
@@ -838,7 +977,11 @@ export function ToolsWorkspace() {
                         >
                           {fx.label}{" "}
                           <span className="font-mono text-caption text-muted">
-                            ({fx.wsfu} WSFU)
+                            (
+                            {fx.wsfu === null
+                              ? "Table 610.10 cumulative — no per-fixture value"
+                              : `${fx.wsfu} WSFU`}
+                            )
                           </span>
                         </label>
                         <input
@@ -891,6 +1034,36 @@ export function ToolsWorkspace() {
                     className="min-h-12 w-full rounded-xl border border-border bg-elevated px-3 font-mono text-base tabular-nums text-ink"
                   />
                 </div>
+                <div className="space-y-1 sm:col-span-2">
+                  <label htmlFor="gas-heating" className="block text-sm font-medium text-ink">
+                    Heating value (BTU/cf)
+                  </label>
+                  <input
+                    id="gas-heating"
+                    type="number"
+                    min={1}
+                    step="any"
+                    value={gasHeatingValue}
+                    placeholder={
+                      activeGasTable
+                        ? String(activeGasTable.heating_value_btu_per_cf)
+                        : "Table default"
+                    }
+                    onChange={(e) => setGasHeatingValue(e.target.value)}
+                    className="min-h-12 w-full rounded-xl border border-border bg-elevated px-3 font-mono text-base tabular-nums text-ink"
+                  />
+                  <p className="text-caption text-muted">
+                    Local conversion assumption, not a code constant — use your
+                    gas supplier&apos;s value. Blank uses the table default
+                    {activeGasTable
+                      ? ` (${activeGasTable.heating_value_btu_per_cf} BTU/cf)`
+                      : ""}
+                    .
+                    {activeGasTable?.inlet_pressure_note
+                      ? ` Table basis: inlet ${activeGasTable.inlet_pressure_note.toLowerCase()}, ${activeGasTable.pressure_drop_inwc} in. w.c. drop.`
+                      : ""}
+                  </p>
+                </div>
               </div>
             )}
 
@@ -910,7 +1083,12 @@ export function ToolsWorkspace() {
               <h2 className="text-h3 text-ink">Deterministic Output</h2>
               {calcOutput && (
                 <span className="font-mono text-caption text-accent">
-                  {calcOutput.edition.code_family} {calcOutput.edition.edition} ·{" "}
+                  {formatEditionLabel(
+                    calcOutput.edition.code_family,
+                    calcOutput.edition.edition,
+                    activeJurisdiction.state
+                  )}{" "}
+                  ·{" "}
                   {calcOutput.edition.code_ref} · v{calcOutput.edition.calc_version}
                 </span>
               )}
@@ -933,6 +1111,17 @@ export function ToolsWorkspace() {
 
             {calcOutput && (
               <div className="space-y-4">
+                {(calcOutput.result as { partial?: boolean }).partial && (
+                  <div
+                    role="status"
+                    className="rounded-xl border border-primary/60 bg-primary/10 p-4 text-sm text-ink"
+                  >
+                    Partial result: this code does not tabulate every step of
+                    this calculation in Bendline&apos;s table form, so the
+                    missing values are reported as null rather than invented.
+                    See Assumptions for the code method to finish sizing.
+                  </div>
+                )}
                 <div className="rounded-xl border border-success/50 bg-success/10 p-4">
                   <span className="text-caption uppercase tracking-wider text-success">
                     Result

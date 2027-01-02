@@ -1,5 +1,21 @@
 export type CodeFamily = "IPC" | "UPC";
 
+/**
+ * User-facing edition label. California's book is the 2025 CPC, which adopts
+ * the 2024 UPC; the DB edition key stays "2024". Showing a CA user only
+ * "UPC 2024" reads as the wrong book.
+ */
+export function formatEditionLabel(
+  codeFamily: string,
+  edition: string,
+  state?: string | null
+): string {
+  if (state === "CA" && codeFamily === "UPC" && edition === "2024") {
+    return "2025 CPC (2024 UPC)";
+  }
+  return `${codeFamily} ${edition}`;
+}
+
 export type LicenseLevel = "journeyman" | "master" | "apprentice" | "contractor";
 
 export type UserRole = "user" | "reviewer" | "admin";

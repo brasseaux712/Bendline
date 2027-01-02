@@ -261,7 +261,10 @@ describe("Stripe billing, 3-day grace, webhooks, and offline transactional outbo
       store
     );
     const recoveredSub = await store.getSubscriptionByUserId(userId);
-    const recoveredEnt = resolveEntitlement(recoveredSub);
+    const recoveredEnt = resolveEntitlement(
+      recoveredSub,
+      new Date((failT0Sec + 36 * 3600) * 1000).toISOString()
+    );
     expect(recoveredEnt.hasProAccess).toBe(true);
     expect(recoveredEnt.inGracePeriod).toBe(false);
     expect(recoveredSub?.status).toBe("active");

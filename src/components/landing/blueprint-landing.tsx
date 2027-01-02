@@ -13,6 +13,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { ThemeToggleButton } from "@/components/shell/theme-toggle";
+import { formatEditionLabel } from "@/lib/domain/types";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
 
 const FAQ_ITEMS = [
@@ -28,7 +29,7 @@ const FAQ_ITEMS = [
   {
     question: "Can I start a diagnostic offline on the job site?",
     answer:
-      "Yes. Your authenticated session, active jurisdiction pack, calculators, and drawing drafts save locally on your device and sync automatically the moment you have signal.",
+      "Yes, after you have loaded Bendline once while online. Your authenticated session, active jurisdiction pack, calculators, and drawing drafts save locally on your device and sync automatically the moment you have signal.",
   },
 ] as const;
 
@@ -184,8 +185,8 @@ export function BlueprintLanding() {
               <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-secondary">
                 Drills matched to your state&apos;s adopted code edition,
                 pipe-sizing math that shows its work, and an isometric drawing
-                lab. All of it runs offline, on the job site or at the kitchen
-                table.
+                lab. It runs offline after your first load, on the job site or at
+                the kitchen table.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -249,7 +250,7 @@ export function BlueprintLanding() {
                             {jur.state}
                           </span>
                           <span className="font-mono text-sm font-medium text-ink-secondary">
-                            {jur.code_family} {jur.edition}
+                            {formatEditionLabel(jur.code_family, jur.edition, jur.state)}
                           </span>
                         </span>
                         <span className="mt-1.5 block whitespace-nowrap font-mono text-sm tabular-nums tracking-tight text-ink-secondary sm:text-[11px] lg:text-[11px]">
@@ -531,7 +532,7 @@ export function BlueprintLanding() {
                         Readiness gate
                       </span>
                       <span className="mt-0.5 block font-mono text-sm font-medium tabular-nums text-ink-primary">
-                        15 / topic
+                        15 correct/topic
                       </span>
                     </div>
                     <div className="min-w-0 px-3">

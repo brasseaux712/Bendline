@@ -1,4 +1,4 @@
--- Idempotent local dev seed for `supabase db reset` (mirrors migration 20261120000003).
+-- Idempotent local dev seed for `supabase db reset` (mirrors migrations 20261120000003 and 20261120000014).
 
 INSERT INTO public.jurisdictions (
   id,
@@ -68,6 +68,23 @@ VALUES
     ARRAY['2021 International Plumbing Code (IPC)'],
     'https://dpo.colorado.gov/Plumbing',
     '2026-11-15T00:00:00Z'::timestamptz
+  ),
+  (
+    '11111111-1111-4111-8111-111111111104',
+    'WA',
+    'Washington Journey Level Plumber (PL01)',
+    'journeyman',
+    'UPC',
+    '2015',
+    'WA exam: 2015 UPC + Washington amendments (enforced code is 2021 UPC — different). Closed book, 3 parts at 70% each: 100 code/trade, 25 waste/vent sizing (Ch. 7), 25 water sizing (Ch. 6). Tables 702.1/610.3/610.4/610.10 provided; Table 703.2 is NOT provided — memorize it. WA amendment-specific question coverage: COULD NOT CONFIRM / in progress; diagnostic draws on UPC-family questions, not verified WA amendments.',
+    'PSI',
+    150,
+    270,
+    70.00,
+    false,
+    ARRAY['UPC Table 702.1 (provided at exam)', 'UPC Table 610.3 (provided at exam)', 'UPC Table 610.4 (provided at exam)', 'UPC Table 610.10 (provided at exam)'],
+    'https://lni.wa.gov/licensing-permits/plumbing/plumber-examination',
+    '2027-01-01T00:00:00Z'::timestamptz
   )
 ON CONFLICT (state, license_level) DO NOTHING;
 
