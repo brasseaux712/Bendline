@@ -22,6 +22,9 @@ export interface JurisdictionBriefing {
   gasNote: string | null;
 }
 
+export const CO_EDITION_WARNING =
+  "Colorado adopted the 2024 IPC/IFGC effective 2026-08-14, and PSI exams moved to the 2024 IPC from 2026-11-01, with 2021 books available on request until 2027-02-01. Bendline’s Colorado track still uses IPC 2021 because the verified table set in this product is IPC 2021. Confirm the edition printed on your PSI authorization before exam day.";
+
 const WA_PARTS: ExamPart[] = [
   {
     id: "code-trade",
@@ -114,8 +117,7 @@ export function getJurisdictionBriefing(
       memorizeTables: [],
       amendmentWatch:
         "Colorado is an open-book PSI exam. Tab and index speed matter as much as recall.",
-      editionWarning:
-        "Colorado adopted the 2024 IPC/IFGC effective 2026-08-14, and PSI exams moved to the 2024 IPC from 2026-11-01, with 2021 books available on request until 2027-02-01. Bendline’s Colorado track still uses IPC 2021 because the verified table set in this product is IPC 2021. Confirm the edition printed on your PSI authorization before exam day.",
+      editionWarning: CO_EDITION_WARNING,
       examParts: null,
       gasNote:
         "Fuel-gas content is field reference for the Colorado plumbing exam. The calculator uses IFGC 2021 tables and is labeled accordingly.",

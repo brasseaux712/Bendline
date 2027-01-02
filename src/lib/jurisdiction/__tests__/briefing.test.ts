@@ -10,6 +10,9 @@ describe("jurisdiction briefings and study plan", () => {
     expect(co.edition).toBe("2021");
     const briefing = getJurisdictionBriefing(co);
     expect(briefing.editionWarning).toMatch(/2024 IPC/);
+    expect(briefing.editionWarning).toBe(
+      "Colorado adopted the 2024 IPC/IFGC effective 2026-08-14, and PSI exams moved to the 2024 IPC from 2026-11-01, with 2021 books available on request until 2027-02-01. Bendline’s Colorado track still uses IPC 2021 because the verified table set in this product is IPC 2021. Confirm the edition printed on your PSI authorization before exam day."
+    );
     expect(briefing.editionLabel).toBe("IPC 2021");
   });
 
