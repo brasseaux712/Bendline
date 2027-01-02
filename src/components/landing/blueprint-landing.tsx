@@ -10,13 +10,12 @@ import {
 } from "motion/react";
 import { ArrowRight, Plus } from "lucide-react";
 import { AuthCard } from "@/components/auth/auth-card";
-import { BendlineMark, BendlineWordmark } from "@/components/brand/bendline-mark";
-import { useGlobalModal } from "@/components/modals/global-modal-provider";
+import { PublicSiteFooter, PublicSiteHeader } from "@/components/landing/public-site-chrome";
 import { useAppState } from "@/components/providers/app-state-provider";
-import { ThemeToggleButton } from "@/components/shell/theme-toggle";
 import { formatEditionLabel } from "@/lib/domain/types";
 import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
+import { HeroIsoSchematic } from "@/components/landing/hero-iso-schematic";
 
 const FAQ_ITEMS = [
   {
@@ -49,13 +48,9 @@ const FEATURES = [
   {
     index: "03",
     title: "Reviewed content, ready offline",
-    body: "Questions publish only after an 8-point review by a licensed plumber. Your jurisdiction pack, calculators, and drawing drafts work without reception and sync when you reconnect.",
+    body: "Items are reviewed against the adopted edition and state bulletins. A recorded trade-license sign-off is shown on the accuracy ledger when it exists. Your jurisdiction pack, calculators, and drawing drafts work without reception and sync when you reconnect.",
   },
 ] as const;
-
-function BendMark() {
-  return <BendlineMark className="h-8 w-8 shrink-0" />;
-}
 
 function landingEditionLabel(
   codeFamily: string,
@@ -77,7 +72,6 @@ export function BlueprintLanding() {
   const authRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const { jurisdictions, reduceMotion } = useAppState();
-  const { openModal } = useGlobalModal();
   const disableParallax = Boolean(prefersReducedMotion || reduceMotion);
 
   const [selectedJurisdictionId, setSelectedJurisdictionId] = useState<string>(
@@ -118,37 +112,7 @@ export function BlueprintLanding() {
 
   return (
     <div className="min-h-dvh bg-canvas text-ink-primary">
-      <header className="sticky top-0 z-30 border-b border-ink/[0.07] bg-canvas/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <BendlineWordmark />
-          </Link>
-
-          <nav
-            aria-label="Primary utilities"
-            className="flex shrink-0 items-center gap-1 sm:gap-2"
-          >
-            <button
-              type="button"
-              onClick={() => openModal("accuracy")}
-              className="hidden min-h-[44px] items-center rounded-md px-3 text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent min-[420px]:inline-flex"
-            >
-              Accuracy
-            </button>
-            <button
-              type="button"
-              onClick={scrollToAuth}
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Sign in
-            </button>
-            <ThemeToggleButton variant="icon" />
-          </nav>
-        </div>
-      </header>
+      <PublicSiteHeader onSignIn={scrollToAuth} />
 
       <main>
         <section ref={heroRef} className="relative overflow-hidden">
@@ -191,9 +155,8 @@ export function BlueprintLanding() {
                     aria-hidden="true"
                   />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => openModal("accuracy")}
+                <Link
+                  href="/accuracy"
                   className="group inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-medium text-ink underline decoration-ink/40 underline-offset-4 transition-colors hover:text-ink-primary hover:decoration-ink/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   How questions are reviewed
@@ -202,7 +165,7 @@ export function BlueprintLanding() {
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                </button>
+                </Link>
               </div>
 
               <div className="mt-9">
@@ -304,234 +267,7 @@ export function BlueprintLanding() {
                     </span>
                   </figcaption>
 
-                  <svg
-                                    viewBox="0 0 460 320"
-                                    className="relative mt-3 block h-auto w-full"
-                                    role="img"
-                                    aria-label="Isometric plumbing drainage and vent riser diagram"
-                                  >
-                                    <defs>
-                                      <pattern
-                                        id="iso-dots"
-                                        width="24"
-                                        height="24"
-                                        patternUnits="userSpaceOnUse"
-                                      >
-                                        <circle
-                                          cx="2"
-                                          cy="2"
-                                          r="1.1"
-                                          fill="rgb(var(--ink) / 0.18)"
-                                        />
-                                      </pattern>
-                    
-                    
-                                    </defs>
-
-                                    <rect width="460" height="320" fill="url(#iso-dots)" rx="12" />
-
-                  
-
-                                    {/* Dry Vent Stack (Cyan) */}
-                                    <path
-                                      d="M 195 50 V 144"
-                                      stroke="rgb(var(--accent))"
-                                      strokeWidth="4.25"
-                                      strokeDasharray="7 5"
-                                      strokeLinecap="round"
-                                      fill="none"
-                                    />
-
-                                    {/* Upper Vent Header Tie-in (Cyan) */}
-                                    <path
-                                      d="M 265 92 L 195 132"
-                                      stroke="rgb(var(--accent))"
-                                      strokeWidth="4.25"
-                                      strokeDasharray="6 4"
-                                      strokeLinecap="round"
-                                      fill="none"
-                                    />
-
-                                    {/* Wet Vent Stack (Cyan) */}
-                                    <path
-                                      d="M 195 144 V 245"
-                                      stroke="rgb(var(--accent))"
-                                      strokeWidth="4.25"
-                                      strokeLinecap="round"
-                                      fill="none"
-                                    />
-
-                                    {/* Lavatory Trap Arm (Cyan) */}
-                                    <path
-                                      d="M 195 148 L 152 123"
-                                      stroke="rgb(var(--accent))"
-                                      strokeWidth="3.75"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      fill="none"
-                                    />
-
-                                    {/* Main Soil Stack + Long-Sweep Sanitary Elbow + 3" Building Drain (Amber) */}
-                                    <path
-                                      d="M 265 92 V 188 Q 265 204 251 212 L 145 273"
-                                      stroke="rgb(var(--primary))"
-                                      strokeWidth="3.75"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      fill="none"
-                                    />
-
-                                    {/* WC 3" Branch with Closet Sweep (Amber) */}
-                                    <path
-                                      d="M 325 140 V 150 Q 325 158 318 162 L 265 192"
-                                      stroke="rgb(var(--primary))"
-                                      strokeWidth="4.25"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      fill="none"
-                                    />
-
-                                    {/* Geometric Fitting Hubs & Ports */}
-                                    <circle
-                                      cx="195"
-                                      cy="50"
-                                      r="5.5"
-                                      fill="rgb(var(--card))"
-                                      stroke="rgb(var(--accent))"
-                                      strokeWidth="3"
-                                    />
-                                    <circle
-                                      cx="152"
-                                      cy="123"
-                                      r="5"
-                                      fill="rgb(var(--card))"
-                                      stroke="rgb(var(--accent))"
-                                      strokeWidth="3"
-                                    />
-                                    <circle
-                                      cx="195"
-                                      cy="148"
-                                      r="4.5"
-                                      fill="rgb(var(--accent))"
-                                    />
-                                    <circle
-                                      cx="195"
-                                      cy="245"
-                                      r="4.5"
-                                      fill="rgb(var(--primary))"
-                                      stroke="rgb(var(--card))"
-                                      strokeWidth="2"
-                                    />
-                                    <circle
-                                      cx="265"
-                                      cy="192"
-                                      r="5"
-                                      fill="rgb(var(--primary))"
-                                      stroke="rgb(var(--card))"
-                                      strokeWidth="2"
-                                    />
-                                    <circle
-                                      cx="325"
-                                      cy="140"
-                                      r="5.5"
-                                      fill="rgb(var(--card))"
-                                      stroke="rgb(var(--primary))"
-                                      strokeWidth="3"
-                                    />
-                                    <circle
-                                      cx="145"
-                                      cy="273"
-                                      r="4.5"
-                                      fill="rgb(var(--primary))"
-                                    />
-
-                                    {/* CAD 45-degree Leader Lines & Anchor Dots */}
-                                    <g>
-                                      <path
-                                        d="M 195 60 L 165 30 L 108 30"
-                                        stroke="rgb(var(--ink) / 0.5)"
-                                        strokeWidth="1.25"
-                                        fill="none"
-                                      />
-                                      <circle cx="195" cy="60" r="2.5" fill="rgb(var(--accent))" />
-                                      <text
-                                        x="102"
-                                        y="34"
-                                        textAnchor="end"
-                                        fill="rgb(var(--accent))"
-                                        fontSize="12.5"
-                                        fontWeight="700"
-                                        fontFamily="var(--font-mono), ui-monospace, monospace"
-                                        className="diagram-callout"
-                                        letterSpacing="0.04em"
-                                      >
-                                        VTR 2&quot;
-                                      </text>
-
-                                      <path
-                                        d="M 195 186 L 169 160 L 122 160"
-                                        stroke="rgb(var(--ink) / 0.5)"
-                                        strokeWidth="1.25"
-                                        fill="none"
-                                      />
-                                      <circle cx="195" cy="186" r="2.5" fill="rgb(var(--accent))" />
-                                      <text
-                                        x="116"
-                                        y="164"
-                                        textAnchor="end"
-                                        fill="rgb(var(--ink))"
-                                        fontSize="12.5"
-                                        fontWeight="700"
-                                        fontFamily="var(--font-mono), ui-monospace, monospace"
-                                        className="diagram-callout"
-                                        letterSpacing="0.04em"
-                                      >
-                                        LAV WET VENT
-                                      </text>
-
-                                      <path
-                                        d="M 312 165 L 348 129 L 386 129"
-                                        stroke="rgb(var(--ink) / 0.5)"
-                                        strokeWidth="1.25"
-                                        fill="none"
-                                      />
-                                      <circle cx="312" cy="165" r="2.5" fill="rgb(var(--primary))" />
-                                      <text
-                                        x="392"
-                                        y="133"
-                                        textAnchor="start"
-                                        fill="rgb(var(--ink))"
-                                        fontSize="12.5"
-                                        fontWeight="700"
-                                        fontFamily="var(--font-mono), ui-monospace, monospace"
-                                        className="diagram-callout"
-                                        letterSpacing="0.04em"
-                                      >
-                                        WC 3&quot;
-                                      </text>
-
-                                      <path
-                                        d="M 225 227 L 265 267 L 316 267"
-                                        stroke="rgb(var(--ink) / 0.5)"
-                                        strokeWidth="1.25"
-                                        fill="none"
-                                      />
-                                      <circle cx="225" cy="227" r="2.5" fill="rgb(var(--primary))" />
-                                      <text
-                                        x="322"
-                                        y="271"
-                                        textAnchor="start"
-                                        fill="rgb(var(--primary))"
-                                        fontSize="12.5"
-                                        fontWeight="700"
-                                        fontFamily="var(--font-mono), ui-monospace, monospace"
-                                        className="diagram-callout"
-                                        letterSpacing="0.04em"
-                                      >
-                                        BLDG DRAIN 3&quot;
-                                      </text>
-                                    </g>
-                                  </svg>
+                  <HeroIsoSchematic />
 
                   <div className="hero-stats-bar relative -mx-4 mt-1 grid grid-cols-3 divide-x divide-line-subtle border-t border-line-subtle px-4 pb-1 pt-3.5">
                     <div className="flex min-h-[4.25rem] min-w-0 flex-col pr-3">
@@ -684,47 +420,7 @@ export function BlueprintLanding() {
         </section>
       </main>
 
-      <footer className="border-t border-ink/[0.07]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-8 sm:px-8">
-          <span className="flex min-w-0 items-center gap-2.5 text-sm text-ink-secondary">
-            <BendMark />
-            <span className="min-w-0">{AFFILIATION_DISCLAIMER}</span>
-          </span>
-          <nav
-            aria-label="Footer legal links"
-            className="flex flex-wrap items-center gap-x-6"
-          >
-            <button
-              type="button"
-              onClick={() => openModal("accuracy")}
-              className="inline-flex min-h-[44px] items-center text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Accuracy ledger
-            </button>
-            <button
-              type="button"
-              onClick={() => openModal("account")}
-              className="inline-flex min-h-[44px] items-center text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Account &amp; billing
-            </button>
-            <button
-              type="button"
-              onClick={() => openModal("terms")}
-              className="inline-flex min-h-[44px] items-center text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Terms
-            </button>
-            <button
-              type="button"
-              onClick={() => openModal("privacy")}
-              className="inline-flex min-h-[44px] items-center text-sm text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              Privacy
-            </button>
-          </nav>
-        </div>
-      </footer>
+      <PublicSiteFooter />
     </div>
   );
 }

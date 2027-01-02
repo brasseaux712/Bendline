@@ -19,7 +19,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
-import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { READINESS_MIN_ANSWERS_PER_TOPIC } from "@/lib/domain/metrics";
 import { formatEditionLabel } from "@/lib/domain/types";
@@ -56,8 +55,6 @@ export function ProgressBento() {
     drawingExercises,
     drawingSubmissions,
   } = useAppState();
-  const { openModal } = useGlobalModal();
-
   const localReadiness = recomputeReadinessFromAttempts(topics, attempts);
   const [serverReadiness, setServerReadiness] = useState<{
     readiness: ReadinessResult;
@@ -144,18 +141,14 @@ export function ProgressBento() {
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={() => openModal("accuracy")}
-          className="btn-secondary min-h-12 px-3.5 text-sm"
-        >
+        <Link href="/accuracy" className="btn-secondary min-h-12 px-3.5 text-sm">
           <ShieldCheck
             className="h-4 w-4 text-accent-emerald"
             strokeWidth={1.75}
             aria-hidden="true"
           />
           Public Accuracy Ledger
-        </button>
+        </Link>
       </div>
 
       {/* Main 12-Col Bento Grid */}

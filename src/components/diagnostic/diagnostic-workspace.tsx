@@ -17,8 +17,11 @@ import {
 import { AuthCard } from "@/components/auth/auth-card";
 import { BendlineWordmark } from "@/components/brand/bendline-mark";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
-import { useGlobalModal } from "@/components/modals/global-modal-provider";
-import { RadioCard } from "@/components/practice/radio-card";
+import { ActiveQuestionCanvas } from "@/components/questions/active-question-canvas";
+import {
+  DrillEmptyState,
+  DrillLoadingState,
+} from "@/components/questions/drill-empty-state";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { ThemeToggleButton } from "@/components/shell/theme-toggle";
 import {
@@ -31,11 +34,9 @@ import {
 } from "@/lib/diagnostic";
 import { READINESS_MIN_CORRECT_PER_TOPIC } from "@/lib/domain/metrics";
 import { formatEditionLabel, type AiErrorType, type Jurisdiction } from "@/lib/domain/types";
-import { questionSwap } from "@/lib/motion";
 import {
   AI_ERROR_TYPES,
   ERROR_TYPE_META,
-  formatQuestionReviewStamp,
   inferAttemptErrorType,
 } from "@/lib/progress/analytics";
 import { generateUuid } from "@/lib/utils";
@@ -60,9 +61,8 @@ export function DiagnosticWorkspace() {
     questions,
     reduceMotion,
     toggleReduceMotion,
+    isOnline,
   } = useAppState();
-  const { openModal } = useGlobalModal();
-
   const resolvedJurisdiction: Jurisdiction = useMemo(() => {
     return (
       jurisdictions.find((j) => j.state === stateParam) ?? jurisdictions[0]
@@ -255,6 +255,52 @@ export function DiagnosticWorkspace() {
     questionStartRef.current = Date.now();
   }
 
+  const editionLabel = formatEditionLabel(
+    resolvedJurisdiction.code_family,
+    resolvedJurisdiction.edition,
+    resolvedJurisdiction.state
+  );
+
+  if (
+    session &&
+    !session.completed_at &&
+    currentQuestion
+  ) {
+    return (
+      <ActiveQuestionCanvas
+        editionLabel={`${resolvedJurisdiction.state} · ${editionLabel}`}
+        topicLabel={currentTopic?.title ?? "Diagnostic"}
+        current={session.current_index + 1}
+        total={session.question_ids.length}
+        progressPct={Math.round(
+          ((session.current_index + (revealedAnswer ? 1 : 0)) /
+            Math.max(1, session.question_ids.length)) *
+            100
+        )}
+        question={currentQuestion}
+        selectedIndex={selectedOption}
+        revealed={Boolean(revealedAnswer)}
+        missTag={revealedAnswer?.error_type ?? null}
+        onSelect={setSelectedOption}
+        onSubmit={handleCheckAnswer}
+        onAdvance={handleAdvance}
+        onExit={() => router.push("/")}
+        onRetag={handleUpdateErrorTag}
+        referenceNote={
+          resolvedJurisdiction.state === "WA"
+            ? "WA PL01 is closed book. Table 703.2 is not provided at the real exam."
+            : null
+        }
+        submitLabel="Check answer"
+        advanceLabel={
+          session.current_index + 1 >= session.question_ids.length
+            ? "View diagnostic report"
+            : "Next question"
+        }
+      />
+    );
+  }
+
   return (
     <div className="min-h-dvh bg-canvas text-ink-primary">
       <header className="sticky top-0 z-30 border-b border-ink/[0.08] bg-canvas/85 backdrop-blur-xl">
@@ -275,13 +321,12 @@ export function DiagnosticWorkspace() {
             aria-label="Diagnostic utilities"
             className="flex shrink-0 items-center gap-1 sm:gap-2"
           >
-            <button
-              type="button"
-              onClick={() => openModal("accuracy")}
+            <Link
+              href="/accuracy"
               className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
             >
               Accuracy
-            </button>
+            </Link>
             <ThemeToggleButton variant="icon" />
             <button
               type="button"
@@ -378,9 +423,22 @@ export function DiagnosticWorkspace() {
         )}
 
         {!session ? (
-          <div className="rounded-2xl border border-ink/[0.08] bg-card p-6 text-sm text-ink-secondary">
-            Preparing 10-domain diagnostic...
-          </div>
+          <DrillLoadingState label="Preparing 10-domain diagnostic…" />
+        ) : session.question_ids.length === 0 ? (
+          <DrillEmptyState
+            title={
+              isOnline
+                ? "No diagnostic items are available"
+                : "Offline pack unavailable"
+            }
+            detail={
+              isOnline
+                ? "This jurisdiction has no published diagnostic questions yet. Choose another state or return after the bank is loaded."
+                : "The cached question pack is missing. Reconnect once to store the diagnostic pack, then continue offline."
+            }
+            actionLabel="Back to overview"
+            onAction={() => router.push("/")}
+          />
         ) : session.completed_at && summary ? (
           /* Diagnostic Completion Report + Account Migration Entry */
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">

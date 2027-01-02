@@ -158,13 +158,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>{AFFILIATION_DISCLAIMER}</span>
             <nav aria-label="Legal and trust links" className="flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => openModal("accuracy")}
+              <Link
+                href="/accuracy"
                 className="inline-flex min-h-12 items-center text-ink-secondary transition-colors hover:text-ink-primary"
               >
                 Accuracy Ledger
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() => openModal("account")}
@@ -172,20 +171,18 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 Account &amp; Billing
               </button>
-              <button
-                type="button"
-                onClick={() => openModal("terms")}
+              <Link
+                href="/terms"
                 className="inline-flex min-h-12 items-center text-ink-secondary transition-colors hover:text-ink-primary"
               >
                 Terms
-              </button>
-              <button
-                type="button"
-                onClick={() => openModal("privacy")}
+              </Link>
+              <Link
+                href="/privacy"
                 className="inline-flex min-h-12 items-center text-ink-secondary transition-colors hover:text-ink-primary"
               >
                 Privacy
-              </button>
+              </Link>
             </nav>
           </div>
         </footer>

@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { LockKeyhole } from "lucide-react";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
-import type { GlobalModalId } from "./types";
-
 export function PrivacyContent({
   onSwitchModal,
   standalone = false,
 }: {
-  onSwitchModal?: (id: GlobalModalId) => void;
+  onSwitchModal?: (id: "account") => void;
   standalone?: boolean;
 }) {
   return (
@@ -24,7 +22,11 @@ export function PrivacyContent({
             Last updated: November 2026
           </span>
         </div>
-        <h2 className="text-h1 text-ink-primary">Bendline Privacy Policy</h2>
+        {standalone ? (
+          <h1 className="text-h1 text-ink-primary">Bendline Privacy Policy</h1>
+        ) : (
+          <h2 className="text-h1 text-ink-primary">Bendline Privacy Policy</h2>
+        )}
       </header>
 
       <section
@@ -76,11 +78,11 @@ export function PrivacyContent({
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/[0.08] pt-4 text-xs text-ink-muted">
-        <span>{AFFILIATION_DISCLAIMER}</span>
+        {standalone ? <span /> : <span>{AFFILIATION_DISCLAIMER}</span>}
         <div className="flex items-center gap-4">
           {standalone || !onSwitchModal ? (
             <>
-              <Link href="/legal/terms" className="text-accent-cyan hover:underline">
+              <Link href="/terms" className="text-accent-cyan hover:underline">
                 Terms of Service
               </Link>
               <Link href="/account" className="font-medium text-accent-cyan underline underline-offset-4">
@@ -91,7 +93,9 @@ export function PrivacyContent({
             <>
               <button
                 type="button"
-                onClick={() => onSwitchModal("terms")}
+                onClick={() => {
+                  window.location.href = "/terms";
+                }}
                 className="font-medium text-accent-cyan hover:underline"
               >
                 Terms of Service

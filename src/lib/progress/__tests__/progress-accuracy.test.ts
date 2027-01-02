@@ -293,8 +293,8 @@ describe("public /accuracy metrics & question review stamps", () => {
     expect(snapshot.publishedQuestionsCount).toBe(4);
     expect(snapshot.licensedReviewedCount).toBe(3);
     expect(snapshot.pctReviewedByLicensed).toBe(75);
-    // Median of [2, 6, 10, 14] = (6 + 10) / 2 = 8 days
-    expect(snapshot.medianReviewAgeDays).toBe(8);
+    // Median of licensed sign-off ages [2, 6, 10] = 6 days
+    expect(snapshot.medianReviewAgeDays).toBe(6);
     expect(snapshot.confirmedErrorRatePer1000).toBe(1.2);
     expect(snapshot.jurisdictionVerifications).toHaveLength(4);
     expect(snapshot.jurisdictionVerifications.map((j) => j.state)).toEqual([

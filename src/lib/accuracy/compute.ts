@@ -27,7 +27,7 @@ export interface JurisdictionVerificationRow {
 export interface PublicLedgerCriterionScore {
   key: RubricCriterionKey;
   label: string;
-  score: number;
+  score: number | null;
   passed: boolean;
   isHardGate: boolean;
 }
@@ -44,6 +44,7 @@ export interface PublicLedgerItem {
   id: string;
   code: string;
   topicTitle: string;
+  stem: string;
   stemPreview: string;
   type: "mcq" | "calc" | "lookup" | "scenario";
   codeFamily: CodeFamily;
@@ -203,52 +204,52 @@ export function buildPublicLedgerItems(
     const status =
       (q.status as PublicLedgerItem["status"] | undefined) ?? "published";
     const isApproved = status === "published";
+    const licenseNo =
+      typeof q.reviewer_license_no === "string" &&
+      q.reviewer_license_no.trim().length > 0
+        ? q.reviewer_license_no.trim()
+        : null;
 
-    const criteria: PublicLedgerCriterionScore[] = RUBRIC_CRITERIA.map((c) => {
-      const score = isApproved
-        ? 5
-        : c.key === "distractors"
-          ? 3
-          : 4;
-      return {
-        key: c.key,
-        label: c.label,
-        score,
-        passed: score >= c.minForApproval,
-        isHardGate: c.isHardGate,
-      };
-    });
+    const criteria: PublicLedgerCriterionScore[] = RUBRIC_CRITERIA.map((c) => ({
+      key: c.key,
+      label: c.label,
+      score: null,
+      passed: false,
+      isHardGate: c.isHardGate,
+    }));
 
-    const criteriaPassedCount = criteria.filter((c) => c.passed).length;
+    const criteriaPassedCount = 0;
     const versionHistory: PublicLedgerVersionEntry[] = [];
 
     if (effectiveVersion > 1) {
       versionHistory.push({
         version: 1,
-        date: "2026-10-28T00:00:00Z",
-        reviewerLicenseNo: q.reviewer_license_no ?? "TX-MP-41892",
+        date: null,
+        reviewerLicenseNo: null,
         verdict: "approved",
-        summary: "Initial licensed technical review and edition verification.",
+        summary: "Earlier version retained in the item record. Sign-off details for that version are not stored on the public ledger.",
       });
       versionHistory.push({
         version: effectiveVersion,
         date: q.reviewed_at ?? errata?.resolvedAt ?? null,
-        reviewerLicenseNo: q.reviewer_license_no ?? null,
+        reviewerLicenseNo: licenseNo,
         verdict: isApproved ? "approved" : "needs_revision",
         summary:
           errata?.resolution ??
           q.latest_review_comments ??
-          "Updated code phrasing and verified rubric alignment.",
+          "Current version recorded on the public ledger.",
       });
     } else {
       versionHistory.push({
         version: 1,
         date: q.reviewed_at ?? null,
-        reviewerLicenseNo: q.reviewer_license_no ?? null,
+        reviewerLicenseNo: licenseNo,
         verdict: isApproved ? "approved" : "needs_revision",
-        summary: isApproved
-          ? "Passed all 8 licensed-plumber review criteria."
-          : q.latest_review_comments ?? "Pending revision sign-off.",
+        summary: licenseNo
+          ? "Published with a recorded trade-license sign-off."
+          : isApproved
+            ? "Published record is present. External trade-license sign-off is not recorded."
+            : q.latest_review_comments ?? "Pending revision sign-off.",
       });
     }
 
@@ -256,6 +257,7 @@ export function buildPublicLedgerItems(
       id: q.id,
       code,
       topicTitle: topicById.get(q.topic_id) ?? "Plumbing Code Domain",
+      stem: q.stem,
       stemPreview:
         q.stem.length > 130 ? `${q.stem.slice(0, 127).trimEnd()}...` : q.stem,
       type: q.type,
@@ -278,20 +280,23 @@ export function buildPublicLedgerItems(
       (rq) => rq.status === "revise" && !baseItems.some((b) => b.id === rq.id)
     );
     for (const rq of revItems) {
-      const criteria: PublicLedgerCriterionScore[] = RUBRIC_CRITERIA.map((c) => {
-        const score = c.key === "distractors" ? 3 : 4;
-        return {
-          key: c.key,
-          label: c.label,
-          score,
-          passed: score >= c.minForApproval,
-          isHardGate: c.isHardGate,
-        };
-      });
+      const criteria: PublicLedgerCriterionScore[] = RUBRIC_CRITERIA.map((c) => ({
+        key: c.key,
+        label: c.label,
+        score: null,
+        passed: false,
+        isHardGate: c.isHardGate,
+      }));
+      const revisionLicense =
+        typeof rq.reviewer_license_no === "string" &&
+        rq.reviewer_license_no.trim().length > 0
+          ? rq.reviewer_license_no.trim()
+          : null;
       baseItems.push({
         id: rq.id,
         code: `${rq.code_family}-${rq.edition}-R${rq.version}`,
         topicTitle: topicById.get(rq.topic_id) ?? "Venting",
+        stem: rq.stem,
         stemPreview:
           rq.stem.length > 130
             ? `${rq.stem.slice(0, 127).trimEnd()}...`
@@ -303,26 +308,19 @@ export function buildPublicLedgerItems(
         status: "revise",
         version: rq.version,
         reviewedAt: rq.reviewed_at,
-        reviewerLicenseNo: rq.reviewer_license_no,
-        criteriaPassedCount: criteria.filter((c) => c.passed).length,
+        reviewerLicenseNo: revisionLicense,
+        criteriaPassedCount: 0,
         criteriaTotalCount: RUBRIC_CRITERIA.length,
         criteria,
         versionHistory: [
           {
-            version: 1,
-            date: "2026-11-10T00:00:00Z",
-            reviewerLicenseNo: "CO-MP-20914",
-            verdict: "approved",
-            summary: "Initial draft review.",
-          },
-          {
             version: rq.version,
-            date: "2026-11-16T18:10:00Z",
-            reviewerLicenseNo: "CO-MP-20914",
+            date: rq.reviewed_at,
+            reviewerLicenseNo: revisionLicense,
             verdict: "needs_revision",
             summary:
               rq.latest_review_comments ??
-              "Returned for distractor calibration before publication.",
+              "Returned for revision before publication.",
           },
         ],
       });
@@ -355,22 +353,28 @@ export function computeAccuracyMetrics(params: {
       (q.review_verdict ?? "approved") === "approved"
   );
 
-  const licensedReviewedCount = published.filter(
-    (q) =>
-      typeof q.reviewer_license_no === "string" &&
-      q.reviewer_license_no.trim().length > 0
+  const items = buildPublicLedgerItems(
+    published,
+    params.topics ?? SEED_TOPICS,
+    Boolean(params.includeReviewRevisions)
+  );
+  const publishedItems = items.filter((item) => item.status === "published");
+  const licensedReviewedCount = publishedItems.filter(
+    (item) =>
+      typeof item.reviewerLicenseNo === "string" &&
+      item.reviewerLicenseNo.trim().length > 0
   ).length;
 
-  const publishedQuestionsCount = published.length;
+  const publishedQuestionsCount = publishedItems.length;
   const pctReviewedByLicensed =
     publishedQuestionsCount > 0
       ? Math.round((licensedReviewedCount / publishedQuestionsCount) * 100)
       : 0;
 
   const reviewAgesDays: number[] = [];
-  for (const q of published) {
-    if (!q.reviewed_at) continue;
-    const revMs = Date.parse(q.reviewed_at);
+  for (const item of publishedItems) {
+    if (!item.reviewerLicenseNo || !item.reviewedAt) continue;
+    const revMs = Date.parse(item.reviewedAt);
     if (!Number.isFinite(revMs)) continue;
     const ageDays = Math.max(0, Math.round((nowMs - revMs) / 86_400_000));
     reviewAgesDays.push(ageDays);
@@ -384,12 +388,6 @@ export function computeAccuracyMetrics(params: {
     safeAttempts > 0
       ? Number(((safeErrors / safeAttempts) * 1000).toFixed(2))
       : 0;
-
-  const items = buildPublicLedgerItems(
-    published,
-    params.topics ?? SEED_TOPICS,
-    Boolean(params.includeReviewRevisions)
-  );
 
   return {
     publishedQuestionsCount,

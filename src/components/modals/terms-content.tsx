@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
-import type { GlobalModalId } from "./types";
-
 export function TermsContent({
   onSwitchModal,
   standalone = false,
 }: {
-  onSwitchModal?: (id: GlobalModalId) => void;
+  onSwitchModal?: (id: "account") => void;
   standalone?: boolean;
 }) {
   return (
@@ -24,7 +22,11 @@ export function TermsContent({
             Last updated: November 2026
           </span>
         </div>
-        <h2 className="text-h1 text-ink-primary">Bendline Terms of Service</h2>
+        {standalone ? (
+          <h1 className="text-h1 text-ink-primary">Bendline Terms of Service</h1>
+        ) : (
+          <h2 className="text-h1 text-ink-primary">Bendline Terms of Service</h2>
+        )}
       </header>
 
       <section
@@ -63,11 +65,11 @@ export function TermsContent({
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/[0.08] pt-4 text-xs text-ink-muted">
-        <span>{AFFILIATION_DISCLAIMER}</span>
+        {standalone ? <span /> : <span>{AFFILIATION_DISCLAIMER}</span>}
         <div className="flex items-center gap-4">
           {standalone || !onSwitchModal ? (
             <>
-              <Link href="/legal/privacy" className="text-accent-cyan hover:underline">
+              <Link href="/privacy" className="text-accent-cyan hover:underline">
                 Privacy Policy
               </Link>
               <Link href="/account" className="text-accent-cyan hover:underline">
@@ -78,7 +80,9 @@ export function TermsContent({
             <>
               <button
                 type="button"
-                onClick={() => onSwitchModal("privacy")}
+                onClick={() => {
+                  window.location.href = "/privacy";
+                }}
                 className="font-medium text-accent-cyan hover:underline"
               >
                 Privacy Policy

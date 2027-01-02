@@ -10,19 +10,10 @@ import {
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  BookOpenCheck,
-  CreditCard,
-  LockKeyhole,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
-import { EASE_SNAPPY, MOTION_DURATION, MOTION_SPRING } from "@/lib/motion";
+import { EASE_SNAPPY, MOTION_DURATION } from "@/lib/motion";
 import { AccountBillingContent } from "./account-billing-content";
-import { AccuracyLedgerContent } from "./accuracy-ledger-content";
-import { PrivacyContent } from "./privacy-content";
-import { TermsContent } from "./terms-content";
 import type { GlobalModalId } from "./types";
 
 interface GlobalModalContextValue {
@@ -32,33 +23,6 @@ interface GlobalModalContextValue {
 }
 
 const GlobalModalContext = createContext<GlobalModalContextValue | null>(null);
-
-const MODAL_TABS: ReadonlyArray<{
-  id: GlobalModalId;
-  label: string;
-  description: string;
-}> = [
-  {
-    id: "account",
-    label: "Account & Billing",
-    description: "Manage subscription plans, offline sync, data export, and account settings.",
-  },
-  {
-    id: "accuracy",
-    label: "Accuracy Ledger",
-    description: "Inspect item-by-item 8-point licensed plumber reviews, version history, and errata.",
-  },
-  {
-    id: "terms",
-    label: "Terms of Service",
-    description: "Educational purpose, subscription billing grace policy, and content integrity terms.",
-  },
-  {
-    id: "privacy",
-    label: "Privacy Policy",
-    description: "Local storage, Stripe billing privacy, and account export or deletion controls.",
-  },
-];
 
 export function GlobalModalProvider({ children }: { children: ReactNode }) {
   const [activeModal, setActiveModal] = useState<GlobalModalId | null>(null);
@@ -75,16 +39,6 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
     () => ({ activeModal, openModal, closeModal }),
     [activeModal, openModal, closeModal]
   );
-
-  const activeMeta =
-    MODAL_TABS.find((t) => t.id === activeModal) ?? MODAL_TABS[0];
-
-  const widthClass =
-    activeModal === "accuracy"
-      ? "max-w-5xl"
-      : activeModal === "account"
-        ? "max-w-4xl"
-        : "max-w-2xl";
 
   return (
     <GlobalModalContext.Provider value={value}>
@@ -125,83 +79,19 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.98, y: 4 }}
                     transition={{ duration: 0.15, ease: EASE_SNAPPY }}
-                    className={`pointer-events-auto flex max-h-[88dvh] w-full cursor-default flex-col overflow-hidden rounded-2xl border border-ink/[0.1] bg-card shadow-[0_32px_90px_rgba(0,0,0,0.65)] focus:outline-none ${widthClass}`}
+                    className="pointer-events-auto flex max-h-[88dvh] w-full max-w-4xl cursor-default flex-col overflow-hidden rounded-2xl border border-ink/[0.1] bg-card shadow-[0_32px_90px_rgba(0,0,0,0.65)] focus:outline-none"
                   >
                     <Dialog.Title className="sr-only">
-                      {activeMeta.label}
+                      Account & Billing
                     </Dialog.Title>
                     <Dialog.Description className="sr-only">
-                      {activeMeta.description}
+                      Manage subscription plans, offline sync, data export, and account settings.
                     </Dialog.Description>
 
-                    {/* Snappy Sticky Header with Tab Switcher */}
                     <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ink/[0.08] bg-card/95 px-3 py-2.5 sm:px-6 sm:py-3">
-                      <div
-                        role="tablist"
-                        aria-label="Workspace & legal dialogs"
-                        className="flex min-w-0 items-center gap-1 overflow-x-auto"
-                      >
-                        {MODAL_TABS.map((tab) => {
-                          const selected = tab.id === activeModal;
-                          return (
-                            <button
-                              key={tab.id}
-                              type="button"
-                              role="tab"
-                              aria-selected={selected}
-                              onClick={() => openModal(tab.id)}
-                              className={`relative inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan sm:px-3 sm:text-sm ${
-                                selected
-                                  ? "bg-elevated text-ink-primary"
-                                  : "text-ink-secondary hover:bg-elevated/60 hover:text-ink-primary"
-                              }`}
-                            >
-                              {tab.id === "account" ? (
-                                <CreditCard
-                                  className={`h-3.5 w-3.5 ${
-                                    selected ? "text-accent-cyan" : "text-ink-muted"
-                                  }`}
-                                  strokeWidth={1.75}
-                                  aria-hidden="true"
-                                />
-                              ) : tab.id === "accuracy" ? (
-                                <BookOpenCheck
-                                  className={`h-3.5 w-3.5 ${
-                                    selected ? "text-accent-cyan" : "text-ink-muted"
-                                  }`}
-                                  strokeWidth={1.75}
-                                  aria-hidden="true"
-                                />
-                              ) : tab.id === "terms" ? (
-                                <ShieldCheck
-                                  className={`h-3.5 w-3.5 ${
-                                    selected ? "text-accent-emerald" : "text-ink-muted"
-                                  }`}
-                                  strokeWidth={1.75}
-                                  aria-hidden="true"
-                                />
-                              ) : (
-                                <LockKeyhole
-                                  className={`h-3.5 w-3.5 ${
-                                    selected ? "text-accent-cyan" : "text-ink-muted"
-                                  }`}
-                                  strokeWidth={1.75}
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span>{tab.label}</span>
-                              {selected && (
-                                <motion.span
-                                  layoutId="global-modal-tab-indicator"
-                                  transition={MOTION_SPRING.snappy}
-                                  className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-accent-cyan"
-                                />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-
+                      <p className="px-1 text-sm font-medium text-ink-primary">
+                        Account & Billing
+                      </p>
                       <Dialog.Close asChild>
                         <button
                           type="button"
@@ -213,37 +103,13 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                       </Dialog.Close>
                     </div>
 
-                    {/* Scrollable Snappy Animated Body */}
                     <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={activeModal}
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -3 }}
-                          transition={{ duration: 0.11, ease: EASE_SNAPPY }}
-                        >
-                          {activeModal === "account" && (
-                            <AccountBillingContent
-                              inModal
-                              onSwitchModal={openModal}
-                              onDeleted={closeModal}
-                            />
-                          )}
-                          {activeModal === "accuracy" && (
-                            <AccuracyLedgerContent inModal />
-                          )}
-                          {activeModal === "terms" && (
-                            <TermsContent onSwitchModal={openModal} />
-                          )}
-                          {activeModal === "privacy" && (
-                            <PrivacyContent onSwitchModal={openModal} />
-                          )}
-                        </motion.div>
-                      </AnimatePresence>
+                      <AccountBillingContent
+                        inModal
+                        onDeleted={closeModal}
+                      />
                     </div>
 
-                    {/* Sticky Footer */}
                     <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-ink/[0.08] bg-card/95 px-5 py-3 text-xs text-ink-muted sm:px-6">
                       <span className="min-w-0 truncate">{AFFILIATION_DISCLAIMER}</span>
                       <Dialog.Close asChild>

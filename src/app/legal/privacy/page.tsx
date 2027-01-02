@@ -1,10 +1,5 @@
-import { PrivacyContent } from "@/components/modals/privacy-content";
-import { StandaloneModalFrame } from "@/components/modals/standalone-modal-frame";
+import { redirect } from "next/navigation";
 
-export default function PrivacyPage() {
-  return (
-    <StandaloneModalFrame>
-      <PrivacyContent standalone />
-    </StandaloneModalFrame>
-  );
+export default function LegacyPrivacyPage() {
+  redirect("/privacy");
 }

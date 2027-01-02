@@ -9,9 +9,11 @@ import {
   SEED_PUBLIC_ERRATA,
   buildPublicLedgerItems,
   computeAccuracyMetrics,
+  computeMedianNumber,
   type AccuracyMetricsSnapshot,
   type JurisdictionVerificationRow,
 } from "./compute";
+import { selectLedgerDataset } from "./ledger";
 
 export * from "./compute";
 
@@ -68,16 +70,55 @@ export async function loadPublicAccuracyMetrics(): Promise<AccuracyMetricsSnapsh
               >)
             : [];
 
+          const items =
+            parsedLedgerRows.length > 0
+              ? buildPublicLedgerItems(parsedLedgerRows, SEED_TOPICS, true)
+              : buildPublicLedgerItems(SEED_DRILL_QUESTIONS, SEED_TOPICS, true);
+          const ledger = selectLedgerDataset({
+            publishedQuestionsCount: 0,
+            licensedReviewedCount: 0,
+            pctReviewedByLicensed: 0,
+            medianReviewAgeDays: 0,
+            confirmedErrorCount: 0,
+            totalAttemptsCount: 0,
+            confirmedErrorRatePer1000: 0,
+            jurisdictionVerifications: [],
+            items,
+            errata: [],
+            source: "supabase_rpc",
+            generatedAt: nowIso,
+          });
+          const generatedAt = m.generated_at ?? nowIso;
+          const nowMs = Date.parse(generatedAt);
+          const reviewAgesDays = items
+            .filter(
+              (item) =>
+                item.status === "published" &&
+                item.reviewerLicenseNo &&
+                item.reviewedAt
+            )
+            .map((item) => {
+              const revMs = Date.parse(item.reviewedAt ?? "");
+              if (!Number.isFinite(revMs) || !Number.isFinite(nowMs)) return null;
+              return Math.max(0, Math.round((nowMs - revMs) / 86_400_000));
+            })
+            .filter((age): age is number => age !== null);
+          const confirmedErrorCount = Number(m.confirmed_error_count ?? 0);
+          const totalAttemptsCount = Number(m.total_attempts_count ?? 0);
+
           return {
-            publishedQuestionsCount,
-            licensedReviewedCount: Number(m.licensed_reviewed_count ?? 0),
-            pctReviewedByLicensed: Number(m.pct_reviewed_by_licensed ?? 0),
-            medianReviewAgeDays: Number(m.median_review_age_days ?? 0),
-            confirmedErrorCount: Number(m.confirmed_error_count ?? 0),
-            totalAttemptsCount: Number(m.total_attempts_count ?? 0),
-            confirmedErrorRatePer1000: Number(
-              m.confirmed_error_rate_per_1000 ?? 0
-            ),
+            publishedQuestionsCount: ledger.publishedCount,
+            licensedReviewedCount: ledger.signedCount,
+            pctReviewedByLicensed: ledger.licensedRatePct,
+            medianReviewAgeDays: computeMedianNumber(reviewAgesDays),
+            confirmedErrorCount,
+            totalAttemptsCount,
+            confirmedErrorRatePer1000:
+              totalAttemptsCount > 0
+                ? Number(
+                    ((confirmedErrorCount / totalAttemptsCount) * 1000).toFixed(2)
+                  )
+                : 0,
             jurisdictionVerifications:
               jurRows && jurRows.length > 0
                 ? (jurRows as JurisdictionVerificationRow[])
@@ -92,13 +133,10 @@ export async function loadPublicAccuracyMetrics(): Promise<AccuracyMetricsSnapsh
                     last_verified_at: j.last_verified_at,
                     bulletin_url: j.bulletin_url,
                   })),
-            items:
-              parsedLedgerRows.length > 0
-                ? buildPublicLedgerItems(parsedLedgerRows, SEED_TOPICS, true)
-                : buildPublicLedgerItems(SEED_DRILL_QUESTIONS, SEED_TOPICS, true),
+            items,
             errata: SEED_PUBLIC_ERRATA,
             source: "supabase_rpc",
-            generatedAt: m.generated_at ?? nowIso,
+            generatedAt,
           };
         }
       }

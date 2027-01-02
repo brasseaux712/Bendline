@@ -596,33 +596,12 @@ export function AccountBillingContent({
 
           <div className="flex flex-wrap items-center gap-3 border-t border-ink/[0.08] pt-3 text-caption text-ink-muted">
             <span>{AFFILIATION_DISCLAIMER}</span>
-            {inModal && onSwitchModal ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onSwitchModal("terms")}
-                  className="text-accent-cyan hover:underline"
-                >
-                  Terms
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSwitchModal("privacy")}
-                  className="text-accent-cyan hover:underline"
-                >
-                  Privacy
-                </button>
-              </>
-            ) : (
-              <>
-                <Link href="/legal/terms" className="text-accent-cyan hover:underline">
-                  Terms
-                </Link>
-                <Link href="/legal/privacy" className="text-accent-cyan hover:underline">
-                  Privacy
-                </Link>
-              </>
-            )}
+            <Link href="/terms" className="text-accent-cyan hover:underline">
+              Terms
+            </Link>
+            <Link href="/privacy" className="text-accent-cyan hover:underline">
+              Privacy
+            </Link>
           </div>
         </article>
       </section>

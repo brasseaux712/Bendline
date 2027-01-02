@@ -1,1 +1,1 @@
-export type GlobalModalId = "account" | "accuracy" | "terms" | "privacy";
+export type GlobalModalId = "account";

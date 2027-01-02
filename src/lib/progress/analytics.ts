@@ -24,6 +24,16 @@ export const AI_ERROR_TYPES: readonly AiErrorType[] = [
   "unit",
 ] as const;
 
+/** Display labels for miss-tag pills. Internal taxonomy keys stay unchanged. */
+export const MISS_TAG_LABEL: Record<AiErrorType, string> = {
+  concept: "Concept",
+  lookup: "Lookup",
+  arithmetic: "Arithmetic",
+  misread: "Misread",
+  edition_confusion: "Edition",
+  unit: "Unit",
+};
+
 export const ERROR_TYPE_META: Record<
   AiErrorType,
   {
