@@ -22,13 +22,13 @@ export function QuestionSessionBar({
   return (
     <header className="sticky top-0 z-30 border-b border-line-subtle bg-canvas/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-2.5 sm:px-6">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <p className="truncate text-sm text-ink-secondary">{topicLabel}</p>
-          <span className="pill min-h-[28px] rounded-full border border-line-subtle px-3 font-mono text-[11px] text-ink-primary">
+        <div className="flex flex-col gap-1 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center sm:gap-2">
+          <p className="min-w-0 text-sm text-ink-secondary sm:truncate">{topicLabel}</p>
+          <span className="edition-tag min-h-[28px] max-w-full px-0 font-mono text-[11px] text-ink-primary sm:px-1">
             {editionLabel}
           </span>
-          <div className="flex items-center justify-end gap-1">
-            <span className="mr-2 font-mono text-xs tabular-nums text-ink-secondary">
+          <div className="flex flex-wrap items-center justify-end gap-1">
+            <span className="mr-1 font-mono text-xs tabular-nums text-ink-secondary sm:mr-2">
               {current} / {total}
             </span>
             {extraTrigger ? (
@@ -51,7 +51,7 @@ export function QuestionSessionBar({
             <button
               type="button"
               onClick={onExit}
-              className="inline-flex min-h-[44px] items-center rounded-md px-2.5 text-sm text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-md px-2.5 text-sm text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Exit
             </button>

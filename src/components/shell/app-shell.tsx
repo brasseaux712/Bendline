@@ -43,20 +43,20 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-line-subtle/80 bg-glass/90 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <Link href="/" className="lg:hidden" aria-label="Bendline home">
+          <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:flex-nowrap sm:gap-3 sm:px-6 sm:py-0">
+            <div className="flex min-w-0 flex-1 basis-[min(100%,12rem)] flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+              <Link href="/" className="shrink-0 lg:hidden" aria-label="Bendline home">
                 <BendlineWordmark compact />
               </Link>
 
               <Link
                 href="/onboarding"
-                className="inline-flex min-h-12 min-w-0 items-center gap-2 rounded-full border border-line-strong bg-elevated/80 px-3 text-sm text-ink-primary transition-colors hover:border-primary"
+                className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border border-line-strong bg-elevated/80 px-3 text-sm text-ink-primary transition-colors hover:border-primary"
               >
                 <span className="font-medium text-primary">
                   {activeJurisdiction.state}
                 </span>
-                <span className="truncate text-ink-secondary">{editionLabel}</span>
+                <span className="whitespace-nowrap text-ink-secondary">{editionLabel}</span>
                 <SlidersHorizontal
                   className="h-3.5 w-3.5 shrink-0 text-ink-muted"
                   strokeWidth={1.75}
@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               )}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => openModal("account")}

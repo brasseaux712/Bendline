@@ -43,9 +43,9 @@ export function BendlineWordmark({
   compact?: boolean;
 }) {
   return (
-    <span className="flex min-w-0 items-center gap-2.5">
+    <span className="flex shrink-0 items-center gap-2.5">
       <BendlineMark className={compact ? "h-8 w-8" : "h-9 w-9"} />
-      <span className="truncate text-[1.05rem] font-medium tracking-[-0.02em] text-ink-primary">
+      <span className="whitespace-nowrap text-[1.05rem] font-medium tracking-[-0.02em] text-ink-primary">
         Bendline
       </span>
     </span>
