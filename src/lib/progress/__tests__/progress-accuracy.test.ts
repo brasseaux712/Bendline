@@ -312,8 +312,15 @@ describe("public /accuracy metrics & question review stamps", () => {
       includeReviewRevisions: true,
       nowIso: "2026-11-20T00:00:00Z",
     });
-    expect(zeroAttemptSnap.publishedQuestionsCount).toBe(30);
-    expect(zeroAttemptSnap.pctReviewedByLicensed).toBe(100);
+    expect(zeroAttemptSnap.publishedQuestionsCount).toBe(SEED_DRILL_QUESTIONS.length);
+    const licensedCount = SEED_DRILL_QUESTIONS.filter(
+      (question) =>
+        typeof question.reviewer_license_no === "string" &&
+        question.reviewer_license_no.trim().length > 0
+    ).length;
+    expect(zeroAttemptSnap.pctReviewedByLicensed).toBe(
+      Math.round((licensedCount / SEED_DRILL_QUESTIONS.length) * 100)
+    );
     expect(zeroAttemptSnap.confirmedErrorRatePer1000).toBe(0);
     expect(zeroAttemptSnap.items.length).toBeGreaterThanOrEqual(31);
     expect(zeroAttemptSnap.items[0].criteria).toHaveLength(8);

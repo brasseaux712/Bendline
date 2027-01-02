@@ -20,6 +20,7 @@ const AUTH_ROUTES = [
   "/tools",
   "/navigate",
   "/progress",
+  "/library",
   "/admin/review",
   "/account",
 ];

@@ -22,6 +22,10 @@ import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { READINESS_MIN_ANSWERS_PER_TOPIC } from "@/lib/domain/metrics";
+import {
+  loadConfidenceRecords,
+  summarizeConfidence,
+} from "@/lib/study/confidence";
 import type { ReadinessResult } from "@/lib/domain/types";
 import { MOTION_VARIANTS } from "@/lib/motion";
 import {
@@ -85,6 +89,7 @@ export function ProgressBento() {
     drawingSubmissions,
     drawingExercises
   );
+  const confidenceSummary = summarizeConfidence(loadConfidenceRecords());
 
   async function handleRecomputeReadiness() {
     setIsRecomputing(true);
@@ -113,6 +118,15 @@ export function ProgressBento() {
 
   return (
     <div className="space-y-4">
+      {confidenceSummary.total > 0 && (
+        <section className="bento-card space-y-1">
+          <h2 className="text-h3 text-ink">Confidence check</h2>
+          <p className="text-sm text-ink-secondary">
+            {confidenceSummary.sureMisses} sure misses and {confidenceSummary.guessHits} lucky guesses
+            across {confidenceSummary.total} tagged answers. Sure misses are the first review target.
+          </p>
+        </section>
+      )}
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

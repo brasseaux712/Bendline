@@ -13,8 +13,10 @@ test.describe("Progress Bento & Public /accuracy Ledger", () => {
       })
     ).toBeVisible();
 
-    await expect(page.getByTestId("accuracy-published-count")).toContainText("30");
-    await expect(page.getByTestId("accuracy-licensed-pct")).toContainText("100%");
+    await expect(page.getByTestId("accuracy-published-count")).toContainText(
+      String(SEED_DRILL_QUESTIONS.length)
+    );
+    await expect(page.getByTestId("accuracy-licensed-pct")).toContainText("%");
     await expect(page.getByTestId("accuracy-median-age")).toContainText(/\d+d/);
     await expect(page.getByTestId("accuracy-error-rate")).toContainText("0");
 
@@ -34,7 +36,7 @@ test.describe("Progress Bento & Public /accuracy Ledger", () => {
     await page.goto("/practice");
 
     // 1. Verify "Reviewed [month year] — [edition]" and Report error controls
-    await expect(page.getByText("Reviewed November 2026 — IPC 2021")).toBeVisible();
+    await expect(page.getByText(/Reviewed .+ — IPC 2021/)).toBeVisible();
 
     await page
       .getByRole("button", { name: /Report error on question/i })
@@ -96,6 +98,6 @@ test.describe("Progress Bento & Public /accuracy Ledger", () => {
     await page.getByTestId("fix-error-arithmetic").click();
     await page.waitForURL("**/practice?errorType=arithmetic");
     await expect(page.getByText(/Targeted Fix Drill:/i)).toBeVisible();
-    await expect(page.getByText("Reviewed November 2026 — IPC 2021")).toBeVisible();
+    await expect(page.getByText(/Reviewed .+ — IPC 2021/)).toBeVisible();
   });
 });

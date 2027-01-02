@@ -72,6 +72,10 @@ export function ToolsWorkspace() {
 
   // Calculator inputs
   const [dfuCounts, setDfuCounts] = useState<Record<string, number>>({});
+  const [fixtureQuery, setFixtureQuery] = useState("");
+  const [occupancyFilter, setOccupancyFilter] = useState<"all" | "private" | "public">(
+    "all"
+  );
   const [drainDfu, setDrainDfu] = useState<string>("12");
   const [drainSlope, setDrainSlope] = useState<string>("0.25");
   const [drainKind, setDrainKind] = useState<
@@ -483,7 +487,7 @@ export function ToolsWorkspace() {
               Navigation Trainer
             </Link>
           )}
-          <span className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-caption text-muted">
+          <span className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm text-muted">
             {syncSource === "offline" ? (
               <WifiOff className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
             ) : (
@@ -672,6 +676,20 @@ export function ToolsWorkspace() {
         </form>
       )}
 
+      {tables.find((table) => table.table_key === activeTableKey) && (
+        <p className="text-sm text-ink-secondary">
+          {(() => {
+            const table = tables.find((row) => row.table_key === activeTableKey);
+            const confidence = table?.notes?.includes("Confidence: Verified")
+              ? "Verified"
+              : table?.notes?.includes("Confidence: Likely")
+                ? "Likely"
+                : "Loaded";
+            return `${table?.code_ref ?? editionLabel} · ${confidence}`;
+          })()}
+        </p>
+      )}
+
       {isWaGas && (
         <div
           role="alert"
@@ -748,7 +766,41 @@ export function ToolsWorkspace() {
                     Load <code className="font-mono">dfu_fixtures</code> to pick fixtures.
                   </p>
                 ) : (
-                  activeDfuFixtures.map((fx) => (
+                  <>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input
+                      value={fixtureQuery}
+                      onChange={(event) => setFixtureQuery(event.target.value)}
+                      placeholder="Search fixtures"
+                      aria-label="Search DFU fixtures"
+                      className="min-h-12 rounded-xl border border-border bg-elevated px-3 text-sm text-ink"
+                    />
+                    <select
+                      value={occupancyFilter}
+                      onChange={(event) =>
+                        setOccupancyFilter(event.target.value as "all" | "private" | "public")
+                      }
+                      aria-label="Filter fixtures by occupancy"
+                      className="min-h-12 rounded-xl border border-border bg-elevated px-3 text-sm text-ink"
+                    >
+                      <option value="all">All occupancies</option>
+                      <option value="private">Private</option>
+                      <option value="public">Public</option>
+                    </select>
+                  </div>
+                  {activeDfuFixtures
+                    .filter((fx) => {
+                      const query = fixtureQuery.trim().toLowerCase();
+                      const matchesQuery =
+                        query.length === 0 || fx.label.toLowerCase().includes(query);
+                      const occupancy = (fx.occupancy ?? "").toLowerCase();
+                      const matchesOccupancy =
+                        occupancyFilter === "all" ||
+                        occupancy.length === 0 ||
+                        occupancy.includes(occupancyFilter);
+                      return matchesQuery && matchesOccupancy;
+                    })
+                    .map((fx) => (
                     <div
                       key={fx.fixture_key}
                       className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-bg/60 px-3 py-2"
@@ -777,7 +829,8 @@ export function ToolsWorkspace() {
                         className="min-h-10 w-20 rounded-lg border border-border bg-elevated px-2.5 text-right font-mono text-sm tabular-nums text-ink"
                       />
                     </div>
-                  ))
+                  ))}
+                  </>
                 )}
               </div>
             )}
@@ -1282,6 +1335,9 @@ export function ToolsWorkspace() {
                       </>
                     )}
                   </p>
+                  {!practiceGrade.isCorrect && (
+                    <p className="font-medium text-ink">Worked-sheet replay</p>
+                  )}
                   {practiceGrade.authoritativeOutput.steps.map((s) => (
                     <p key={s.step} className="font-mono text-caption text-muted">
                       {s.step}. {s.label}: {s.formula} = {s.value}

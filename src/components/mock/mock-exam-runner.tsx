@@ -19,8 +19,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
+import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
 import { useAppState } from "@/components/providers/app-state-provider";
+import { formatEditionLabel } from "@/lib/domain/types";
+import { getJurisdictionBriefing, scaleExamParts } from "@/lib/jurisdiction/briefing";
 import {
   type ClientMockQuestion,
   type ClientMockSession,
@@ -70,8 +73,15 @@ export function MockExamRunner() {
     activeJurisdiction,
     topics,
     blueprints,
+    servableQuestionsForJurisdiction,
     recordMockCompletion,
   } = useAppState();
+  const briefing = getJurisdictionBriefing(activeJurisdiction);
+  const editionLabel = formatEditionLabel(
+    activeJurisdiction.code_family,
+    activeJurisdiction.edition,
+    activeJurisdiction.state
+  );
 
   const [phase, setPhase] = useState<ExamPhase>("lobby");
   const [session, setSession] = useState<ClientMockSession | null>(null);
@@ -657,12 +667,18 @@ export function MockExamRunner() {
           </div>
         )}
 
+        <JurisdictionBriefingCard jurisdiction={activeJurisdiction} />
+
         <article className="bento-card space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <span className="rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-caption font-semibold text-accent">
-                {activeJurisdiction.code_family} {activeJurisdiction.edition}
+                {editionLabel}
               </span>
+              <p className="pt-1 text-sm text-muted">
+                Verified bank for this edition: {servableQuestionsForJurisdiction.length} items.
+                Official target: {activeJurisdiction.question_count}.
+              </p>
               <p className="pt-1 text-sm text-muted">
                 {activeJurisdiction.amendments_note}
               </p>
@@ -710,6 +726,24 @@ export function MockExamRunner() {
               </dd>
             </div>
           </dl>
+
+          {briefing.examParts && (
+            <div className="space-y-2">
+              <h2 className="text-h3 text-ink">Three-part scoring</h2>
+              {scaleExamParts(
+                briefing.examParts,
+                Math.min(
+                  activeJurisdiction.question_count,
+                  servableQuestionsForJurisdiction.length ||
+                    activeJurisdiction.question_count
+                )
+              ).map((part) => (
+                <p key={part.id} className="text-sm text-ink-secondary">
+                  {part.title}: {part.questionCount} questions · {part.passPct}% · {part.notes}
+                </p>
+              ))}
+            </div>
+          )}
 
           {activeJurisdiction.open_book ? (
             <div className="rounded-xl border border-accent/40 bg-accent/10 p-3.5 text-sm text-ink">
@@ -1193,8 +1227,7 @@ export function MockExamRunner() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
               <span className="text-caption uppercase tracking-wider text-accent">
-                Server-Graded Result · {activeJurisdiction.state}{" "}
-                {activeJurisdiction.code_family} {activeJurisdiction.edition}
+                Server-Graded Result · {activeJurisdiction.state} {editionLabel}
               </span>
               <h1 className="text-hero tabular-nums text-ink">
                 {result.score_pct}%
@@ -1225,6 +1258,42 @@ export function MockExamRunner() {
               )}
             </span>
           </div>
+
+          {briefing.examParts && (
+            <div className="space-y-2">
+              <h2 className="text-h3 text-ink">Part results</h2>
+              {briefing.examParts.map((part) => {
+                const topicIds = new Set(
+                  topics
+                    .filter((topic) => part.topicSlugs.includes(topic.slug))
+                    .map((topic) => topic.id)
+                );
+                const items = result.question_review.filter((item) =>
+                  topicIds.has(item.topic_id)
+                );
+                const correct = items.filter((item) => item.is_correct).length;
+                const pct =
+                  items.length === 0
+                    ? 0
+                    : Math.round((correct / items.length) * 100);
+                return (
+                  <p key={part.id} className="text-sm text-ink-secondary">
+                    {part.title}: {correct}/{items.length} · {pct}% ·{" "}
+                    {pct >= part.passPct ? "part benchmark met" : "below part benchmark"}
+                  </p>
+                );
+              })}
+              <p className="text-sm text-ink-secondary">
+                Washington requires 70% on each part. This preview scores the
+                mixed bank by domain until a full 150-item PL01 form is available.
+              </p>
+            </div>
+          )}
+
+          <p className="text-sm text-ink-secondary">
+            Weakest domains: {result.weakest_topic_slugs.join(", ") || "none yet"}.
+            Retry those domains in Practice, then run another mock.
+          </p>
 
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-border/70 bg-bg/70 p-3.5">

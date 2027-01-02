@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { computeDaysToExam } from "@/lib/domain/metrics";
+import { formatEditionLabel } from "@/lib/domain/types";
+import { getJurisdictionBriefing } from "@/lib/jurisdiction/briefing";
 import { MOTION_VARIANTS } from "@/lib/motion";
 import {
   stateWaitlistSchema,
@@ -256,7 +258,10 @@ export function OnboardingWizard() {
                           {jur.name}
                         </p>
                         <p className="text-sm text-ink-secondary">
-                          {jur.code_family} {jur.edition} · Vendor: {jur.exam_vendor}
+                          {formatEditionLabel(jur.code_family, jur.edition, jur.state)} · Vendor: {jur.exam_vendor}
+                          {getJurisdictionBriefing(jur).editionWarning
+                            ? " · Edition transition in progress"
+                            : ""}
                         </p>
                       </div>
                     </div>

@@ -5,6 +5,7 @@ import type {
   ServableQuestion,
   Topic,
 } from "./types";
+import { SEED_EXTRA_QUESTIONS } from "./seed-questions-extra";
 
 export const SEED_JURISDICTIONS: Jurisdiction[] = [
   {
@@ -871,9 +872,6 @@ const SEED_DRILL_QUESTIONS_BASE: ServableQuestion[] = [
     reviewer_license_no: "TX-MP-41892",
   },
 ];
-
-export { SEED_EXTRA_QUESTIONS } from "./seed-questions-extra";
-import { SEED_EXTRA_QUESTIONS } from "./seed-questions-extra";
 
 export const SEED_DRILL_QUESTIONS: ServableQuestion[] = [
   ...SEED_DRILL_QUESTIONS_BASE,

@@ -46,7 +46,10 @@ describe("Free no-account diagnostic & migration engine", () => {
     expect(wa.amendments_note).toContain("COULD NOT CONFIRM");
     const selected = selectDiagnosticQuestions(wa, SEED_TOPICS, SEED_DRILL_QUESTIONS, 10);
     expect(selected).toHaveLength(10);
-    for (const q of selected) expect(q.code_family).toBe("UPC");
+    for (const q of selected) {
+      expect(q.code_family).toBe("UPC");
+      expect(q.edition).toBe("2015");
+    }
   });
 
   it("computes deterministic diagnostic summary and 6-category miss breakdown", () => {

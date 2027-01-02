@@ -19,8 +19,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
+import { JurisdictionBriefingCard } from "@/components/jurisdiction/jurisdiction-briefing";
 import { QuestionReviewBar } from "@/components/questions/question-review-bar";
 import { useAppState } from "@/components/providers/app-state-provider";
+import { formatEditionLabel } from "@/lib/domain/types";
+import { buildStudyPlan } from "@/lib/study/plan";
 import {
   READINESS_MIN_ANSWERS_PER_TOPIC,
   computeDaysToExam,
@@ -48,6 +51,7 @@ export function HomeBento() {
     navAttempts,
     srsStates,
     mockSessions,
+    blueprints,
     profile,
     migratedDiagnosticCount,
     dismissMigratedDiagnosticNotice,
@@ -115,13 +119,34 @@ export function HomeBento() {
       questions.find(
         (q) =>
           q.topic_id === activeDrillTopic.topic.id &&
-          q.code_family === activeJurisdiction.code_family
-      ) ??
-      questions.find((q) => q.topic_id === activeDrillTopic.topic.id) ??
-      questions[0] ??
-      null
+          q.code_family === activeJurisdiction.code_family &&
+          q.edition === activeJurisdiction.edition
+      ) ?? null
     );
-  }, [activeDrillTopic, activeJurisdiction.code_family, questions]);
+  }, [
+    activeDrillTopic,
+    activeJurisdiction.code_family,
+    activeJurisdiction.edition,
+    questions,
+  ]);
+
+  const studyPlan = useMemo(
+    () =>
+      buildStudyPlan({
+        examDate: profile.exam_date,
+        topics,
+        blueprints,
+        jurisdictionId: activeJurisdiction.id,
+        openBook: activeJurisdiction.open_book,
+      }),
+    [
+      activeJurisdiction.id,
+      activeJurisdiction.open_book,
+      blueprints,
+      profile.exam_date,
+      topics,
+    ]
+  );
 
   // Keep activeDrillTopic synced when attempts update live
   const liveDrillTopic = useMemo(() => {
@@ -223,15 +248,45 @@ export function HomeBento() {
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-caption uppercase tracking-wider text-accent-cyan">
-            Journeyman Workspace · {activeJurisdiction.name}
+          <p className="page-kicker">
+            Journeyman workspace · {activeJurisdiction.name}
           </p>
-          <h1 className="text-h1 text-ink-primary">Study Command Center</h1>
+          <h1 className="text-h1 text-ink-primary">Study command center</h1>
         </div>
         <p className="tabular-nums text-caption text-ink-secondary">
           {attempts.length} total answers logged
         </p>
       </div>
+
+      <JurisdictionBriefingCard jurisdiction={activeJurisdiction} />
+
+      <section className="bento-card space-y-3" aria-labelledby="study-plan-heading">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="study-plan-heading" className="text-h3 text-ink">
+            Today&apos;s study plan
+          </h2>
+          <p className="text-sm tabular-nums text-ink-secondary">
+            {studyPlan.daysRemaining === null
+              ? "Set an exam date to pace this plan"
+              : `${studyPlan.daysRemaining} days to exam · ${studyPlan.dailyMinutes} min`}
+          </p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {studyPlan.blocks.map((block) => (
+            <Link
+              key={block.id}
+              href={block.href}
+              className="rounded-xl border border-line-subtle bg-elevated/50 p-3 transition-colors hover:border-primary"
+            >
+              <p className="font-medium text-ink">{block.title}</p>
+              <p className="mt-1 text-sm text-ink-secondary">{block.detail}</p>
+              <p className="mt-2 font-mono text-xs tabular-nums text-ink-secondary">
+                {block.minutes} min
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <motion.div
         variants={MOTION_VARIANTS.staggerContainer}
@@ -344,7 +399,11 @@ export function HomeBento() {
             </div>
 
             <span className="rounded-lg border border-line-subtle bg-canvas px-2.5 py-1 font-mono text-caption text-accent-cyan">
-              {activeJurisdiction.code_family} {activeJurisdiction.edition}
+              {formatEditionLabel(
+                activeJurisdiction.code_family,
+                activeJurisdiction.edition,
+                activeJurisdiction.state
+              )}
             </span>
           </div>
 

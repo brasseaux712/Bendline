@@ -586,7 +586,14 @@ export function DrawingLabWorkspace() {
             onChange={(e) => setSelectedExerciseId(e.target.value)}
             className="min-h-12 rounded-xl border border-border bg-elevated px-3 text-sm text-ink"
           >
-            {exercises.map((ex) => (
+            {exercises
+              .filter(
+                (ex) =>
+                  ex.jurisdiction_id === activeJurisdiction.id ||
+                  (ex.code_family === activeJurisdiction.code_family &&
+                    ex.edition === activeJurisdiction.edition)
+              )
+              .map((ex) => (
               <option key={ex.id} value={ex.id}>
                 {ex.code_family} {ex.edition} · {ex.title}
               </option>

@@ -29,6 +29,12 @@ import type {
 import { questionSwap } from "@/lib/motion";
 import { AI_ERROR_TYPES, ERROR_TYPE_META } from "@/lib/progress/analytics";
 import { FREE_TIER_DAILY_LIMIT } from "@/lib/srs";
+import { formatEditionLabel } from "@/lib/domain/types";
+import {
+  saveConfidenceRecord,
+  type ConfidenceLevel,
+} from "@/lib/study/confidence";
+import type { ExplainOutput } from "@/lib/ai/schemas";
 
 const PRACTICE_MODES: { id: PracticeMode; label: string; subtitle: string }[] = [
   { id: "daily_12", label: "Daily 12", subtitle: "~50% due · 35% weak · 15% blueprint" },
@@ -102,6 +108,10 @@ function PracticeContent() {
   const questionStartMsRef = useRef<number>(Date.now());
   const [lastAttemptId, setLastAttemptId] = useState<string | null>(null);
   const [taggedErrorType, setTaggedErrorType] = useState<AiErrorType | null>(null);
+  const [confidence, setConfidence] = useState<ConfidenceLevel | null>(null);
+  const [explain, setExplain] = useState<ExplainOutput | null>(null);
+  const [explainError, setExplainError] = useState<string | null>(null);
+  const [explainLoading, setExplainLoading] = useState(false);
 
   const loadSession = useCallback(
     async (
@@ -123,6 +133,9 @@ function PracticeContent() {
       setLastSrsResult(null);
       setLastAttemptId(null);
       setTaggedErrorType(null);
+      setConfidence(null);
+      setExplain(null);
+      setExplainError(null);
       setCapError(null);
       questionStartMsRef.current = Date.now();
     },
@@ -221,6 +234,14 @@ function PracticeContent() {
     setLastAttemptId(outcome.attemptId ?? null);
     setTaggedErrorType(null);
     setRevealed(true);
+    if (confidence) {
+      saveConfidenceRecord({
+        questionId: currentQuestion.id,
+        level: confidence,
+        isCorrect,
+        recordedAt: new Date().toISOString(),
+      });
+    }
 
     await savePracticeSessionProgress(session.id, {
       answers: updatedAnswers,
@@ -246,6 +267,9 @@ function PracticeContent() {
     setLastSrsResult(null);
     setLastAttemptId(null);
     setTaggedErrorType(null);
+    setConfidence(null);
+    setExplain(null);
+    setExplainError(null);
     questionStartMsRef.current = Date.now();
 
     await savePracticeSessionProgress(session.id, {
@@ -284,8 +308,12 @@ function PracticeContent() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="text-caption uppercase tracking-wider text-accent">
-              Adaptive Practice · {activeJurisdiction.state}{" "}
-              {activeJurisdiction.code_family} {activeJurisdiction.edition}
+              Adaptive Practice ·               {activeJurisdiction.state}{" "}
+              {formatEditionLabel(
+                activeJurisdiction.code_family,
+                activeJurisdiction.edition,
+                activeJurisdiction.state
+              )}
             </span>
             <h1 className="text-h1 text-ink">
               {PRACTICE_MODES.find((m) => m.id === mode)?.label}
@@ -452,7 +480,7 @@ function PracticeContent() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <Link href="/" className="btn-secondary">
-                  Back to HomeBento
+                  Back to home
                 </Link>
                 <button
                   type="button"
@@ -546,6 +574,31 @@ function PracticeContent() {
                 ))}
               </div>
 
+              {!revealed && (
+                <fieldset className="space-y-2">
+                  <legend className="text-sm text-ink-secondary">
+                    How sure are you before the answer is revealed?
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {(["sure", "unsure", "guess"] as const).map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        aria-pressed={confidence === level}
+                        onClick={() => setConfidence(level)}
+                        className={`min-h-12 rounded-xl border px-3 text-sm ${
+                          confidence === level
+                            ? "border-primary bg-elevated text-ink"
+                            : "border-line-subtle bg-card text-ink-secondary"
+                        }`}
+                      >
+                        {level === "sure" ? "Sure" : level === "unsure" ? "Unsure" : "Guess"}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
               {/* Instant explanation slot */}
               {revealed && (
                 <motion.div
@@ -619,6 +672,77 @@ function PracticeContent() {
                   <p className="text-caption text-muted">
                     Ref: {currentQuestion.code_ref} · Verify against your adopted code. Not legal advice.
                   </p>
+
+                  {selectedOption !== currentQuestion.correct_index && (
+                    <div className="space-y-2 border-t border-border/60 pt-2">
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        disabled={explainLoading}
+                        onClick={async () => {
+                          setExplainLoading(true);
+                          setExplainError(null);
+                          try {
+                            const res = await fetch("/api/ai/explain", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                userId: "local-preview-user",
+                                code_family: currentQuestion.code_family,
+                                edition: currentQuestion.edition,
+                                question: {
+                                  id: currentQuestion.id,
+                                  stem: currentQuestion.stem,
+                                  type: currentQuestion.type,
+                                  options: currentQuestion.options,
+                                  code_ref: currentQuestion.code_ref,
+                                  topic_slug: currentTopic?.slug,
+                                  topic_title: currentTopic?.title,
+                                  difficulty: currentQuestion.difficulty,
+                                },
+                                user_answer:
+                                  currentQuestion.options[selectedOption ?? 0] ?? "",
+                                correct_answer:
+                                  currentQuestion.options[currentQuestion.correct_index],
+                                explanation_seed: currentQuestion.explanation_seed,
+                              }),
+                            });
+                            if (!res.ok) {
+                              throw new Error("Explanation unavailable");
+                            }
+                            setExplain((await res.json()) as ExplainOutput);
+                          } catch {
+                            setExplainError(
+                              "A grounded explanation could not be loaded. Use the seed explanation and verify the adopted code."
+                            );
+                          } finally {
+                            setExplainLoading(false);
+                          }
+                        }}
+                      >
+                        {explainLoading ? "Explaining…" : "Explain this miss"}
+                      </button>
+                      {explainError && (
+                        <p role="alert" className="text-sm text-error">
+                          {explainError}
+                        </p>
+                      )}
+                      {explain && (
+                        <div className="space-y-2 text-sm text-ink">
+                          <p>
+                            <strong>Why this missed:</strong> {explain.why_wrong}
+                          </p>
+                          <p>
+                            <strong>Why the keyed answer works:</strong> {explain.why_right}
+                          </p>
+                          <p>
+                            <strong>Where to look:</strong> {explain.where_to_look}
+                          </p>
+                          <p>{explain.tip}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </motion.div>
               )}
 
