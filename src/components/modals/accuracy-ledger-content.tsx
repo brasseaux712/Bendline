@@ -14,6 +14,7 @@ import {
   buildSeedAccuracySnapshot,
   type AccuracyMetricsSnapshot,
 } from "@/lib/accuracy/compute";
+import { formatEditionLabel } from "@/lib/domain/types";
 import { RUBRIC_CRITERIA } from "@/lib/review/types";
 
 function formatShortDate(iso: string | null): string {
@@ -39,7 +40,7 @@ export function AccuracyLedgerContent({
     () => initialSnapshot ?? buildSeedAccuracySnapshot()
   );
   const [editionFilter, setEditionFilter] = useState<
-    "ALL" | "IPC-2021" | "UPC-2024"
+    "ALL" | "IPC-2021" | "UPC-2024" | "UPC-2015"
   >("ALL");
   const [statusFilter, setStatusFilter] = useState<
     "ALL" | "published" | "revise"
@@ -232,7 +233,7 @@ export function AccuracyLedgerContent({
                     {jur.state}
                   </span>
                   <span className="rounded-full border border-ink/[0.12] bg-canvas px-2.5 py-0.5 font-mono text-xs text-ink-primary">
-                    {jur.code_family} {jur.edition}
+                    {formatEditionLabel(jur.code_family, jur.edition, jur.state)}
                   </span>
                 </div>
                 <h4 className="text-base font-semibold text-ink-primary">
@@ -366,7 +367,8 @@ export function AccuracyLedgerContent({
                 [
                   { id: "ALL", label: "All" },
                   { id: "IPC-2021", label: "IPC 2021" },
-                  { id: "UPC-2024", label: "UPC 2024" },
+                  { id: "UPC-2024", label: "2025 CPC (2024 UPC)" },
+                  { id: "UPC-2015", label: "UPC 2015" },
                 ] as const
               ).map((ed) => (
                 <button

@@ -30,7 +30,7 @@ import {
   type DiagnosticAnswerRecord,
 } from "@/lib/diagnostic";
 import { READINESS_MIN_CORRECT_PER_TOPIC } from "@/lib/domain/metrics";
-import type { AiErrorType, Jurisdiction } from "@/lib/domain/types";
+import { formatEditionLabel, type AiErrorType, type Jurisdiction } from "@/lib/domain/types";
 import { questionSwap } from "@/lib/motion";
 import {
   AI_ERROR_TYPES,
@@ -317,8 +317,11 @@ export function DiagnosticWorkspace() {
               Back to overview
             </Link>
             <h1 className="text-h1 text-ink-primary">
-              {resolvedJurisdiction.state} Journeyman Diagnostic ({resolvedJurisdiction.code_family}{" "}
-              {resolvedJurisdiction.edition})
+              {resolvedJurisdiction.state} Journeyman Diagnostic ({formatEditionLabel(
+                resolvedJurisdiction.code_family,
+                resolvedJurisdiction.edition,
+                resolvedJurisdiction.state
+              )})
             </h1>
             <p className="text-sm text-ink-secondary">
               No account required · 10-domain baseline check · Saves locally and migrates automatically if you sign in.
@@ -356,7 +359,7 @@ export function DiagnosticWorkspace() {
                     {jur.state}
                   </span>
                   <span className="block font-mono text-xs text-ink-secondary">
-                    {jur.code_family} {jur.edition}
+                    {formatEditionLabel(jur.code_family, jur.edition, jur.state)}
                   </span>
                 </button>
               );
@@ -591,7 +594,8 @@ export function DiagnosticWorkspace() {
                     {formatQuestionReviewStamp(
                       currentQuestion.reviewed_at,
                       currentQuestion.code_family,
-                      currentQuestion.edition
+                      currentQuestion.edition,
+                      resolvedJurisdiction.state
                     )}
                   </span>
                 </div>

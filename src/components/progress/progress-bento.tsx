@@ -22,6 +22,7 @@ import { TopicPlumbingIcon } from "@/components/icons/plumbing-icons";
 import { useGlobalModal } from "@/components/modals/global-modal-provider";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { READINESS_MIN_ANSWERS_PER_TOPIC } from "@/lib/domain/metrics";
+import { formatEditionLabel } from "@/lib/domain/types";
 import {
   loadConfidenceRecords,
   summarizeConfidence,
@@ -132,7 +133,11 @@ export function ProgressBento() {
         <div>
           <span className="text-caption uppercase tracking-wider text-accent-cyan">
             Performance Bento · {activeJurisdiction.state}{" "}
-            {activeJurisdiction.code_family} {activeJurisdiction.edition}
+            {formatEditionLabel(
+              activeJurisdiction.code_family,
+              activeJurisdiction.edition,
+              activeJurisdiction.state
+            )}
           </span>
           <h1 className="text-h1 text-ink-primary">
             Readiness, Mistakes &amp; Diagnostic Progress
@@ -558,8 +563,11 @@ export function ProgressBento() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="text-caption uppercase tracking-wider text-accent-cyan">
-                  Open-Book Speed · {activeJurisdiction.code_family}{" "}
-                  {activeJurisdiction.edition}
+                  Open-Book Speed · {formatEditionLabel(
+                    activeJurisdiction.code_family,
+                    activeJurisdiction.edition,
+                    activeJurisdiction.state
+                  )}
                 </span>
                 <h2 id="lookup-speed-heading" className="text-h2 text-ink-primary">
                   Median Lookup Time per Chapter

@@ -498,10 +498,10 @@ export function IsoCanvas({
                 {(edge.size !== null || (edge.slope ?? null) !== null) && (
                   <g transform={`translate(${midX}, ${midY - 12})`}>
                     <rect
-                      x={-26}
-                      y={-10}
-                      width={52}
-                      height={18}
+                      x={-36}
+                      y={-11}
+                      width={72}
+                      height={22}
                       rx={5}
                       fill="rgb(var(--bg) / 0.92)"
                       stroke="rgb(var(--border))"
@@ -509,9 +509,9 @@ export function IsoCanvas({
                     />
                     <text
                       textAnchor="middle"
-                      y={3}
+                      y={4}
                       fill="rgb(var(--ink))"
-                      fontSize={10}
+                      fontSize={12}
                       fontFamily="monospace"
                     >
                       {edge.size ? `${edge.size}"` : "?"}
@@ -575,8 +575,8 @@ export function IsoCanvas({
                       y={-26}
                       textAnchor="middle"
                       fill="rgb(var(--error))"
-                      fontSize={10}
-                      fontWeight="700"
+                      fontSize={12}
+                      fontWeight="600"
                       fontFamily="monospace"
                     >
                       ! {offendingRules[0]}
@@ -585,7 +585,7 @@ export function IsoCanvas({
                 )}
 
                 <circle
-                  r={node.kind === "fitting" ? 13 : 16}
+                  r={node.kind === "fitting" ? 14 : 18}
                   fill={fill}
                   stroke={
                     isSelected
@@ -601,8 +601,8 @@ export function IsoCanvas({
                   y={4}
                   textAnchor="middle"
                   fill={textColor}
-                  fontSize={10}
-                  fontWeight="700"
+                  fontSize={12}
+                  fontWeight="600"
                   fontFamily="monospace"
                 >
                   {badge}

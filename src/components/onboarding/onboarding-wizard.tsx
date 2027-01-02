@@ -483,7 +483,11 @@ export function OnboardingWizard() {
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-lg border border-accent-cyan/40 bg-accent-cyan/10 px-2.5 py-1 font-mono text-xs font-semibold text-accent-cyan">
-                  {selectedJurisdiction.code_family} {selectedJurisdiction.edition}
+                  {formatEditionLabel(
+                    selectedJurisdiction.code_family,
+                    selectedJurisdiction.edition,
+                    selectedJurisdiction.state
+                  )}
                 </span>
                 <span className="text-caption text-ink-secondary">
                   Vendor: {selectedJurisdiction.exam_vendor}
@@ -583,7 +587,11 @@ export function OnboardingWizard() {
               <span className="text-sm text-ink-primary">
                 I confirm my journeyman exam uses{" "}
                 <strong>
-                  {selectedJurisdiction.code_family} {selectedJurisdiction.edition}
+                  {formatEditionLabel(
+                    selectedJurisdiction.code_family,
+                    selectedJurisdiction.edition,
+                    selectedJurisdiction.state
+                  )}
                 </strong>{" "}
                 and I will verify local amendments against my adopted code.
               </span>
@@ -655,7 +663,11 @@ export function OnboardingWizard() {
             <div className="rounded-xl border border-line-subtle bg-canvas/70 p-4 text-sm text-ink-secondary">
               <p className="font-medium text-ink-primary">
                 Diagnostic baseline ready ({selectedJurisdiction.state} ·{" "}
-                {selectedJurisdiction.code_family} {selectedJurisdiction.edition})
+                {formatEditionLabel(
+                  selectedJurisdiction.code_family,
+                  selectedJurisdiction.edition,
+                  selectedJurisdiction.state
+                )})
               </p>
               <p className="mt-1">
                 Readiness stays hidden (<code className="font-mono">null</code>) until you complete 15 questions in each of the 10 plumbing topics.

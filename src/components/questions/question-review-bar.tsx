@@ -23,7 +23,7 @@ export function QuestionReviewBar({
   codeRef,
   compact = false,
 }: QuestionReviewBarProps) {
-  const { submitErrorReport } = useAppState();
+  const { submitErrorReport, activeJurisdiction } = useAppState();
   const uid = useId();
   const categoryId = `report-cat-${uid}`;
   const detailsId = `report-details-${uid}`;
@@ -38,7 +38,8 @@ export function QuestionReviewBar({
   const reviewStamp = formatQuestionReviewStamp(
     reviewedAt,
     codeFamily,
-    edition
+    edition,
+    activeJurisdiction.state
   );
 
   async function handleSubmit(e: React.FormEvent) {

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { FixtureGlyphIcon } from "@/components/icons/plumbing-icons";
 import { useAppState } from "@/components/providers/app-state-provider";
+import { formatEditionLabel } from "@/lib/domain/types";
 import { generateUuid } from "@/lib/utils";
 import {
   type DrawEdge,
@@ -573,8 +574,11 @@ export function DrawingLabWorkspace() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="text-caption uppercase tracking-wider text-accent">
-            Isometric Pipe-Drawing Lab · {activeExercise.code_family}{" "}
-            {activeExercise.edition}
+            Isometric Pipe-Drawing Lab · {formatEditionLabel(
+              activeExercise.code_family,
+              activeExercise.edition,
+              activeJurisdiction.state
+            )}
           </span>
           <h1 className="text-h1 text-ink">{activeExercise.title}</h1>
         </div>
@@ -595,7 +599,7 @@ export function DrawingLabWorkspace() {
               )
               .map((ex) => (
               <option key={ex.id} value={ex.id}>
-                {ex.code_family} {ex.edition} · {ex.title}
+                {formatEditionLabel(ex.code_family, ex.edition, activeJurisdiction.state)} · {ex.title}
               </option>
             ))}
           </select>
@@ -716,7 +720,7 @@ export function DrawingLabWorkspace() {
           >
             <span className="inline-flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
-              No verified <code className="font-mono">drawing_rules</code> loaded for {activeExercise.code_family} {activeExercise.edition}; grading will mark unconfigured rules cleanly without guessing.
+              No verified <code className="font-mono">drawing_rules</code> loaded for {formatEditionLabel(activeExercise.code_family, activeExercise.edition, activeJurisdiction.state)}; grading will mark unconfigured rules cleanly without guessing.
             </span>
             <Link href="/draw/admin" className="font-semibold text-accent hover:underline">
               Configure rules

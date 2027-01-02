@@ -11,6 +11,7 @@ import type {
   ServableQuestion,
   Topic,
 } from "@/lib/domain/types";
+import { formatEditionLabel } from "@/lib/domain/types";
 import { computeReadiness } from "@/lib/domain/metrics";
 import { computeAllTopicMasteries } from "@/lib/srs";
 
@@ -76,9 +77,10 @@ export const ERROR_TYPE_META: Record<
 export function formatQuestionReviewStamp(
   reviewedAtIso: string | null | undefined,
   codeFamily: CodeFamily,
-  edition: string
+  edition: string,
+  state?: string | null
 ): string {
-  const editionLabel = `${codeFamily} ${edition}`;
+  const editionLabel = formatEditionLabel(codeFamily, edition, state);
   if (!reviewedAtIso) {
     return `Reviewed Pending — ${editionLabel}`;
   }

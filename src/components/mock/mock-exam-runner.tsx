@@ -763,7 +763,7 @@ export function MockExamRunner() {
               <p className="mt-1 text-muted">
                 Allowed references:{" "}
                 {activeJurisdiction.allowed_refs.join(", ") ||
-                  `${activeJurisdiction.edition} ${activeJurisdiction.code_family}`}
+                  editionLabel}
                 . Code lookup pointer drawer will be available during the exam.
               </p>
             </div>
@@ -1007,7 +1007,7 @@ export function MockExamRunner() {
                 <span>
                   <strong>Permitted References:</strong>{" "}
                   {session.allowed_refs.join(", ") ||
-                    `${activeJurisdiction.edition} ${activeJurisdiction.code_family}`}
+                    editionLabel}
                 </span>
               </div>
               <button

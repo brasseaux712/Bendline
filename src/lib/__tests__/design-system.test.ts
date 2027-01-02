@@ -112,5 +112,10 @@ describe("Bendline design system and motion tokens", () => {
       "utf8"
     );
     expect(mark).toContain("BendlineMark");
+    const canvas = fs.readFileSync(
+      path.resolve(process.cwd(), "src/components/draw/iso-canvas.tsx"),
+      "utf8"
+    );
+    expect(canvas).not.toMatch(/fontSize=\{10\}/);
   });
 });

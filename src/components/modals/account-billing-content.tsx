@@ -20,6 +20,7 @@ import { AuthCard } from "@/components/auth/auth-card";
 import { useAppState } from "@/components/providers/app-state-provider";
 import { BILLING_PLANS, type CheckoutPlanId } from "@/lib/billing/plans";
 import { AFFILIATION_DISCLAIMER } from "@/lib/legal/constants";
+import { formatEditionLabel } from "@/lib/domain/types";
 import type { GlobalModalId } from "./types";
 
 export function AccountBillingContent({
@@ -215,8 +216,12 @@ export function AccountBillingContent({
             <span className="font-mono text-ink-primary">
               {userEmail ?? "local preview user"}
             </span>{" "}
-            · Active pack: {activeJurisdiction.state} {activeJurisdiction.code_family}{" "}
-            {activeJurisdiction.edition}
+            · Active pack: {activeJurisdiction.state}{" "}
+            {formatEditionLabel(
+              activeJurisdiction.code_family,
+              activeJurisdiction.edition,
+              activeJurisdiction.state
+            )}
           </p>
         </div>
 

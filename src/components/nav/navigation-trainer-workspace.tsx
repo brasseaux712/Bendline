@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { RadioCard } from "@/components/practice/radio-card";
 import { useAppState } from "@/components/providers/app-state-provider";
+import { formatEditionLabel } from "@/lib/domain/types";
 import {
   type ForegroundTimerState,
   type NavAttemptRecord,
@@ -468,7 +469,11 @@ export function NavigationTrainerWorkspace() {
         <div>
           <span className="text-caption uppercase tracking-wider text-accent">
             Open-Book Navigation Trainer · {activeJurisdiction.state}{" "}
-            {activeJurisdiction.code_family} {activeJurisdiction.edition}
+            {formatEditionLabel(
+              activeJurisdiction.code_family,
+              activeJurisdiction.edition,
+              activeJurisdiction.state
+            )}
           </span>
           <h1 className="text-h1 text-ink">
             Navigation Trainer Disabled for Closed-Book Exam
@@ -492,7 +497,12 @@ export function NavigationTrainerWorkspace() {
                 <code className="font-mono text-ink">jurisdictions.open_book</code>{" "}
                 is <code className="font-mono text-ink">true</code>. Because{" "}
                 {activeJurisdiction.name} administers a closed-book{" "}
-                {activeJurisdiction.code_family} {activeJurisdiction.edition} exam
+                {formatEditionLabel(
+                  activeJurisdiction.code_family,
+                  activeJurisdiction.edition,
+                  activeJurisdiction.state
+                )}{" "}
+                exam
                 ({activeJurisdiction.exam_vendor}), timed code-book lookup drills
                 and tabbing guides are disabled for this state.
               </p>
@@ -547,8 +557,11 @@ export function NavigationTrainerWorkspace() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="text-caption uppercase tracking-wider text-accent">
-            Open-Book Code Navigation · {activeJurisdiction.code_family}{" "}
-            {activeJurisdiction.edition}
+            Open-Book Code Navigation · {formatEditionLabel(
+              activeJurisdiction.code_family,
+              activeJurisdiction.edition,
+              activeJurisdiction.state
+            )}
           </span>
           <h1 className="text-h1 text-ink">Code Navigation &amp; Tabbing Lab</h1>
         </div>
@@ -854,7 +867,11 @@ export function NavigationTrainerWorkspace() {
                     <strong className="text-ink">
                       {tabbingGuide.allowedRefs.length > 0
                         ? tabbingGuide.allowedRefs.join(", ")
-                        : `${activeJurisdiction.code_family} ${activeJurisdiction.edition}`}
+                        : formatEditionLabel(
+                            activeJurisdiction.code_family,
+                            activeJurisdiction.edition,
+                            activeJurisdiction.state
+                          )}
                     </strong>
                   </span>
                   {tabbingGuide.lastVerifiedAt && (

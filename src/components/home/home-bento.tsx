@@ -550,7 +550,7 @@ export function HomeBento() {
                 Isometric Drawing Lab
               </h2>
               <p className="max-w-lg text-sm text-ink-secondary">
-                Practice routing DWV stacks, wet vents, and supply risers on a 30° isometric grid checked against {activeJurisdiction.code_family} {activeJurisdiction.edition} rules.
+                Practice routing DWV stacks, wet vents, and supply risers on a 30° isometric grid checked against {formatEditionLabel(activeJurisdiction.code_family, activeJurisdiction.edition, activeJurisdiction.state)} rules.
               </p>
             </div>
 
@@ -764,8 +764,11 @@ export function HomeBento() {
                   </span>
                   <div>
                     <span className="text-caption uppercase tracking-wider text-accent-cyan">
-                      Topic Drill · {activeJurisdiction.code_family}{" "}
-                      {activeJurisdiction.edition}
+                      Topic Drill · {formatEditionLabel(
+                        activeJurisdiction.code_family,
+                        activeJurisdiction.edition,
+                        activeJurisdiction.state
+                      )}
                     </span>
                     <h2
                       id="topic-drill-dialog-title"
