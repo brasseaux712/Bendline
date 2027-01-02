@@ -577,7 +577,7 @@ export function AccountBillingContent({
                       type="button"
                       disabled={deleting || deleteConfirmText !== "DELETE"}
                       onClick={() => void handleConfirmDelete()}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-accent-crimson bg-accent-crimson/20 px-4 text-sm font-semibold text-ink-primary disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-accent-crimson bg-accent-crimson/20 px-4 text-sm font-semibold text-ink-primary disabled:border-line-subtle disabled:bg-elevated disabled:text-ink-muted"
                     >
                       <Trash2 className="h-4 w-4 text-accent-crimson" strokeWidth={1.75} aria-hidden="true" />
                       {deleting ? "Deleting..." : "Permanently Delete"}

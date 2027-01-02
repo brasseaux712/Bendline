@@ -32,6 +32,7 @@ html.dark {
 
   --border-subtle: 42 38 34;
   --border-strong: 68 60 52;
+  --border-control: 124 112 100;
   --hairline: var(--border-subtle);
 
   --copper: var(--primary);
@@ -77,6 +78,7 @@ html[data-theme="light"] {
 
   --border-subtle: var(--border);
   --border-strong: 168 156 142;
+  --border-control: 132 122 110;
   --hairline: var(--border-subtle);
 
   --copper: var(--primary);
@@ -322,9 +324,20 @@ html[data-reduce-motion="true"] *::after {
 
 @layer components {
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-medium transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none;
     background-color: rgb(var(--primary));
     color: rgb(var(--on-copper));
+  }
+
+  .btn-primary:disabled,
+  .btn-solid:disabled,
+  .btn-secondary:disabled {
+    opacity: 1;
+    background-color: rgb(var(--bg-elevated));
+    color: rgb(var(--text-muted));
+    border: 1px solid rgb(var(--border-subtle));
+    box-shadow: none;
+    transform: none;
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -336,7 +349,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .btn-solid {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none;
     background-color: rgb(var(--ink));
     color: rgb(var(--bg));
   }
@@ -350,7 +363,7 @@ html[data-reduce-motion="true"] *::after {
   }
 
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink/[0.14] bg-transparent px-4 py-3 text-base font-medium text-ink transition duration-150 hover:border-ink/30 hover:bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink/[0.14] bg-transparent px-4 py-3 text-base font-medium text-ink transition duration-150 hover:border-ink/30 hover:bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none;
   }
 
   .glass-surface {
@@ -399,4 +412,11 @@ html[data-reduce-motion="true"] *::after {
     border: 0;
     box-shadow: none;
   }
+}
+
+/* Essential control boundaries only. Decorative hairlines keep --border-subtle. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]),
+select,
+textarea {
+  border-color: rgb(var(--border-control));
 }

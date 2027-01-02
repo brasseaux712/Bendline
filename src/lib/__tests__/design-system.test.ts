@@ -29,6 +29,7 @@ const SEMANTIC_TOKENS = [
   "--bg-overlay",
   "--border-subtle",
   "--border-strong",
+  "--border-control",
   "--text-primary",
   "--text-secondary",
   "--text-muted",

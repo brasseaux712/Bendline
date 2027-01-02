@@ -69,6 +69,7 @@ const config: Config = {
         line: {
           subtle: "rgb(var(--border-subtle) / <alpha-value>)",
           strong: "rgb(var(--border-strong) / <alpha-value>)",
+          control: "rgb(var(--border-control) / <alpha-value>)",
         },
       },
       borderColor: {
