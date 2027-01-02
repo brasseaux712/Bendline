@@ -98,7 +98,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                         <button
                           type="button"
                           aria-label="Close modal"
-                          className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary"
+                          className="inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-md text-ink-secondary transition-colors hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                         </button>
@@ -165,7 +165,7 @@ export function GlobalModalProvider({ children }: { children: ReactNode }) {
                       <button
                         type="button"
                         aria-label="Close sign in"
-                        className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary hover:text-ink-primary"
+                        className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>

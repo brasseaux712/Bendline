@@ -349,7 +349,7 @@ export function AccuracyLedgerContent({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="e.g. IPC Ch. 9, TX-MP-41892..."
-                className="min-h-[44px] w-full rounded-xl border border-ink/[0.12] bg-card pl-9 pr-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent-cyan focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-ink/[0.12] bg-card pl-9 pr-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent-cyan"
               />
             </div>
           </div>
